@@ -18,31 +18,31 @@
     <div class="details-section">
       <div class="row g-4">
         <div class="col-12 col-md-4">
-          <span class="label d-block">Plan Name</span>
+          <span class="label d-block">Plan Name:</span>
           <span class="value d-block">{{ plan.name }}</span>
         </div>
 
         <div class="col-12 col-md-4">
-          <span class="label d-block">Rate (Yearly)</span>
+          <span class="label d-block">Rate (Yearly):</span>
           <span class="value d-block">{{ plan.rate || 'NA' }}</span>
         </div>
 
         <div class="col-12 col-md-4">
-          <span class="label d-block">Status</span>
+          <span class="label d-block">Status:</span>
           <span class="status-badge" [ngClass]="common.getStatusClass(plan.status)">
             {{ common.getStatusLabel(plan.status) }}
           </span>
         </div>
 
         <div class="col-12">
-          <span class="label d-block">Services</span>
+          <span class="label d-block">Services:</span>
           <span class="value d-block">
             {{ serviceNames.length ? serviceNames.join(', ') : 'NA' }}
           </span>
         </div>
 
         <div class="col-12">
-          <span class="label d-block">Description</span>
+          <span class="label d-block">Description:</span>
           <span class="value d-block description-text">
             {{ plan.description || 'NA' }}
           </span>
