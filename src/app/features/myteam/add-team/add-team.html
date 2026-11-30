@@ -84,7 +84,7 @@
           </div>
         </div>
 
-        <!-- ================= ROW 2: Mobile | Telephone | Is HOD | Department ================= -->
+        <!-- ================= ROW 2: Mobile | Telephone | Role | Department ================= -->
         <div class="row g-3 gx-xl-4 mb-3">
           <!-- Mobile -->
           <div class="col-12 col-sm-6 col-xl-3">
@@ -102,125 +102,51 @@
             <input type="text" class="form-control user-input" formControlName="telephone" maxlength="15" />
           </div>
 
-          <!-- Is HOD -->
+          <!-- Role -->
           <div class="col-12 col-sm-6 col-xl-3">
-            <label class="form-label user-label">Is HOD</label>
-            <div class="hod-check">
-              <mat-checkbox formControlName="isHod">Yes</mat-checkbox>
-            </div>
+            <label class="form-label user-label">Role <span class="required">*</span></label>
+            <select class="form-select user-input" formControlName="roleId">
+              <option [ngValue]="null">Select Role</option>
+              <option *ngFor="let role of roleList" [ngValue]="role.roleId">{{ role.name }}</option>
+            </select>
+            <div class="user-error" *ngIf="userForm.get('roleId')?.touched && userForm.get('roleId')?.hasError('required')">Role is required</div>
           </div>
 
-          <!-- Department -->
+          <!-- Department (single select, searchable) -->
           <div class="col-12 col-sm-6 col-xl-3">
             <label class="form-label user-label">Department <span class="required">*</span></label>
 
-            <!-- HOD: multiple -->
-            <div class="status-dropdown" #departmentDropdown *ngIf="isHod">
-              <button type="button" class="dropdown-btn" [disabled]="!departmentList || departmentList.length === 0" (click)="toggleDepartmentDropdown()">
-                <span class="selected-category-text">
-                  {{ getSelectedDepartmentNames() || '--Select Department--' }}
-                </span>
-              </button>
-
-              <div class="multi-menu" *ngIf="showDepartmentDropdown && departmentList.length" (click)="$event.stopPropagation()">
-                <input type="text" class="form-control dropdown-search" placeholder="Search department..." [(ngModel)]="departmentSearch" [ngModelOptions]="{ standalone: true }" />
-
-                <label *ngFor="let dept of filteredDepartments">
-                  <input
-                    type="checkbox"
-                    class="form-check-input"
-                    [id]="'department-' + dept.departmentId"
-                    [checked]="isDepartmentChecked(dept.departmentId)"
-                    (change)="toggleDepartment(dept.departmentId, $event)"
-                  />
-                  {{ dept.name }}
-                </label>
-
-                <div class="dropdown-empty" *ngIf="filteredDepartments.length === 0">No results found</div>
-              </div>
-            </div>
-
-            <!-- Not HOD: single, searchable -->
-            <div class="task-category-dropdown" #singleDeptDropdown *ngIf="!isHod">
-              <div class="form-select user-input cat-trigger" [class.cat-placeholder]="!singleDepartmentName" (click)="toggleSingleDeptDropdown()">
+            <div class="task-category-dropdown" #departmentDropdown>
+              <div class="form-select user-input cat-trigger" [class.cat-placeholder]="!singleDepartmentName" (click)="toggleDepartmentDropdown()">
                 <span class="cat-trigger-text">{{ singleDepartmentName || 'Select Department' }}</span>
               </div>
 
-              <div class="cat-panel" *ngIf="showSingleDeptDropdown">
-                <input type="text" class="form-control cat-search" placeholder="Search department..." [(ngModel)]="singleDeptSearch" [ngModelOptions]="{ standalone: true }" />
+              <div class="cat-panel" *ngIf="showDepartmentDropdown">
+                <input type="text" class="form-control cat-search" placeholder="Search department..." [(ngModel)]="departmentSearch" [ngModelOptions]="{ standalone: true }" />
 
                 <div class="cat-list">
-                  <div class="cat-item" [class.active]="singleDepartmentId === null" (click)="selectSingleDepartment(null)">Select Department</div>
+                  <div class="cat-item" [class.active]="singleDepartmentId === null" (click)="selectDepartment(null)">Select Department</div>
 
                   <div
                     class="cat-item"
-                    *ngFor="let dept of filteredSingleDepartments"
+                    *ngFor="let dept of filteredDepartments"
                     [class.active]="dept.departmentId === singleDepartmentId"
-                    (click)="selectSingleDepartment(dept.departmentId)"
+                    (click)="selectDepartment(dept.departmentId)"
                   >
                     {{ dept.name }}
                   </div>
 
-                  <div class="cat-empty" *ngIf="filteredSingleDepartments.length === 0">No results found</div>
+                  <div class="cat-empty" *ngIf="filteredDepartments.length === 0">No results found</div>
                 </div>
               </div>
             </div>
 
-            <div class="user-error" *ngIf="showDepartmentValidation && selectedDepartmentIds.length === 0">Department is required</div>
+            <div class="user-error" *ngIf="userForm.get('departmentId')?.touched && userForm.get('departmentId')?.hasError('required')">Department is required</div>
           </div>
         </div>
 
-        <!-- ================= ROW 3: Task Category | Designation | Weekly Off | Company | Shift | Status ================= -->
+        <!-- ================= ROW 3: Designation | Weekly Off | Company | Shift ================= -->
         <div class="row g-3 gx-xl-4 mb-3">
-          <!-- Task Category -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <label class="form-label user-label">Task Category <span class="required">*</span></label>
-
-            <div class="status-dropdown" #categoryDropdown>
-              <button type="button" class="dropdown-btn" [disabled]="!categoryList || categoryList.length === 0" (click)="toggleCategoryDropdown()">
-                <span class="selected-category-text">
-                  {{ getSelectedCategoryNames() || '--Select Task Category--' }}
-                </span>
-              </button>
-
-              <div class="multi-menu" *ngIf="showCategoryDropdown && categoryList.length" (click)="$event.stopPropagation()">
-                <input type="text" class="form-control dropdown-search" placeholder="Search category..." [(ngModel)]="categorySearch" [ngModelOptions]="{ standalone: true }" />
-
-                <label class="select-all-category" *ngIf="isHod && !categorySearch">
-                  <input
-                    type="checkbox"
-                    class="form-check-input"
-                    [checked]="areAllCategoriesSelected()"
-                    [indeterminate]="isSomeCategoriesSelected()"
-                    (change)="toggleAllCategories($event)"
-                  />
-                  <strong>Select All</strong>
-                </label>
-
-                <label *ngFor="let category of filteredCategories">
-                  <input
-                    type="checkbox"
-                    class="form-check-input"
-                    [id]="'category-' + category.taskcategoryId"
-                    [checked]="isCategoryChecked(category.taskcategoryId)"
-                    (change)="toggleCategory(category.taskcategoryId, $event)"
-                  />
-                  {{ category.name }}
-                </label>
-
-                <div class="dropdown-empty" *ngIf="filteredCategories.length === 0">No results found</div>
-              </div>
-            </div>
-
-            <div class="user-error" *ngIf="!categoriesLoading && selectedDepartmentIds.length > 0 && categoryList && categoryList.length === 0">
-              No task categories are available for the selected departments.
-            </div>
-
-            <div class="user-error" *ngIf="showCategoryValidation && categoryList.length && (!selectedCategoryIds || selectedCategoryIds.length === 0)">
-              Task Category is required.
-            </div>
-          </div>
-
           <!-- Designation -->
           <div class="col-12 col-sm-6 col-xl-3">
             <label class="form-label user-label">Designation <span class="required">*</span></label>
@@ -258,67 +184,27 @@
               <option *ngFor="let s of companyShifts" [ngValue]="s.shiftId">{{ s.shiftName }}</option>
             </select>
           </div>
+        </div>
+
+        <!-- ================= ROW 4: Service | Status (edit only) ================= -->
+        <div class="row g-3 gx-xl-4 mb-3">
+          <!-- Service -->
+          <div class="col-12 col-sm-6 col-xl-3">
+            <label class="form-label user-label">Service <span class="required">*</span></label>
+            <select class="form-select user-input" formControlName="serviceId">
+              <option [ngValue]="null">Select Service</option>
+              <option *ngFor="let service of services" [ngValue]="service.serviceId">{{ service.name }}</option>
+            </select>
+            <div class="user-error" *ngIf="userForm.get('serviceId')?.touched && userForm.get('serviceId')?.hasError('required')">Service is required</div>
+          </div>
 
           <!-- Status (edit only) -->
           <div class="col-12 col-sm-6 col-xl-3" *ngIf="isEditMode">
             <label class="form-label user-label">Status <span class="required">*</span></label>
             <select class="form-select user-input" formControlName="status">
-              <option [value]="1">Active</option>
-              <option [value]="2">Inactive</option>
+              <option [ngValue]="1">Active</option>
+              <option [ngValue]="2">Inactive</option>
             </select>
-          </div>
-        </div>
-
-        <!-- ================= ADMIN ================= -->
-        <div class="admin-row" *ngIf="!isRightsHidden && !userForm.get('isHod')?.value">
-          <mat-checkbox formControlName="isAdmin">Admin Permissions (All modules)</mat-checkbox>
-        </div>
-
-        <!-- ================= RIGHTS AND PERMISSIONS ================= -->
-        <div class="rights-section" *ngIf="!userForm.get('isAdmin')?.value && !isRightsHidden">
-          <div class="rights-title">RIGHTS AND PERMISSIONS</div>
-
-          <div class="table-responsive permissions-table-wrapper">
-            <table class="table table-bordered align-middle mb-0 permissions-table">
-              <thead>
-                <tr>
-                  <th class="module-column">Module Name</th>
-                  <th *ngFor="let action of permissionActions">{{ action }}</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                <ng-container *ngFor="let group of groupedModules">
-                  <!-- GROUP HEADER -->
-                  <tr class="group-header">
-                    <td><strong>{{ typeGroupMap[group.type] }}</strong></td>
-
-                    <td *ngFor="let action of permissionActions">
-                      <mat-checkbox
-                        [(ngModel)]="selectAllRows[typeGroupMap[group.type]][action]"
-                        [ngModelOptions]="{ standalone: true }"
-                        (change)="toggleGroupSelectAll(typeGroupMap[group.type], action)"
-                      >
-                        <span class="select-all-text">Select All</span>
-                      </mat-checkbox>
-                    </td>
-                  </tr>
-
-                  <!-- MODULE ROWS -->
-                  <tr *ngFor="let module of group.modules">
-                    <td class="module-name">{{ module.name }}</td>
-
-                    <td *ngFor="let action of permissionActions">
-                      <mat-checkbox
-                        [(ngModel)]="permissions[module.name][action]"
-                        [ngModelOptions]="{ standalone: true }"
-                        (change)="onPermissionChange(module.name, action)"
-                      ></mat-checkbox>
-                    </td>
-                  </tr>
-                </ng-container>
-              </tbody>
-            </table>
           </div>
         </div>
 

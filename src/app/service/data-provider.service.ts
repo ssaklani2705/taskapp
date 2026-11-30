@@ -5,6 +5,7 @@ import { environment } from '../../environments/environment';
 // import { ApiResponse } from '../classes/ApiResponse';
 import { ResponseApi } from '../classes/response-api.model';
 import { Service } from '../features/service/add-service/add-service';
+import { RoleResponse } from '../features/myteam/add-team/add-team';
 
 export interface Feedback {
   clientId: number;
@@ -1300,4 +1301,8 @@ export class DataProviderService {
 
     return this.http.get<any>(`${environment.apiBaseUrl}admin/reopen-report/assigned-user-count`, { params });
   }
+
+  getActiveRoles(): Observable<RoleResponse[]> {
+  return this.http.get<RoleResponse[]>(`${environment.apiBaseUrl}admin/role/active`);
+}
 }
