@@ -52,7 +52,7 @@ export class RoleViewComponent implements OnInit {
 
   private getRoleDetails(): void {
     forkJoin({
-      modules: this.dataprovider.getUserManagementDetailsById(0), // names + types
+      modules: this.dataprovider.getRoleManagementDetailsById(0), // names + types
       role: this.dataprovider.getRoleById(this.roleId), // saved Y/N values
     }).subscribe({
       next: ({ modules, role }) => {
