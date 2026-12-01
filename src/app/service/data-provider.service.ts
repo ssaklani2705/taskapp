@@ -114,7 +114,7 @@ export class DataProviderService {
   //   weeklyOff: any,
   //   companyId: any,
   //   shiftId: any,
-    
+
   // ): Observable<any> {
   //   return this.http.get(
   //     `${environment.apiBaseUrl}admin/getUserManagementDetails` +
@@ -131,34 +131,34 @@ export class DataProviderService {
   //   );
   // }
 
-getUserManagementDetails(
-  page: number,
-  size: number,
-  statusIndex: number,
-  search: string,
-  departmentId: number | null,
-  designationId: number | null,
-  weeklyOff: number | null,
-  companyId: number | null,
-  shiftId: number | null,
-  roleId: number | null,
-  serviceId: number | null,
-): Observable<any> {
-  const params = new HttpParams()
-    .set('page', page)
-    .set('size', size)
-    .set('statusIndex', statusIndex)
-    .set('search', search ?? '')
-    .set('departmentId', departmentId ?? 0)
-    .set('designationId', designationId ?? 0)
-    .set('weeklyOff', weeklyOff ?? 0)
-    .set('companyId', companyId ?? 0)
-    .set('shiftId', shiftId ?? 0)
-    .set('roleId', roleId ?? 0)
-    .set('serviceId', serviceId ?? 0);
+  getUserManagementDetails(
+    page: number,
+    size: number,
+    statusIndex: number,
+    search: string,
+    departmentId: number | null,
+    designationId: number | null,
+    weeklyOff: number | null,
+    companyId: number | null,
+    shiftId: number | null,
+    roleId: number | null,
+    serviceId: number | null,
+  ): Observable<any> {
+    const params = new HttpParams()
+      .set('page', page)
+      .set('size', size)
+      .set('statusIndex', statusIndex)
+      .set('search', search ?? '')
+      .set('departmentId', departmentId ?? 0)
+      .set('designationId', designationId ?? 0)
+      .set('weeklyOff', weeklyOff ?? 0)
+      .set('companyId', companyId ?? 0)
+      .set('shiftId', shiftId ?? 0)
+      .set('roleId', roleId ?? 0)
+      .set('serviceId', serviceId ?? 0);
 
-  return this.http.get<any>(`${environment.apiBaseUrl}admin/get-list`, { params });
-}
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/get-list`, { params });
+  }
 
   getUserManagementDetailsById(id: any): Observable<any> {
     return this.http.get(`${environment.apiBaseUrl}admin/getUserManagementDetails/${id}`);
@@ -1345,14 +1345,12 @@ getUserManagementDetails(
   }
 
   getActiveRoles(): Observable<RoleResponse[]> {
-  return this.http.get<RoleResponse[]>(`${environment.apiBaseUrl}admin/role/active`);
-}
-
-getReportingPersons(designationId: number, userId: number = 0): Observable<any[]> {
-  const params = new HttpParams().set('designationId', designationId).set('userId', userId);
-  return this.http.get<any[]>(`${environment.apiBaseUrl}admin/reportingPersons`, { params });
-}
     return this.http.get<RoleResponse[]>(`${environment.apiBaseUrl}admin/role/active`);
+  }
+
+  getReportingPersons(designationId: number, userId: number = 0): Observable<any[]> {
+    const params = new HttpParams().set('designationId', designationId).set('userId', userId);
+    return this.http.get<any[]>(`${environment.apiBaseUrl}admin/reportingPersons`, { params });
   }
 
   saveRole(payload: any): Observable<any> {
