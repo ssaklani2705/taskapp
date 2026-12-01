@@ -43,22 +43,7 @@
               </div>
             </div>
 
-            <!-- Department -->
-            <div class="col-12 col-md-6 col-xl-4">
-              <div class="user-form-group">
-                <label class="user-label">Department <span class="required">*</span></label>
-                <select class="user-input user-select" [(ngModel)]="taskCategory.departmentId"
-                        name="departmentId" required #departmentCtrl="ngModel">
-                  <option [ngValue]="null">Select Department</option>
-                  <option *ngFor="let department of departments" [ngValue]="department.departmentId">
-                    {{ department.name }}
-                  </option>
-                </select>
-                <div class="user-error" *ngIf="departmentCtrl.invalid && departmentCtrl.touched">
-                  Department is required
-                </div>
-              </div>
-            </div>
+           
 
             <!-- Type -->
 <div class="col-12 col-md-6 col-xl-4">

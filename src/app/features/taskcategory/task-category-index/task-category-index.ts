@@ -19,8 +19,8 @@ interface Service {
 
 interface TaskCategory {
   taskcategoryId: number;
-  departmentId: number;
-  departmentName: string;
+  // departmentId: number;
+  // departmentName: string;
   serviceId?: number | null;
   serviceName?: string;
   name: string;
@@ -56,10 +56,10 @@ export class IndexTaskCategory {
   selectedStatus: string = '';
   statusIndex: number = 0;
 
-  selectedDepartment: string = '';
+  // selectedDepartment: string = '';
   selectedService: number = 0;
 
-  departments: Department[] = [];
+  // departments: Department[] = [];
   services: any[] = [];
 
   addPer: string = 'N';
@@ -117,7 +117,7 @@ export class IndexTaskCategory {
 
     this.restoreFilterState();
 
-    this.getDepartments();
+    // this.getDepartments();
     this.getServices();
     this.getTaskCategoryDetails();
   }
@@ -144,7 +144,7 @@ export class IndexTaskCategory {
       this.searchQuery = this.search;
       this.statusIndex = filterState.statusIndex ?? 0;
       this.selectedStatus = this.statusIndex > 0 ? String(this.statusIndex) : '';
-      this.selectedDepartment = filterState.departmentId ? String(filterState.departmentId) : '';
+      // this.selectedDepartment = filterState.departmentId ? String(filterState.departmentId) : '';
       this.selectedService = Number(filterState.serviceId ?? 0);
     } catch (error) {
       console.error('Failed to restore task category filter state:', error);
@@ -160,7 +160,7 @@ export class IndexTaskCategory {
       currentPage: this.currentPage,
       statusIndex: this.statusIndex,
       searchText: this.searchQuery.trim(),
-      departmentId: this.selectedDepartment || '',
+      // departmentId: this.selectedDepartment || '',
       serviceId: this.selectedService,
       page: this.page,
       size: this.size,
@@ -173,28 +173,10 @@ export class IndexTaskCategory {
     this.isPanelVisible = !this.isPanelVisible;
   }
 
-  getDepartments(): void {
-    this.dataprovider.getActiveDepartments().subscribe({
-      next: (response: any) => {
-        if (Array.isArray(response)) {
-          this.departments = response;
-        } else if (response?.data && Array.isArray(response.data)) {
-          this.departments = response.data;
-        } else {
-          this.departments = [];
-        }
-      },
-
-      error: (error) => {
-        console.error('Error fetching departments:', error);
-
-        this.departments = [];
-      },
-    });
-  }
+  
 
   getTaskCategoryDetails(): void {
-    this.dataprovider.getTaskCategoryDetails(this.page, this.size, this.statusIndex, this.search, this.selectedDepartment, this.selectedService).subscribe({
+    this.dataprovider.getTaskCategoryDetails(this.page, this.size, this.statusIndex, this.search, this.selectedService).subscribe({
       next: (response: any) => {
         this.apiResponseTaskCategoryDetails = response;
         this.taskCategories = response?.data || [];
@@ -349,11 +331,11 @@ export class IndexTaskCategory {
       label: 'Task Category',
       sortable: true,
     },
-    {
-      key: 'departmentName',
-      label: 'Department',
-      sortable: true,
-    },
+    // {
+    //   key: 'departmentName',
+    //   label: 'Department',
+    //   sortable: true,
+    // },
     {
       key: 'serviceName',
       label: 'Service',
@@ -407,7 +389,7 @@ export class IndexTaskCategory {
 
   clearFilters(): void {
     this.searchQuery = '';
-    this.selectedDepartment = '';
+    // this.selectedDepartment = '';
     this.selectedService = 0;
     this.selectedStatus = '';
     this.currentPage = 1;

@@ -100,6 +100,7 @@ export class AddTeam implements OnInit, AfterViewInit {
     this.createForm();
   }
 
+  private isPatchingUser = false;
   private createForm(): void {
     this.userForm = this.fb.group({
       name: ['', Validators.required],
@@ -116,7 +117,14 @@ export class AddTeam implements OnInit, AfterViewInit {
       companyId: [null, Validators.required],
       shiftId: [null],
       desigmationId: [null, Validators.required],
+      reportingPersonId: [null],
     });
+    this.userForm.get('desigmationId')?.valueChanges.subscribe(() => {
+  if (this.isPatchingUser) {
+    return; // edit load handles reporting person itself
+  }
+  this.onDesignationChange();
+});
   }
 
   ngOnInit(): void {
@@ -225,6 +233,14 @@ export class AddTeam implements OnInit, AfterViewInit {
           desigmationId: response.designationId || null,
           companyId: response.companyId ?? null,
         });
+this.isPatchingUser = false;
+        this.syncReportingValidator();
+
+if (this.showReportingPerson) {
+  this.loadReportingPersons(() => {
+    this.userForm.get('reportingPersonId')?.setValue(response.reportingPersonId ?? null);
+  });
+}
 
         if (response.companyId) {
           this.loadShifts(Number(response.companyId), () => {
@@ -281,6 +297,7 @@ export class AddTeam implements OnInit, AfterViewInit {
       weeklyOff: formValues.weeklyOff ? Number(formValues.weeklyOff) : null,
       companyId: formValues.companyId ? Number(formValues.companyId) : null,
       shiftId: formValues.shiftId ? Number(formValues.shiftId) : null,
+      reportingPersonId: this.showReportingPerson && formValues.reportingPersonId ? Number(formValues.reportingPersonId) : null,
     };
 
     if (formValues.password && formValues.password.trim()) {
@@ -340,6 +357,8 @@ export class AddTeam implements OnInit, AfterViewInit {
     this.showDepartmentDropdown = false;
     this.departmentSearch = '';
     this.companyShifts = [];
+    this.reportingPersons = [];
+this.syncReportingValidator();
   }
 
   backToIndexPage(): void {
@@ -676,4 +695,60 @@ export class AddTeam implements OnInit, AfterViewInit {
       this.designationSearch = '';
     }
   }
+
+  reportingPersons: any[] = [];
+reportingLoading = false;
+readonly noReportingDesignationIds = [1, 2]; // System Admin, CGM
+
+get showReportingPerson(): boolean {
+  const id = Number(this.userForm.get('desigmationId')?.value);
+  return !!id && !this.noReportingDesignationIds.includes(id);
+}
+
+// user changed the Designation dropdown
+onDesignationChange(): void {
+  this.userForm.get('reportingPersonId')?.setValue(null);
+  this.reportingPersons = [];
+  this.syncReportingValidator();
+
+  if (this.showReportingPerson) {
+    this.loadReportingPersons();
+  }
+}
+
+private syncReportingValidator(): void {
+  const control = this.userForm.get('reportingPersonId');
+
+  if (this.showReportingPerson) {
+    control?.setValidators([Validators.required]);
+  } else {
+    control?.clearValidators();
+    control?.setValue(null);
+  }
+
+  control?.updateValueAndValidity();
+}
+
+private loadReportingPersons(afterLoad?: () => void): void {
+  const designationId = Number(this.userForm.get('desigmationId')?.value);
+
+  if (!designationId) {
+    return;
+  }
+
+  this.reportingLoading = true;
+
+  this.dataProvider.getReportingPersons(designationId, this.userId).subscribe({
+    next: (res: any) => {
+      this.reportingPersons = Array.isArray(res) ? res : (res?.data ?? []);
+      this.reportingLoading = false;
+      afterLoad?.();
+    },
+    error: (err) => {
+      console.error('Error loading reporting persons:', err);
+      this.reportingPersons = [];
+      this.reportingLoading = false;
+    },
+  });
+}
 }

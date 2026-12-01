@@ -45,7 +45,7 @@
         </div>
 
         <!-- Department -->
-        <div class="col-12 col-sm-6 col-md-4 col-xl-3">
+        <!-- <div class="col-12 col-sm-6 col-md-4 col-xl-3">
           <div class="search-field">
             <label>Department</label>
             <select [(ngModel)]="selectedDepartment" (change)="onSearch()">
@@ -55,7 +55,7 @@
               </option>
             </select>
           </div>
-        </div>
+        </div> -->
 
         <!-- Service -->
         <div class="col-12 col-sm-6 col-md-6 col-xl-2">
@@ -148,7 +148,7 @@
             <tr *ngFor="let taskCategory of paginatedTaskCategories; let i = index">
               <td class="serial-cell">{{ (currentPage - 1) * recordsPerPage + i + 1 }}</td>
               <td>{{ taskCategory.name }}</td>
-              <td>{{ taskCategory.departmentName }}</td>
+              <!-- <td>{{ taskCategory.departmentName }}</td> -->
               <td>{{ taskCategory.serviceName || '-' }}</td>
 
               <td>
@@ -180,7 +180,7 @@
             </tr>
 
             <tr *ngIf="!paginatedTaskCategories || paginatedTaskCategories.length === 0">
-              <td colspan="6" class="no-records">
+              <td colspan="5" class="no-records">
                 <div class="d-flex align-items-center justify-content-center gap-2">
                   <mat-icon>info_outline</mat-icon>
                   <span>No records found</span>

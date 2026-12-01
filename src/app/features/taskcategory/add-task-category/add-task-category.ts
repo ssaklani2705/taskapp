@@ -53,7 +53,7 @@ export const MY_DATE_TIME_FORMATS = {
 export class AddTaskCategoryComponent implements OnInit {
   taskCategory: any = {
     taskcategoryId: null,
-    departmentId: null,
+    // departmentId: null,
     serviceId: null,
     categoryType: null,      // new
     name: '',
@@ -109,7 +109,7 @@ submitted = false;
       this.userId = sessionStorage.getItem('userId');
     }
 
-    this.getDepartments();
+    // this.getDepartments();
     this.getServices();
 
     const taskcategoryId = this.route.snapshot.params['taskCategoryId'];
@@ -122,7 +122,7 @@ submitted = false;
           if (res && res.data) {
             this.taskCategory = {
               taskcategoryId: res.data.taskcategoryId,
-              departmentId: res.data.departmentId,
+              // departmentId: res.data.departmentId,
               serviceId: res.data.serviceId ?? null,
               name: res.data.name,
               status: res.data.status,
@@ -159,23 +159,7 @@ onTypeChange(): void {
   }
 }
 
-  getDepartments(): void {
-    this.dataprovider.getActiveDepartments().subscribe({
-      next: (response: any) => {
-        if (Array.isArray(response)) {
-          this.departments = response;
-        } else if (response && Array.isArray(response.data)) {
-          this.departments = response.data;
-        } else {
-          this.departments = [];
-        }
-      },
-      error: (error) => {
-        console.error('Error loading departments:', error);
-        this.departments = [];
-      },
-    });
-  }
+
 
   capitalizeFirstCharOnly(value: string): string {
     if (!value) {
@@ -294,7 +278,7 @@ onTypeChange(): void {
       ...this.taskCategory,
 
       userId: this.userId ? Number(this.userId) : null,
-      departmentId: Number(this.taskCategory.departmentId),
+      // departmentId: Number(this.taskCategory.departmentId),
           categoryType: Number(this.taskCategory.categoryType),
     // Internal may have no service; Number(null) would send 0
     serviceId: this.taskCategory.serviceId ? Number(this.taskCategory.serviceId) : null,
@@ -334,7 +318,7 @@ onTypeChange(): void {
     } else {
       this.taskCategory = {
         taskcategoryId: null,
-        departmentId: null,
+        // departmentId: null,
         serviceId: null,
         name: '',
         status: null,

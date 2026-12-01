@@ -85,32 +85,62 @@ export class DataProviderService {
     return this.http.get<{ assigned: boolean; message: string }>(`${environment.apiBaseUrl}admin/dashboard/client/check-assignment/${managerId}`);
   }
 
-  getUserManagementDetails(
-    page: any,
-    size: any,
-    statusIndex: any,
-    search: any,
-    departmentId: number | null,
-    designationId: number | null,
-    selectedCategoryId: any,
-    weeklyOff: any,
-    companyId: any,
-    shiftId: any,
-  ): Observable<any> {
-    return this.http.get(
-      `${environment.apiBaseUrl}admin/getUserManagementDetails` +
-        `?page=${page}` +
-        `&size=${size}` +
-        `&statusIndex=${statusIndex}` +
-        `&search=${encodeURIComponent(search || '')}` +
-        `&departmentId=${departmentId ?? '0'}` +
-        `&designationId=${designationId ?? '0'}` +
-        `&weeklyOff=${weeklyOff ?? '0'}` +
-        `&selectedCategoryId=${selectedCategoryId ?? '0'}` +
-        `&companyId=${companyId ?? '0'}` +
-        `&shiftId=${shiftId ?? '0'}`,
-    );
-  }
+  // getUserManagementDetails(
+  //   page: any,
+  //   size: any,
+  //   statusIndex: any,
+  //   search: any,
+  //   departmentId: number | null,
+  //   designationId: number | null,
+  //   selectedCategoryId: any,
+  //   weeklyOff: any,
+  //   companyId: any,
+  //   shiftId: any,
+    
+  // ): Observable<any> {
+  //   return this.http.get(
+  //     `${environment.apiBaseUrl}admin/getUserManagementDetails` +
+  //       `?page=${page}` +
+  //       `&size=${size}` +
+  //       `&statusIndex=${statusIndex}` +
+  //       `&search=${encodeURIComponent(search || '')}` +
+  //       `&departmentId=${departmentId ?? '0'}` +
+  //       `&designationId=${designationId ?? '0'}` +
+  //       `&weeklyOff=${weeklyOff ?? '0'}` +
+  //       `&selectedCategoryId=${selectedCategoryId ?? '0'}` +
+  //       `&companyId=${companyId ?? '0'}` +
+  //       `&shiftId=${shiftId ?? '0'}`,
+  //   );
+  // }
+
+getUserManagementDetails(
+  page: number,
+  size: number,
+  statusIndex: number,
+  search: string,
+  departmentId: number | null,
+  designationId: number | null,
+  weeklyOff: number | null,
+  companyId: number | null,
+  shiftId: number | null,
+  roleId: number | null,
+  serviceId: number | null,
+): Observable<any> {
+  const params = new HttpParams()
+    .set('page', page)
+    .set('size', size)
+    .set('statusIndex', statusIndex)
+    .set('search', search ?? '')
+    .set('departmentId', departmentId ?? 0)
+    .set('designationId', designationId ?? 0)
+    .set('weeklyOff', weeklyOff ?? 0)
+    .set('companyId', companyId ?? 0)
+    .set('shiftId', shiftId ?? 0)
+    .set('roleId', roleId ?? 0)
+    .set('serviceId', serviceId ?? 0);
+
+  return this.http.get<any>(`${environment.apiBaseUrl}admin/get-list`, { params });
+}
 
   getUserManagementDetailsById(id: any): Observable<any> {
     return this.http.get(`${environment.apiBaseUrl}admin/getUserManagementDetails/${id}`);
@@ -244,14 +274,14 @@ export class DataProviderService {
   }
 
   //Task Category
-  getTaskCategoryDetails(page: any, size: any, statusIndex: any, search: any, departmentId: any, serviceId: any): Observable<any> {
+  getTaskCategoryDetails(page: any, size: any, statusIndex: any, search: any, serviceId: any): Observable<any> {
     return this.http.get(
       `${environment.apiBaseUrl}admin/taskcategory/getTaskCategoryDetails` +
         `?page=${page}` +
         `&size=${size}` +
         `&statusIndex=${statusIndex}` +
         `&search=${encodeURIComponent(search || '')}` +
-        `&departmentId=${departmentId || 0}` +
+        // `&departmentId=${departmentId || 0}` +
         `&serviceId=${serviceId || 0}`,
     );
   }
@@ -1304,5 +1334,10 @@ export class DataProviderService {
 
   getActiveRoles(): Observable<RoleResponse[]> {
   return this.http.get<RoleResponse[]>(`${environment.apiBaseUrl}admin/role/active`);
+}
+
+getReportingPersons(designationId: number, userId: number = 0): Observable<any[]> {
+  const params = new HttpParams().set('designationId', designationId).set('userId', userId);
+  return this.http.get<any[]>(`${environment.apiBaseUrl}admin/reportingPersons`, { params });
 }
 }
