@@ -28,9 +28,11 @@ export class RoleViewComponent implements OnInit {
 
   permissions: { [moduleName: string]: any } = {};
   permissionGroups: { name: string; modules: string[] }[] = [];
-
+  transactionhistory: any[] = [];
   private groupNames: { [type: number]: string } = { 1: 'Masters', 2: 'Activity', 3: 'Reports' };
-
+  get hasTransactionHistory(): boolean {
+    return Array.isArray(this.transactionhistory) && this.transactionhistory.length > 0;
+  }
   constructor(
     private route: ActivatedRoute,
     private dataprovider: DataProviderService,
@@ -67,6 +69,8 @@ export class RoleViewComponent implements OnInit {
           status: data.status,
           isAdmin: data.admin === 'Y',
         };
+
+        this.transactionhistory = data.transactionHistory ?? [];
 
         const saved = new Map<number, any>((data.module ?? []).map((m: any) => [Number(m.moduleId), m]));
 

@@ -101,4 +101,63 @@
       </div>
     </mat-card-content>
   </mat-card>
+
+  <mat-card class="section-card">
+    <mat-card-header class="section-header">
+      <div class="section-title">
+        <mat-icon> history </mat-icon>
+
+        <span> ACTION HISTORY </span>
+      </div>
+    </mat-card-header>
+
+    <mat-divider></mat-divider>
+
+    <mat-card-content class="table-container">
+      <!-- NO RECORDS -->
+
+      <div *ngIf="!hasTransactionHistory" class="no-records-box">
+        <mat-icon> info </mat-icon>
+
+        <span> No record(s) found. </span>
+      </div>
+
+      <!-- HISTORY TABLE -->
+
+      <div *ngIf="hasTransactionHistory" class="history-table-wrapper">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>#</th>
+
+              <th>Date & Time</th>
+
+              <th>Action</th>
+
+              <th>Performed By</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let record of transactionhistory; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td>
+                {{ record.entryDate }}
+              </td>
+
+              <td>
+                <span class="action-badge">
+                  {{ record.action }}
+                </span>
+              </td>
+
+              <td>
+                {{ record.name || 'NA' }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
 </div>

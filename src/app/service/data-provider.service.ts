@@ -1363,8 +1363,8 @@ export class DataProviderService {
     });
   }
 
-  deleteRole(roleId: number, userId: number): Observable<any> {
-    return this.http.delete<any>(`${environment.apiBaseUrl}admin/role/delete/${roleId}/${userId}`);
+  deleteRole(roleId: number, createdBy: any): Observable<any> {
+    return this.http.delete<any>(`${environment.apiBaseUrl}admin/role/delete/${roleId}/${createdBy}`);
   }
   getRoleById(roleId: number): Observable<any> {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/role/get/${roleId}`);
