@@ -45,8 +45,10 @@ export const SESSION_KEYS = {
   REASSIGN_SUMMARY_REPORT: 'reassignSummaryReport',
 
   TRANSACTION_REPORT_FILTER: 'transactionReportFilter',
-  
+
   REOPEN_REPORT_FILTER: 'reopenReportFilter',
 
   REOPEN_SUMMARY_REPORT_FILTER: 'reopenSummaryReportFilter',
+
+  ROLE_MODULE_FILTER: 'userModuleDetail',
 };

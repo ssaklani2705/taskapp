@@ -1,0 +1,104 @@
+<div class="page-container">
+  <mat-card class="main-card">
+    <mat-card-header class="page-header">
+      <div class="page-title">
+        <mat-icon>person</mat-icon>
+        <span>View Role</span>
+      </div>
+
+      <div class="header-action">
+        <button mat-flat-button class="back-index-btn" type="button" (click)="backToIndexPage()">
+          <mat-icon>arrow_back</mat-icon>
+          Back to Index
+        </button>
+      </div>
+    </mat-card-header>
+
+    <mat-divider></mat-divider>
+
+    <mat-card-content class="user-information">
+      <div class="container-fluid border p-4">
+        <div class="row g-4">
+          <div class="col-12 col-sm-6 col-lg-4">
+            <div class="field-label">Role Name:</div>
+            <div class="field-value text-break">{{ role.name || 'NA' }}</div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-lg-4">
+            <div class="field-label">Status:</div>
+            <div class="field-value">
+              <span class="badge px-4 py-2 rounded-0" [ngClass]="getStatusClass(role.status)">
+                {{ getStatusText(role.status) }}
+              </span>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-lg-4">
+            <div class="field-label">Admin Permissions (All modules):</div>
+            <div class="field-value d-flex align-items-center gap-2">
+              <mat-icon [ngClass]="role.isAdmin ? 'permission-yes' : 'permission-no'">
+                {{ role.isAdmin ? 'verified_user' : 'close' }}
+              </mat-icon>
+              {{ role.isAdmin ? 'Yes' : 'No' }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="section-card" *ngIf="!role.isAdmin">
+    <mat-card-header class="section-header">
+      <div class="section-title">
+        <mat-icon>security</mat-icon>
+        <span>RIGHTS AND PERMISSIONS</span>
+      </div>
+    </mat-card-header>
+
+    <mat-divider></mat-divider>
+
+    <mat-card-content class="table-container">
+      <div class="permissions-table-wrapper">
+        <table class="permissions-table">
+          <thead>
+            <tr>
+              <th class="module-column">Module Name</th>
+              <th>Add</th>
+              <th>Edit</th>
+              <th>Delete</th>
+              <th>Approve</th>
+              <th class="admin-column">Admin Approval</th>
+              <th>View Only</th>
+              <th class="export-column">Export Excel</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngIf="permissionGroups.length === 0">
+              <td colspan="8" class="text-center text-muted py-3">No permissions assigned.</td>
+            </tr>
+
+            <ng-container *ngFor="let group of permissionGroups">
+              <tr class="group-row">
+                <td colspan="8">
+                  <mat-icon>folder_open</mat-icon>
+                  <span>{{ group.name }}</span>
+                </td>
+              </tr>
+
+              <tr class="module-row" *ngFor="let mod of group.modules">
+                <td class="module-name">{{ mod }}</td>
+
+                <td *ngFor="let key of ['addPer', 'editPer', 'deletePer', 'approvePer', 'adminApprovePer', 'viewPer', 'exportExcel']">
+                  <mat-icon [ngClass]="permissions[mod]?.[key] ? 'permission-yes' : 'permission-no'">
+                    {{ permissions[mod]?.[key] ? 'check' : 'close' }}
+                  </mat-icon>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

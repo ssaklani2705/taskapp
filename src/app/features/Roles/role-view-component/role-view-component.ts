@@ -1,0 +1,175 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatDividerModule } from '@angular/material/divider';
+import { forkJoin } from 'rxjs';
+
+import { DataProviderService } from '../../../service/data-provider.service';
+import { SESSION_KEYS } from '../../../service/session-storage.keys';
+
+@Component({
+  selector: 'app-role-view-component',
+  imports: [CommonModule, MatCardModule, MatButtonModule, MatIconModule, MatDividerModule],
+  templateUrl: './role-view-component.html',
+  styleUrl: './role-view-component.scss',
+})
+export class RoleViewComponent implements OnInit {
+  roleId = 0;
+  role: { name: string; status: number | null; isAdmin: boolean } = { name: '', status: null, isAdmin: false };
+
+  // filter state, passed back to the index page
+  currentPage = 1;
+  searchText = '';
+  statusIndex = 0;
+  size = 10;
+
+  permissions: { [moduleName: string]: any } = {};
+  permissionGroups: { name: string; modules: string[] }[] = [];
+
+  private groupNames: { [type: number]: string } = { 1: 'Masters', 2: 'Activity', 3: 'Reports' };
+
+  constructor(
+    private route: ActivatedRoute,
+    private dataprovider: DataProviderService,
+    private router: Router,
+  ) {}
+
+  ngOnInit(): void {
+    this.roleId = Number(this.route.snapshot.paramMap.get('roleId'));
+    if (!this.roleId) {
+      this.backToIndexPage();
+      return;
+    }
+
+    this.readFilterState();
+    this.getRoleDetails();
+  }
+
+  // ================= LOAD =================
+
+  private getRoleDetails(): void {
+    forkJoin({
+      modules: this.dataprovider.getUserManagementDetailsById(0), // names + types
+      role: this.dataprovider.getRoleById(this.roleId), // saved Y/N values
+    }).subscribe({
+      next: ({ modules, role }) => {
+        const data = role?.data;
+        if (!data) {
+          this.backToIndexPage();
+          return;
+        }
+
+        this.role = {
+          name: data.name || 'NA',
+          status: data.status,
+          isAdmin: data.admin === 'Y',
+        };
+
+        const saved = new Map<number, any>((data.module ?? []).map((m: any) => [Number(m.moduleId), m]));
+
+        // only modules that have a saved permission row
+        const rows = (modules?.module ?? []).filter((m: any) => saved.has(Number(m.moduleId))).map((m: any) => ({ ...m, ...saved.get(Number(m.moduleId)), name: m.name, type: m.type }));
+
+        this.buildPermissions(rows);
+      },
+      error: (err) => {
+        console.error('Failed to fetch role details:', err);
+        this.backToIndexPage();
+      },
+    });
+  }
+
+  private buildPermissions(rows: any[]): void {
+    this.permissions = {};
+    const groups: { [type: number]: string[] } = {};
+
+    rows.forEach((m) => {
+      const name = String(m.name || '').trim();
+      if (!name) return;
+
+      this.permissions[name] = {
+        addPer: m.addPer === 'Y',
+        editPer: m.editPer === 'Y',
+        deletePer: m.deletePer === 'Y',
+        approvePer: m.approvePer === 'Y',
+        adminApprovePer: m.adminApprovePer === 'Y',
+        viewPer: m.viewPer === 'Y',
+        exportExcel: m.exportExcel === 'Y',
+      };
+
+      (groups[Number(m.type)] ??= []).push(name);
+    });
+
+    this.permissionGroups = Object.keys(groups)
+      .map(Number)
+      .sort((a, b) => a - b)
+      .map((type) => ({ name: this.groupNames[type] ?? 'Other', modules: groups[type] }));
+  }
+
+  // ================= STATUS =================
+
+  getStatusText(status: number | null): string {
+    switch (Number(status)) {
+      case 1:
+        return 'Active';
+      case 2:
+        return 'Inactive';
+      case 3:
+        return 'Deleted';
+      default:
+        return 'Unknown';
+    }
+  }
+
+  getStatusClass(status: number | null): string {
+    switch (Number(status)) {
+      case 1:
+        return 'status-active';
+      case 2:
+        return 'status-inactive';
+      case 3:
+        return 'status-deleted';
+      default:
+        return '';
+    }
+  }
+
+  // ================= NAVIGATION =================
+
+  private readFilterState(): void {
+    let stateData: any = this.router.getCurrentNavigation()?.extras?.state;
+
+    if (!stateData) {
+      const saved = sessionStorage.getItem(SESSION_KEYS.ROLE_MODULE_FILTER);
+      if (saved) {
+        try {
+          stateData = JSON.parse(saved);
+        } catch {
+          stateData = null;
+        }
+      }
+    }
+
+    if (stateData) {
+      this.currentPage = stateData.currentPage ?? 1;
+      this.statusIndex = stateData.statusIndex ?? 0;
+      this.searchText = stateData.searchText ?? '';
+      this.size = stateData.size ?? 10;
+    }
+  }
+
+  backToIndexPage(): void {
+    const state = {
+      currentPage: this.currentPage,
+      statusIndex: this.statusIndex,
+      searchText: this.searchText,
+      size: this.size,
+    };
+
+    sessionStorage.setItem(SESSION_KEYS.ROLE_MODULE_FILTER, JSON.stringify(state));
+    this.router.navigate(['/role-index'], { state });
+  }
+}

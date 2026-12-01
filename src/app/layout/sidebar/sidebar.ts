@@ -199,6 +199,7 @@ export class Sidebar implements OnInit, OnDestroy {
         icon: 'groups',
         expanded: false,
         children: [
+          { moduleId: 23, label: 'Roles', icon: 'people', route: '/role-index' },
           { moduleId: 1, label: 'User Management', icon: 'people', route: '/user-management-index' },
           { moduleId: 8, label: 'Client Master', icon: 'business_center', route: '/client-index' },
         ],

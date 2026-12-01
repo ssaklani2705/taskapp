@@ -1,0 +1,85 @@
+<div class="container-fluid user-page-wrapper">
+  <div class="card user-portlet">
+    <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center justify-content-between gap-2 user-portlet-title">
+      <span class="user-page-title">{{ isEditMode ? 'Edit Role' : 'Add Role' }}</span>
+
+      <button type="button" class="btn btn-navy d-inline-flex align-items-center justify-content-center gap-1" (click)="backToIndexPage()">
+        <mat-icon>arrow_back</mat-icon>
+        Back to Index
+      </button>
+    </div>
+
+    <form [formGroup]="roleForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="user-form-body">
+        <div class="mandatory-message">Fields with <span class="required">*</span> mark are mandatory</div>
+
+        <div class="row g-3 gx-xl-4 mb-3">
+          <div class="col-12 col-sm-6 col-xl-3">
+            <label class="form-label user-label">Role Name <span class="required">*</span></label>
+            <input type="text" class="form-control user-input" formControlName="name" maxlength="100" />
+            <div class="user-error" *ngIf="roleForm.get('name')?.touched && roleForm.get('name')?.invalid">Role Name is required</div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3" *ngIf="isEditMode">
+            <label class="form-label user-label">Status <span class="required">*</span></label>
+            <select class="form-select user-input" formControlName="status">
+              <option [ngValue]="1">Active</option>
+              <option [ngValue]="2">Inactive</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="admin-row">
+          <mat-checkbox formControlName="isAdmin">Admin Permissions (All modules)</mat-checkbox>
+        </div>
+
+        <div class="rights-section" *ngIf="!roleForm.get('isAdmin')?.value">
+          <div class="rights-title">RIGHTS AND PERMISSIONS</div>
+
+          <div class="table-responsive permissions-table-wrapper">
+            <table class="table table-bordered align-middle mb-0 permissions-table">
+              <thead>
+                <tr>
+                  <th class="module-column">Module Name</th>
+                  <th *ngFor="let action of permissionActions">{{ action }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let group of groupedModules">
+                  <tr class="group-header">
+                    <td>
+                      <strong>{{ typeGroupMap[group.type] }}</strong>
+                    </td>
+                    <td *ngFor="let action of permissionActions">
+                      <mat-checkbox
+                        [(ngModel)]="selectAllRows[typeGroupMap[group.type]][action]"
+                        [ngModelOptions]="{ standalone: true }"
+                        (change)="toggleGroupSelectAll(typeGroupMap[group.type], action)"
+                      >
+                        <span class="select-all-text">Select All</span>
+                      </mat-checkbox>
+                    </td>
+                  </tr>
+
+                  <tr *ngFor="let module of group.modules">
+                    <td class="module-name">{{ module.name }}</td>
+                    <td *ngFor="let action of permissionActions">
+                      <mat-checkbox [(ngModel)]="permissions[module.name][action]" [ngModelOptions]="{ standalone: true }" (change)="onPermissionChange(module.name, action)"></mat-checkbox>
+                    </td>
+                  </tr>
+                </ng-container>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-4 pt-2">
+          <button type="button" class="btn btn-outline-navy" (click)="onReset()">Reset</button>
+          <button type="submit" class="btn btn-navy" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Submitting...' : isEditMode ? 'Update' : 'Submit' }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

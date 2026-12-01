@@ -75,6 +75,24 @@ export interface ApiResponse<T = any> {
   data: T;
 }
 
+export interface Role {
+  roleId: number;
+  name: string;
+  admin: string;
+  status: number;
+}
+
+export interface RoleListResponse {
+  data: Role[];
+  totalElements: number;
+}
+
+export interface RoleFilterState {
+  currentPage: number;
+  statusIndex: number;
+  searchText: string;
+  size: number;
+}
 @Injectable({
   providedIn: 'root',
 })
@@ -272,8 +290,6 @@ export class DataProviderService {
   getActiveDepartments(): Observable<any> {
     return this.http.get(`${environment.apiBaseUrl}admin/department/active`);
   }
-
-
 
   getClientDetails(
     page: any,
@@ -484,7 +500,8 @@ export class DataProviderService {
     dashboardFilter: string,
     isHod: any,
     taskId: number = 0,
-    assignedToMe: number = 0, assignedByMe: number = 0
+    assignedToMe: number = 0,
+    assignedByMe: number = 0,
   ): Observable<any> {
     let params = new HttpParams()
       .set('page', page.toString())
@@ -503,8 +520,8 @@ export class DataProviderService {
       .set('dashboardFilter', dashboardFilter || '')
       .set('isHod', isHod || '')
       .set('taskId', String(taskId))
-     .set('assignedToMe', assignedToMe)
-    .set('assignedByMe', assignedByMe);
+      .set('assignedToMe', assignedToMe)
+      .set('assignedByMe', assignedByMe);
 
     if (taskStatusIds && taskStatusIds.length > 0) {
       params = params.set('taskStatusIds', taskStatusIds.join(','));
@@ -1278,31 +1295,43 @@ export class DataProviderService {
   getReopenCountByAssignedUser(page: number, size: number, search: string, fromDate: string, toDate: string, departmentIds: number[]) {
     let params = new HttpParams().set('page', page.toString()).set('size', size.toString());
 
-
     if (search?.trim()) {
       params = params.set('search', search.trim());
     }
-
 
     if (fromDate) {
       params = params.set('fromDate', fromDate);
     }
 
-
     if (toDate) {
       params = params.set('toDate', toDate);
     }
-
 
     if (departmentIds?.length) {
       params = params.set('departmentIds', departmentIds.join(','));
     }
 
-
     return this.http.get<any>(`${environment.apiBaseUrl}admin/reopen-report/assigned-user-count`, { params });
   }
 
   getActiveRoles(): Observable<RoleResponse[]> {
-  return this.http.get<RoleResponse[]>(`${environment.apiBaseUrl}admin/role/active`);
-}
+    return this.http.get<RoleResponse[]>(`${environment.apiBaseUrl}admin/role/active`);
+  }
+
+  saveRole(payload: any): Observable<any> {
+    return this.http.post<any>(`${environment.apiBaseUrl}admin/role/save-roles`, payload);
+  }
+
+  getRoles(page: number, size: number, statusIndex: number, search: string): Observable<RoleListResponse> {
+    return this.http.get<RoleListResponse>(`${environment.apiBaseUrl}admin/role/list`, {
+      params: { page, size, statusIndex, search },
+    });
+  }
+
+  deleteRole(roleId: number, userId: number): Observable<any> {
+    return this.http.delete<any>(`${environment.apiBaseUrl}admin/role/delete/${roleId}/${userId}`);
+  }
+  getRoleById(roleId: number): Observable<any> {
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/role/get/${roleId}`);
+  }
 }
