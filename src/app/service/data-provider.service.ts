@@ -730,7 +730,7 @@ export class DataProviderService {
     });
   }
 
-  updateClientOutstanding(clientId: number, outstanding: number, managerId: number, userId: number) {
+  updateClientOutstanding(clientId: number, outstanding: number, userId: number) {
     return this.http.post<any>(
       `${environment.apiBaseUrl}admin/updateClientOutstanding`,
       {
@@ -739,9 +739,9 @@ export class DataProviderService {
         userId: userId,
       },
       {
-        params: {
-          managerId: managerId,
-        },
+        // params: {
+        //   managerId: managerId,
+        // },
       },
     );
   }
@@ -1373,4 +1373,63 @@ export class DataProviderService {
   getRoleManagementDetailsById(id: any): Observable<any> {
     return this.http.get(`${environment.apiBaseUrl}admin/role/getUserManagementDetails/${id}`);
   }
+
+  checkGreatHr(empId: string, id?: number) {
+  let params = new HttpParams().set('empId', empId);
+  if (id) params = params.set('id', id);
+  return this.http.get<boolean>(`${environment.apiBaseUrl}admin/check-greathr`, { params });
+}
+
+getCrmTlUsers(): Observable<any> {
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/getCrmTlUsers`);
+  }
+
+
+  getCrmExecutiveUsers(): Observable<any> {
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/getCrmExecutiveUsers`);
+  }
+
+
+  getAccountsTlUsers(): Observable<any> {
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/getAccountsTlUsers`);
+  }
+
+
+  getAccountsExecutiveUsers(): Observable<any> {
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/getAccountsExecutiveUsers`);
+  }
+
+
+
+  // ---------- Reimbursement ----------
+saveReimbursement(formData: FormData) {
+  // do NOT set Content-Type; the browser adds the multipart boundary
+  return this.http.post<any>(`${environment.apiBaseUrl}admin/reimbursement/save`, formData);
+}
+
+getReimbursementList(page: number, size: number, addedBy?: number | null, approvalStatus?: number | null) {
+  let params = new HttpParams().set('page', page).set('size', size);
+  if (addedBy) params = params.set('addedBy', addedBy);
+  if (approvalStatus !== null && approvalStatus !== undefined) params = params.set('approvalStatus', approvalStatus);
+  return this.http.get<any>(`${environment.apiBaseUrl}admin/reimbursement/list`, { params });
+}
+
+getReimbursementById(id: number) {
+  return this.http.get<any>(`${environment.apiBaseUrl}admin/reimbursement/${id}`);
+}
+
+updateReimbursementApproval(id: number, approvalStatus: number) {
+  const params = new HttpParams().set('id', id).set('approvalStatus', approvalStatus);
+  return this.http.put<any>(`${environment.apiBaseUrl}admin/reimbursement/approval`, null, { params });
+}
+
+deleteReimbursement(id: number) {
+  return this.http.delete<any>(`${environment.apiBaseUrl}admin/reimbursement/${id}`);
+}
+
+// file comes as a blob so the AuthInterceptor token is sent (a plain <a href> would not carry it)
+getReimbursementFile(id: number, download = false) {
+  const params = new HttpParams().set('download', download);
+  return this.http.get(`${environment.apiBaseUrl}admin/reimbursement/file/${id}`, { params, responseType: 'blob' });
+}
 }

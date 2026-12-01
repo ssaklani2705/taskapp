@@ -1,0 +1,150 @@
+<div class="container-fluid user-page-wrapper">
+  <div class="card user-portlet">
+    <!-- ========================= HEADER ========================= -->
+    <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center justify-content-between gap-2 user-portlet-title">
+      <span class="user-page-title">{{ isEditMode ? 'Edit Reimbursement' : 'Add Reimbursement' }}</span>
+
+      <button type="button" class="btn btn-navy d-inline-flex align-items-center justify-content-center gap-1" (click)="backToIndexPage()">
+        <mat-icon>arrow_back</mat-icon>
+        Back to Index
+      </button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="user-form-body">
+        <div class="mandatory-message">Fields with <span class="required">*</span> mark are mandatory</div>
+
+        <section class="form-section">
+          <div class="section-header">
+            <mat-icon class="section-icon">receipt_long</mat-icon>
+            <h2 class="section-title">Reimbursement Details</h2>
+          </div>
+
+          <div class="section-body">
+            <div class="row g-3 gx-xl-4">
+              <!-- Date -->
+              <div class="col-12 col-sm-6 col-xl-3">
+                <label class="form-label user-label">Date <span class="required">*</span></label>
+
+                <div class="input-group user-date-group">
+                  <span class="input-group-text user-date-icon" (click)="datePicker.open()">
+                    <i class="fa fa-calendar"></i>
+                  </span>
+                  <input
+                    matInput
+                    [matDatepicker]="datePicker"
+                    class="form-control user-input user-date-input"
+                    formControlName="date"
+                    [max]="maxDate"
+                    placeholder="DD-MM-YYYY"
+                    autocomplete="off"
+                    readonly
+                  />
+                  <mat-datepicker #datePicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
+                </div>
+
+                <div class="user-error" *ngIf="form.get('date')?.touched && form.get('date')?.invalid">
+                  <span *ngIf="form.get('date')?.errors?.['required']">Date is required</span>
+                  <span *ngIf="form.get('date')?.errors?.['matDatepickerMax']">Date cannot be a future date</span>
+                </div>
+              </div>
+
+              <!-- Amount -->
+              <div class="col-12 col-sm-6 col-xl-3">
+                <label class="form-label user-label">Amount <span class="required">*</span></label>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  class="form-control user-input"
+                  formControlName="amount"
+                  maxlength="7"
+                  placeholder="0.00"
+                  (keydown)="allowOnlyAmountChars($event)"
+                />
+                <div class="user-error" *ngIf="form.get('amount')?.touched && form.get('amount')?.invalid">
+                  <span *ngIf="form.get('amount')?.errors?.['required']">Amount is required</span>
+                  <span *ngIf="form.get('amount')?.errors?.['pattern']">Enter a valid amount (max 2 decimals)</span>
+                  <span *ngIf="!form.get('amount')?.errors?.['pattern'] && form.get('amount')?.errors?.['min']">Amount must be greater than 0</span>
+                  <span *ngIf="!form.get('amount')?.errors?.['pattern'] && form.get('amount')?.errors?.['max']">Amount cannot be more than 9999.99</span>
+                </div>
+              </div>
+
+              <!-- Attachment -->
+              <div class="col-12 col-xl-6">
+                <label class="form-label user-label">
+                  Attachment (PDF / Image) <span class="required" *ngIf="!isEditMode">*</span>
+                </label>
+
+                <div class="file-box" [class.has-error]="fileError">
+                  <input #fileInput type="file" class="d-none" id="reimbFile" accept=".pdf,.jpg,.jpeg,.png" (change)="onFileSelected($event)" />
+
+                  <label for="reimbFile" class="btn btn-outline-navy file-choose-btn mb-0">
+                    <mat-icon>attach_file</mat-icon>
+                    {{ isEditMode && existingFileName ? 'Replace File' : 'Choose File' }}
+                  </label>
+
+                  <div class="file-info">
+                    <!-- newly selected file -->
+                    <ng-container *ngIf="selectedFile; else noNewFile">
+                      <span class="file-name">{{ selectedFile.name }}</span>
+                      <span class="file-size">({{ formatSize(selectedFile.size) }})</span>
+                      <button type="button" class="file-remove" (click)="removeSelectedFile()" title="Remove">
+                        <mat-icon>close</mat-icon>
+                      </button>
+                    </ng-container>
+
+                    <!-- nothing new selected -->
+                    <ng-template #noNewFile>
+                      <span class="file-placeholder" *ngIf="!existingFileName">No file chosen</span>
+
+                      <ng-container *ngIf="existingFileName">
+                        <span class="file-placeholder">Current file attached.</span>
+                        <button type="button" class="file-link" (click)="viewExistingFile()">View</button>
+                        <span class="file-placeholder">(choose a new file to replace it)</span>
+                      </ng-container>
+                    </ng-template>
+                  </div>
+                </div>
+
+                <div class="user-hint">Allowed: pdf, jpg, jpeg, png. Max 5 MB.</div>
+                <div class="user-error" *ngIf="fileError">{{ fileError }}</div>
+              </div>
+
+              <!-- Status (edit only) -->
+<div class="col-12 col-sm-6 col-xl-3" *ngIf="isEditMode">
+  <label class="form-label user-label">Status <span class="required">*</span></label>
+  <select class="form-select user-input" formControlName="status">
+    <option [ngValue]="1">Active</option>
+    <option [ngValue]="2">Inactive</option>
+  </select>
+  <div class="user-error" *ngIf="form.get('status')?.touched && form.get('status')?.hasError('required')">Status is required</div>
+</div>
+
+              <!-- Remarks -->
+              <div class="col-12">
+                <label class="form-label user-label">Remarks</label>
+                <textarea
+                  class="form-control user-input user-textarea"
+                  rows="3"
+                  formControlName="remarks"
+                  maxlength="500"
+                  placeholder="Enter remarks"
+                ></textarea>
+                <div class="user-hint text-end">{{ (form.get('remarks')?.value || '').length }}/500</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= BUTTONS ================= -->
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-4 pt-2">
+          <button type="button" class="btn btn-outline-navy" (click)="onReset()">Reset</button>
+
+          <button type="submit" class="btn btn-navy" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Submitting...' : isEditMode ? 'Update' : 'Submit' }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, HostListener, Inject, OnInit, PLATFORM_ID, ViewChild, ViewEncapsulation } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, AsyncValidatorFn, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
@@ -11,6 +11,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MAT_DATE_LOCALE, MatNativeDateModule, DateAdapter } from '@angular/material/core';
 import { DataProviderService, DepartmentDTO, DesignationDTO } from '../../../service/data-provider.service';
 import { MyDateAdapter } from '../../../classes/my-date-adapter';
+import { catchError, map, of, switchMap, timer } from 'rxjs';
 
 declare var $: any;
 
@@ -118,8 +119,11 @@ export class AddTeam implements OnInit, AfterViewInit {
       shiftId: [null],
       desigmationId: [null, Validators.required],
       reportingPersonId: [null],
+      greatHrEmpId: ['', [Validators.maxLength(50)], [this.greatHrUniqueValidator()]],   // <-- add
+
     });
     this.userForm.get('desigmationId')?.valueChanges.subscribe(() => {
+       this.syncServiceVisibility();      // <-- add, runs even while patching
   if (this.isPatchingUser) {
     return; // edit load handles reporting person itself
   }
@@ -170,19 +174,32 @@ export class AddTeam implements OnInit, AfterViewInit {
     }, 100);
   }
 
-  private setupAddMode(): void {
-    this.userForm.get('password')?.setValidators([Validators.required, Validators.minLength(6)]);
-    this.userForm.get('password')?.updateValueAndValidity();
+  // private setupAddMode(): void {
+  //   this.userForm.get('password')?.setValidators([Validators.required, Validators.minLength(6)]);
+  //   this.userForm.get('password')?.updateValueAndValidity();
 
-    const defaultDate = new Date(2050, 11, 31);
-    defaultDate.setHours(0, 0, 0, 0);
+  //   const defaultDate = new Date(2050, 11, 31);
+  //   defaultDate.setHours(0, 0, 0, 0);
 
-    this.userForm.patchValue({
-      status: 1,
-      expiryDate: defaultDate,
-    });
-  }
+  //   this.userForm.patchValue({
+  //     status: 1,
+  //     expiryDate: defaultDate,
+  //   });
+  // }
+private setupAddMode(): void {
+  this.userForm.get('password')?.setValidators([Validators.required, Validators.minLength(6)]);
+  this.userForm.get('password')?.updateValueAndValidity();
 
+  const defaultDate = new Date(2050, 11, 31);
+  defaultDate.setHours(0, 0, 0, 0);
+
+  this.userForm.patchValue({
+    status: 1,
+    expiryDate: defaultDate,
+  });
+
+  this.syncReportingValidator();   // <-- add
+}
   // ===================== PARSERS =====================
   private parseFirstId(value: any): number | null {
     if (value === null || value === undefined || value === '') {
@@ -207,55 +224,115 @@ export class AddTeam implements OnInit, AfterViewInit {
   }
 
   // ===================== LOAD USER (EDIT) =====================
-  private loadUserDetails(): void {
-    this.dataProvider.getUserManagementDetailsById(this.userId).subscribe({
-      next: (response: any) => {
-        if (!response) {
-          alert('User details not found.');
-          this.backToIndexPage();
-          return;
-        }
+//   private loadUserDetails(): void {
+//     this.dataProvider.getUserManagementDetailsById(this.userId).subscribe({
+//       next: (response: any) => {
+//         if (!response) {
+//           alert('User details not found.');
+//           this.backToIndexPage();
+//           return;
+//         }
 
-        this.userForm.get('password')?.clearValidators();
-        this.userForm.get('password')?.updateValueAndValidity();
+//         this.userForm.get('password')?.clearValidators();
+//         this.userForm.get('password')?.updateValueAndValidity();
 
-        this.userForm.patchValue({
-          name: response.firstName || '',
-          email: response.email || '',
-          mobile: response.mobileNo || '',
-          telephone: response.telephone && response.telephone !== 'NA' ? response.telephone : '',
-          expiryDate: this.parseExpiryDate(response.expiryDate),
-          status: Number(response.status) || 1,
-          weeklyOff: this.parseWeeklyOff(response.weeklyOffIds ?? response.weeklyOff),
-          roleId: response.roleId ?? null,
-          departmentId: this.parseFirstId(response.departmentIds ?? response.departmentId),
-          serviceId: response.serviceId ?? null,
-          desigmationId: response.designationId || null,
-          companyId: response.companyId ?? null,
+//         this.userForm.patchValue({
+//           name: response.firstName || '',
+//           email: response.email || '',
+//           mobile: response.mobileNo || '',
+//           telephone: response.telephone && response.telephone !== 'NA' ? response.telephone : '',
+//           expiryDate: this.parseExpiryDate(response.expiryDate),
+//           status: Number(response.status) || 1,
+//           weeklyOff: this.parseWeeklyOff(response.weeklyOffIds ?? response.weeklyOff),
+//           roleId: response.roleId ?? null,
+//           departmentId: this.parseFirstId(response.departmentIds ?? response.departmentId),
+//           serviceId: response.serviceId ?? null,
+//           desigmationId: response.designationId || null,
+//           companyId: response.companyId ?? null,
+//           greatHrEmpId: response.greatHrEmpId || null
+         
+//         });
+// this.isPatchingUser = false;
+//         this.syncReportingValidator();
+
+// if (this.showReportingPerson) {
+//   this.loadReportingPersons(() => {
+//     this.userForm.get('reportingPersonId')?.setValue(response.reportingPersonId ?? null);
+//   });
+// }
+
+//         if (response.companyId) {
+//           this.loadShifts(Number(response.companyId), () => {
+//             this.userForm.get('shiftId')?.setValue(response.shiftId ?? null);
+//           });
+//         }
+//       },
+
+//       error: (err) => {
+//         console.error('Failed to fetch user details', err);
+//         alert('Failed to load user details.');
+//         this.backToIndexPage();
+//       },
+//     });
+//   }
+private loadUserDetails(): void {
+  this.dataProvider.getUserManagementDetailsById(this.userId).subscribe({
+    next: (response: any) => {
+      if (!response) {
+        alert('User details not found.');
+        this.backToIndexPage();
+        return;
+      }
+
+      this.userForm.get('password')?.clearValidators();
+      this.userForm.get('password')?.updateValueAndValidity();
+
+      // set BEFORE patchValue so the validator can skip the unchanged value
+      this.originalGreatHrEmpId = response.greatHrEmpId ? String(response.greatHrEmpId).trim() : null;
+
+      this.isPatchingUser = true;   // <-- add: stops onDesignationChange from wiping reportingPersonId
+
+      this.userForm.patchValue({
+        name: response.firstName || '',
+        email: response.email || '',
+        mobile: response.mobileNo || '',
+        telephone: response.telephone && response.telephone !== 'NA' ? response.telephone : '',
+        expiryDate: this.parseExpiryDate(response.expiryDate),
+        status: Number(response.status) || 1,
+        weeklyOff: this.parseWeeklyOff(response.weeklyOffIds ?? response.weeklyOff),
+        roleId: response.roleId ?? null,
+        departmentId: this.parseFirstId(response.departmentIds ?? response.departmentId),
+        serviceId: response.serviceId ?? null,
+        desigmationId: response.designationId || null,
+        companyId: response.companyId ?? null,
+        greatHrEmpId: response.greatHrEmpId ?? '',
+      });
+
+      this.isPatchingUser = false;
+      this.syncServiceVisibility();
+      this.syncReportingValidator();
+
+
+      if (this.showReportingPerson) {
+        this.loadReportingPersons(() => {
+          this.userForm.get('reportingPersonId')?.setValue(response.reportingPersonId ?? null);
         });
-this.isPatchingUser = false;
-        this.syncReportingValidator();
+      }
 
-if (this.showReportingPerson) {
-  this.loadReportingPersons(() => {
-    this.userForm.get('reportingPersonId')?.setValue(response.reportingPersonId ?? null);
+      if (response.companyId) {
+        this.loadShifts(Number(response.companyId), () => {
+          this.userForm.get('shiftId')?.setValue(response.shiftId ?? null);
+        });
+      }
+    },
+
+    error: (err) => {
+      console.error('Failed to fetch user details', err);
+      alert('Failed to load user details.');
+      this.backToIndexPage();
+    },
   });
 }
-
-        if (response.companyId) {
-          this.loadShifts(Number(response.companyId), () => {
-            this.userForm.get('shiftId')?.setValue(response.shiftId ?? null);
-          });
-        }
-      },
-
-      error: (err) => {
-        console.error('Failed to fetch user details', err);
-        alert('Failed to load user details.');
-        this.backToIndexPage();
-      },
-    });
-  }
 
   // ===================== SUBMIT =====================
   onSubmit(): void {
@@ -288,7 +365,8 @@ if (this.showReportingPerson) {
       roleId: Number(formValues.roleId),
       departmentId: Number(formValues.departmentId),
       departmentIds: [Number(formValues.departmentId)], // kept for existing backend contract
-      serviceId: Number(formValues.serviceId),
+      // serviceId: Number(formValues.serviceId),
+      serviceId: this.showService && formValues.serviceId ? Number(formValues.serviceId) : null,
       status: Number(formValues.status),
       designationId: Number(formValues.desigmationId),
       qcFlag: 0,
@@ -298,6 +376,8 @@ if (this.showReportingPerson) {
       companyId: formValues.companyId ? Number(formValues.companyId) : null,
       shiftId: formValues.shiftId ? Number(formValues.shiftId) : null,
       reportingPersonId: this.showReportingPerson && formValues.reportingPersonId ? Number(formValues.reportingPersonId) : null,
+      greatHrEmpId: formValues.greatHrEmpId ? formValues.greatHrEmpId.trim() : null,   // <-- add
+
     };
 
     if (formValues.password && formValues.password.trim()) {
@@ -545,16 +625,16 @@ this.syncReportingValidator();
     });
   }
 
-  loadDesignations(): void {
-    this.dataProvider.getActiveDesigmations().subscribe({
-      next: (response: DesignationDTO[]) => {
-        this.designationList = [...(response ?? [])].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' }));
-      },
-      error: (error) => {
-        console.error('Error loading designations', error);
-      },
-    });
-  }
+loadDesignations(): void {
+  this.dataProvider.getActiveDesigmations().subscribe({
+    next: (response: DesignationDTO[]) => {
+      this.designationList = [...(response ?? [])];
+    },
+    error: (error) => {
+      console.error('Error loading designations', error);
+    },
+  });
+}
 
   loadRoles(): void {
     this.dataProvider.getActiveRoles().subscribe({
@@ -700,10 +780,10 @@ this.syncReportingValidator();
 reportingLoading = false;
 readonly noReportingDesignationIds = [1, 2]; // System Admin, CGM
 
-get showReportingPerson(): boolean {
-  const id = Number(this.userForm.get('desigmationId')?.value);
-  return !!id && !this.noReportingDesignationIds.includes(id);
-}
+// get showReportingPerson(): boolean {
+//   const id = Number(this.userForm.get('desigmationId')?.value);
+//   return !!id && !this.noReportingDesignationIds.includes(id);
+// }
 
 // user changed the Designation dropdown
 onDesignationChange(): void {
@@ -750,5 +830,65 @@ private loadReportingPersons(afterLoad?: () => void): void {
       this.reportingLoading = false;
     },
   });
+}
+
+private originalGreatHrEmpId: string | null = null;
+
+private greatHrUniqueValidator(): AsyncValidatorFn {
+  return (control: AbstractControl) => {
+    const val = (control.value || '').trim();
+    if (!val) return of(null);
+
+    // unchanged from what is saved for this user -> not a duplicate
+    if (this.isEditMode && this.originalGreatHrEmpId &&
+        val.toLowerCase() === this.originalGreatHrEmpId.toLowerCase()) {
+      return of(null);
+    }
+
+    return timer(400).pipe(
+      switchMap(() => this.dataProvider.checkGreatHr(val, this.isEditMode ? this.userId : undefined)),
+      map((exists: boolean) => (exists ? { duplicate: true } : null)),
+      catchError(() => of(null))
+    );
+  };
+}
+// greatHrUniqueValidator(): AsyncValidatorFn {
+//   return (control: AbstractControl) => {
+//     const val = (control.value || '').trim();
+//     if (!val) return of(null);
+//     return timer(400).pipe(
+//       switchMap(() => this.dataProvider.checkGreatHr(val, this.userId)),
+//       map(exists => (exists ? { duplicate: true } : null)),
+//       catchError(() => of(null))
+//     );
+//   };
+// }
+
+
+showService = true;
+private readonly NO_SERVICE_DESIGNATION_IDS = [1, 2]; // System Admin, CGM
+
+private syncServiceVisibility(): void {
+  const desigId = Number(this.userForm.get('desigmationId')?.value);
+  const ctrl = this.userForm.get('serviceId');
+
+  this.showService = !this.NO_SERVICE_DESIGNATION_IDS.includes(desigId);
+
+  if (this.showService) {
+    ctrl?.setValidators(Validators.required);
+  } else {
+    ctrl?.clearValidators();
+    ctrl?.setValue(null);
+  }
+  ctrl?.updateValueAndValidity({ emitEvent: false });
+}
+
+get hasDesignation(): boolean {
+  return !!Number(this.userForm.get('desigmationId')?.value);
+}
+
+get showReportingPerson(): boolean {
+  const id = Number(this.userForm.get('desigmationId')?.value);
+  return !this.noReportingDesignationIds.includes(id);   // no designation yet -> shown
 }
 }

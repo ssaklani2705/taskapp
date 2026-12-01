@@ -18,210 +18,284 @@
           Fields with <span class="required">*</span> mark are mandatory
         </div>
 
-        <!-- ================= ROW 1: User Name | Email | Expiry Date | Password ================= -->
-        <div class="row g-3 gx-xl-4 mb-3">
-          <!-- User Name -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <label class="form-label user-label">User Name <span class="required">*</span></label>
-            <input type="text" class="form-control user-input" formControlName="name" maxlength="100" />
-            <div class="user-error" *ngIf="userForm.get('name')?.touched && userForm.get('name')?.invalid">User Name is required</div>
+        <!-- ===================================================== -->
+        <!-- PERSONAL DETAILS                                      -->
+        <!-- ===================================================== -->
+        <section class="form-section">
+          <div class="section-header">
+            <mat-icon class="section-icon">person</mat-icon>
+            <h2 class="section-title">Personal Details</h2>
           </div>
 
-          <!-- Email -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <label class="form-label user-label">User Name (Email) <span class="required">*</span></label>
-            <input
-              type="email"
-              class="form-control user-input"
-              formControlName="email"
-              maxlength="100"
-              [readonly]="isEditMode"
-              [class.readonly-input]="isEditMode"
-            />
-            <div class="user-error" *ngIf="userForm.get('email')?.touched && userForm.get('email')?.invalid">
-              <span *ngIf="userForm.get('email')?.errors?.['required']">User Name (Email) is required</span>
-              <span *ngIf="userForm.get('email')?.errors?.['email']">Enter valid email</span>
-            </div>
-          </div>
-
-          <!-- Expiry Date -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <label class="form-label user-label">Expiry Date <span class="required">*</span></label>
-
-            <div class="input-group user-date-group">
-              <span class="input-group-text user-date-icon" (click)="expiryPicker.open()">
-                <i class="fa fa-calendar"></i>
-              </span>
-              <input
-                matInput
-                [matDatepicker]="expiryPicker"
-                class="form-control user-input user-date-input"
-                formControlName="expiryDate"
-                [min]="minDate"
-                placeholder="DD-MM-YYYY"
-                autocomplete="off"
-                readonly
-              />
-              <mat-datepicker #expiryPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
-            </div>
-
-            <div class="user-error" *ngIf="userForm.get('expiryDate')?.touched && userForm.get('expiryDate')?.invalid">
-              <span *ngIf="userForm.get('expiryDate')?.errors?.['required']">Expiry Date is required</span>
-              <span *ngIf="userForm.get('expiryDate')?.errors?.['matDatepickerMin']">Expiry Date cannot be a past date</span>
-            </div>
-          </div>
-
-          <!-- Password -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <label class="form-label user-label">
-              Password <span class="required" *ngIf="!isEditMode">*</span>
-            </label>
-            <input type="password" autocomplete="new-password" class="form-control user-input" formControlName="password" maxlength="20" />
-            <div class="user-error" *ngIf="userForm.get('password')?.touched && userForm.get('password')?.invalid">
-              <span *ngIf="userForm.get('password')?.errors?.['required']">Password is required</span>
-              <span *ngIf="userForm.get('password')?.errors?.['minlength']">Minimum 6 characters required</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- ================= ROW 2: Mobile | Telephone | Role | Department ================= -->
-        <div class="row g-3 gx-xl-4 mb-3">
-          <!-- Mobile -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <label class="form-label user-label">Mobile Number <span class="required">*</span></label>
-            <input type="text" class="form-control user-input" formControlName="mobile" maxlength="10" (keypress)="allowOnlyNumbers($event)" />
-            <div class="user-error" *ngIf="userForm.get('mobile')?.touched && userForm.get('mobile')?.invalid">
-              <span *ngIf="userForm.get('mobile')?.errors?.['required']">Mobile number is required</span>
-              <span *ngIf="userForm.get('mobile')?.errors?.['pattern']">Enter valid 10 digit mobile number</span>
-            </div>
-          </div>
-
-          <!-- Telephone -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <label class="form-label user-label">Telephone Number</label>
-            <input type="text" class="form-control user-input" formControlName="telephone" maxlength="15" />
-          </div>
-
-          <!-- Role -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <label class="form-label user-label">Role <span class="required">*</span></label>
-            <select class="form-select user-input" formControlName="roleId">
-              <option [ngValue]="null">Select Role</option>
-              <option *ngFor="let role of roleList" [ngValue]="role.roleId">{{ role.name }}</option>
-            </select>
-            <div class="user-error" *ngIf="userForm.get('roleId')?.touched && userForm.get('roleId')?.hasError('required')">Role is required</div>
-          </div>
-
-          <!-- Department (single select, searchable) -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <label class="form-label user-label">Department <span class="required">*</span></label>
-
-            <div class="task-category-dropdown" #departmentDropdown>
-              <div class="form-select user-input cat-trigger" [class.cat-placeholder]="!singleDepartmentName" (click)="toggleDepartmentDropdown()">
-                <span class="cat-trigger-text">{{ singleDepartmentName || 'Select Department' }}</span>
+          <div class="section-body">
+            <div class="row g-3 gx-xl-4">
+              <!-- 1. User Name -->
+              <div class="col-12 col-sm-6 col-xl-3">
+                <label class="form-label user-label">User Name <span class="required">*</span></label>
+                <input type="text" class="form-control user-input" formControlName="name" maxlength="100" placeholder="Enter user name" />
+                <div class="user-error" *ngIf="userForm.get('name')?.touched && userForm.get('name')?.invalid">User Name is required</div>
               </div>
 
-              <div class="cat-panel" *ngIf="showDepartmentDropdown">
-                <input type="text" class="form-control cat-search" placeholder="Search department..." [(ngModel)]="departmentSearch" [ngModelOptions]="{ standalone: true }" />
-
-                <div class="cat-list">
-                  <div class="cat-item" [class.active]="singleDepartmentId === null" (click)="selectDepartment(null)">Select Department</div>
-
-                  <div
-                    class="cat-item"
-                    *ngFor="let dept of filteredDepartments"
-                    [class.active]="dept.departmentId === singleDepartmentId"
-                    (click)="selectDepartment(dept.departmentId)"
-                  >
-                    {{ dept.name }}
-                  </div>
-
-                  <div class="cat-empty" *ngIf="filteredDepartments.length === 0">No results found</div>
+              <!-- 2. User Name (Email) -->
+              <div class="col-12 col-sm-6 col-xl-3">
+                <label class="form-label user-label">User Name (Email) <span class="required">*</span></label>
+                <input
+                  type="email"
+                  class="form-control user-input"
+                  formControlName="email"
+                  maxlength="100"
+                  placeholder="Enter email"
+                  [readonly]="isEditMode"
+                  [class.readonly-input]="isEditMode"
+                />
+                <div class="user-error" *ngIf="userForm.get('email')?.touched && userForm.get('email')?.invalid">
+                  <span *ngIf="userForm.get('email')?.errors?.['required']">User Name (Email) is required</span>
+                  <span *ngIf="userForm.get('email')?.errors?.['email']">Enter valid email</span>
                 </div>
               </div>
+
+              <!-- 3. Expiry Date -->
+              <div class="col-12 col-sm-6 col-xl-3">
+                <label class="form-label user-label">Expiry Date <span class="required">*</span></label>
+
+                <div class="input-group user-date-group">
+                  <span class="input-group-text user-date-icon" (click)="expiryPicker.open()">
+                    <i class="fa fa-calendar"></i>
+                  </span>
+                  <input
+                    matInput
+                    [matDatepicker]="expiryPicker"
+                    class="form-control user-input user-date-input"
+                    formControlName="expiryDate"
+                    [min]="minDate"
+                    placeholder="DD-MM-YYYY"
+                    autocomplete="off"
+                    readonly
+                  />
+                  <mat-datepicker #expiryPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
+                </div>
+
+                <div class="user-error" *ngIf="userForm.get('expiryDate')?.touched && userForm.get('expiryDate')?.invalid">
+                  <span *ngIf="userForm.get('expiryDate')?.errors?.['required']">Expiry Date is required</span>
+                  <span *ngIf="userForm.get('expiryDate')?.errors?.['matDatepickerMin']">Expiry Date cannot be a past date</span>
+                </div>
+              </div>
+
+              <!-- 4. Password -->
+              <div class="col-12 col-sm-6 col-xl-3">
+                <label class="form-label user-label">
+                  Password <span class="required" *ngIf="!isEditMode">*</span>
+                </label>
+                <input
+                  type="password"
+                  autocomplete="new-password"
+                  class="form-control user-input"
+                  formControlName="password"
+                  maxlength="20"
+                  [placeholder]="isEditMode ? 'Leave blank to keep current' : 'Enter password'"
+                />
+                <div class="user-error" *ngIf="userForm.get('password')?.touched && userForm.get('password')?.invalid">
+                  <span *ngIf="userForm.get('password')?.errors?.['required']">Password is required</span>
+                  <span *ngIf="userForm.get('password')?.errors?.['minlength']">Minimum 6 characters required</span>
+                </div>
+              </div>
+
+              <!-- 5. Mobile Number -->
+              <div class="col-12 col-sm-6 col-xl-3">
+                <label class="form-label user-label">Mobile Number <span class="required">*</span></label>
+                <input
+                  type="text"
+                  class="form-control user-input"
+                  formControlName="mobile"
+                  maxlength="10"
+                  placeholder="10 digit mobile number"
+                  (keypress)="allowOnlyNumbers($event)"
+                />
+                <div class="user-error" *ngIf="userForm.get('mobile')?.touched && userForm.get('mobile')?.invalid">
+                  <span *ngIf="userForm.get('mobile')?.errors?.['required']">Mobile number is required</span>
+                  <span *ngIf="userForm.get('mobile')?.errors?.['pattern']">Enter valid 10 digit mobile number</span>
+                </div>
+              </div>
+
+              <!-- 6. Telephone Number -->
+              <div class="col-12 col-sm-6 col-xl-3">
+                <label class="form-label user-label">Telephone Number</label>
+                <input type="text" class="form-control user-input" formControlName="telephone" maxlength="15" placeholder="Enter telephone number" />
+              </div>
             </div>
-
-            <div class="user-error" *ngIf="userForm.get('departmentId')?.touched && userForm.get('departmentId')?.hasError('required')">Department is required</div>
           </div>
-        </div>
+        </section>
 
-        <!-- ================= ROW 3: Designation | Weekly Off | Company | Shift ================= -->
-        <div class="row g-3 gx-xl-4 mb-3">
-          <!-- Designation -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <label class="form-label user-label">Designation <span class="required">*</span></label>
-            <select class="form-select user-input" formControlName="desigmationId">
-              <option [ngValue]="null">Select Designation</option>
-              <option *ngFor="let design of designationList" [ngValue]="design.desigmationId">{{ design.name }}</option>
-            </select>
-            <div class="user-error" *ngIf="userForm.get('desigmationId')?.touched && userForm.get('desigmationId')?.hasError('required')">Designation is required</div>
+        <!-- ===================================================== -->
+        <!-- PROFESSIONAL DETAILS                                  -->
+        <!-- ===================================================== -->
+        <section class="form-section">
+          <div class="section-header">
+            <mat-icon class="section-icon">work</mat-icon>
+            <h2 class="section-title">Professional Details</h2>
           </div>
 
-          <!-- Weekly Off -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <label class="form-label user-label">Weekly Off</label>
-            <select class="form-select user-input" formControlName="weeklyOff">
-              <option [ngValue]="null">Select Weekly Off</option>
-              <option *ngFor="let d of weeklyOffOptions" [ngValue]="d.id">{{ d.label }}</option>
-            </select>
-          </div>
+          <div class="section-body">
+            <div class="row g-3 gx-xl-4">
+              <!-- 1. greytHR - Employee ID -->
+              <div class="col-12 col-sm-6 col-xl-3">
+                <label class="form-label user-label">greytHR - Employee ID</label>
+                <input
+                  type="text"
+                  class="form-control user-input"
+                  formControlName="greatHrEmpId"
+                  maxlength="50"
+                  placeholder="Enter greytHR Employee ID"
+                  [class.is-duplicate]="userForm.get('greatHrEmpId')?.hasError('duplicate')"
+                />
+                <div class="user-hint" *ngIf="userForm.get('greatHrEmpId')?.pending">Checking availability...</div>
+                <div class="user-error" *ngIf="userForm.get('greatHrEmpId')?.hasError('duplicate')">
+                  This Employee ID (greytHR) already exists
+                </div>
+                <div class="user-error" *ngIf="userForm.get('greatHrEmpId')?.hasError('maxlength')">
+                  Maximum 50 characters allowed
+                </div>
+              </div>
 
-          <!-- Company -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <label class="form-label user-label">Company <span class="required">*</span></label>
-            <select class="form-select user-input" formControlName="companyId" (change)="onCompanyChange()">
-              <option [ngValue]="null">-- Select Company --</option>
-              <option *ngFor="let c of companies" [ngValue]="c.companyId">{{ c.companyName }}</option>
-            </select>
-            <div class="user-error" *ngIf="userForm.get('companyId')?.touched && userForm.get('companyId')?.hasError('required')">Company name is required</div>
-          </div>
+              
 
-          <!-- Shift -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <label class="form-label user-label">Shift</label>
-            <select class="form-select user-input" formControlName="shiftId">
-              <option [ngValue]="null">{{ shiftsLoading ? 'Loading...' : '-- Select Shift --' }}</option>
-              <option *ngFor="let s of companyShifts" [ngValue]="s.shiftId">{{ s.shiftName }}</option>
-            </select>
-          </div>
-        </div>
+              <!-- 3. Department (single select, searchable) -->
+              <div class="col-12 col-sm-6 col-xl-3">
+                <label class="form-label user-label">Department <span class="required">*</span></label>
 
-        <!-- ================= ROW 4: Service | Status (edit only) ================= -->
-        <div class="row g-3 gx-xl-4 mb-3">
-          <!-- Service -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <label class="form-label user-label">Service <span class="required">*</span></label>
-            <select class="form-select user-input" formControlName="serviceId">
-              <option [ngValue]="null">Select Service</option>
-              <option *ngFor="let service of services" [ngValue]="service.serviceId">{{ service.name }}</option>
-            </select>
-            <div class="user-error" *ngIf="userForm.get('serviceId')?.touched && userForm.get('serviceId')?.hasError('required')">Service is required</div>
-          </div>
+                <div class="task-category-dropdown" #departmentDropdown>
+                  <div class="form-select user-input cat-trigger" [class.cat-placeholder]="!singleDepartmentName" (click)="toggleDepartmentDropdown()">
+                    <span class="cat-trigger-text">{{ singleDepartmentName || 'Select Department' }}</span>
+                  </div>
 
-          <!-- Reporting Person (hidden for System Admin / CGM) -->
-<div class="col-12 col-sm-6 col-xl-3" *ngIf="showReportingPerson">
+                  <div class="cat-panel" *ngIf="showDepartmentDropdown">
+                    <input
+                      type="text"
+                      class="form-control cat-search"
+                      placeholder="Search department..."
+                      [(ngModel)]="departmentSearch"
+                      [ngModelOptions]="{ standalone: true }"
+                    />
+
+                    <div class="cat-list">
+                      <div class="cat-item" [class.active]="singleDepartmentId === null" (click)="selectDepartment(null)">Select Department</div>
+
+                      <div
+                        class="cat-item"
+                        *ngFor="let dept of filteredDepartments"
+                        [class.active]="dept.departmentId === singleDepartmentId"
+                        (click)="selectDepartment(dept.departmentId)"
+                      >
+                        {{ dept.name }}
+                      </div>
+
+                      <div class="cat-empty" *ngIf="filteredDepartments.length === 0">No results found</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="user-error" *ngIf="userForm.get('departmentId')?.touched && userForm.get('departmentId')?.hasError('required')">Department is required</div>
+              </div>
+
+              <!-- 4. Role -->
+              <div class="col-12 col-sm-6 col-xl-3">
+                <label class="form-label user-label">Role <span class="required">*</span></label>
+                <select class="form-select user-input" formControlName="roleId">
+                  <option [ngValue]="null">Select Role</option>
+                  <option *ngFor="let role of roleList" [ngValue]="role.roleId">{{ role.name }}</option>
+                </select>
+                <div class="user-error" *ngIf="userForm.get('roleId')?.touched && userForm.get('roleId')?.hasError('required')">Role is required</div>
+              </div>
+
+              <!-- 5. Designation -->
+              <div class="col-12 col-sm-6 col-xl-3">
+                <label class="form-label user-label">Designation <span class="required">*</span></label>
+                <select class="form-select user-input" formControlName="desigmationId">
+                  <option [ngValue]="null">Select Designation</option>
+                  <option *ngFor="let design of designationList" [ngValue]="design.desigmationId">{{ design.name }}</option>
+                </select>
+                <div class="user-error" *ngIf="userForm.get('desigmationId')?.touched && userForm.get('desigmationId')?.hasError('required')">Designation is required</div>
+              </div>
+
+              <!-- 2. Service (hidden for System Admin / CGM) -->
+              <div class="col-12 col-sm-6 col-xl-3" *ngIf="showService">
+                <label class="form-label user-label">Service <span class="required">*</span></label>
+                <select class="form-select user-input" formControlName="serviceId">
+                  <option [ngValue]="null">Select Service</option>
+                  <option *ngFor="let service of services" [ngValue]="service.serviceId">{{ service.name }}</option>
+                </select>
+                <div class="user-error" *ngIf="userForm.get('serviceId')?.touched && userForm.get('serviceId')?.hasError('required')">Service is required</div>
+              </div>
+
+              <!-- 6. Reporting Person (hidden for System Admin / CGM) -->
+              <!-- <div class="col-12 col-sm-6 col-xl-3" *ngIf="showReportingPerson">
+                <label class="form-label user-label">Reporting Person <span class="required">*</span></label>
+                <select class="form-select user-input" formControlName="reportingPersonId">
+                  <option [ngValue]="null">{{ reportingLoading ? 'Loading...' : '-- Select Reporting Person --' }}</option>
+                  <option *ngFor="let p of reportingPersons" [ngValue]="p.userId">{{ p.firstName ?? p.name }}</option>
+                </select>
+                <div class="user-error" *ngIf="userForm.get('reportingPersonId')?.touched && userForm.get('reportingPersonId')?.hasError('required')">
+                  Reporting Person is required
+                </div>
+                <div class="user-error" *ngIf="!reportingLoading && reportingPersons.length === 0">
+                  No reporting person available for this designation. Create that user first.
+                </div>
+              </div> -->
+              <div class="col-12 col-sm-6 col-xl-3" *ngIf="showReportingPerson">
   <label class="form-label user-label">Reporting Person <span class="required">*</span></label>
   <select class="form-select user-input" formControlName="reportingPersonId">
-    <option [ngValue]="null">{{ reportingLoading ? 'Loading...' : '-- Select Reporting Person --' }}</option>
+    <option [ngValue]="null">
+      {{ reportingLoading ? 'Loading...' : hasDesignation ? '-- Select Reporting Person --' : 'Select Designation first' }}
+    </option>
     <option *ngFor="let p of reportingPersons" [ngValue]="p.userId">{{ p.firstName ?? p.name }}</option>
   </select>
   <div class="user-error" *ngIf="userForm.get('reportingPersonId')?.touched && userForm.get('reportingPersonId')?.hasError('required')">
     Reporting Person is required
   </div>
-  <div class="user-error" *ngIf="!reportingLoading && reportingPersons.length === 0">
+  <div class="user-error" *ngIf="hasDesignation && !reportingLoading && reportingPersons.length === 0">
     No reporting person available for this designation. Create that user first.
   </div>
-</div> 
+</div>
 
-          <!-- Status (edit only) -->
-          <div class="col-12 col-sm-6 col-xl-3" *ngIf="isEditMode">
-            <label class="form-label user-label">Status <span class="required">*</span></label>
-            <select class="form-select user-input" formControlName="status">
-              <option [ngValue]="1">Active</option>
-              <option [ngValue]="2">Inactive</option>
-            </select>
+              <!-- 7. Company -->
+              <div class="col-12 col-sm-6 col-xl-3">
+                <label class="form-label user-label">Company <span class="required">*</span></label>
+                <select class="form-select user-input" formControlName="companyId" (change)="onCompanyChange()">
+                  <option [ngValue]="null">-- Select Company --</option>
+                  <option *ngFor="let c of companies" [ngValue]="c.companyId">{{ c.companyName }}</option>
+                </select>
+                <div class="user-error" *ngIf="userForm.get('companyId')?.touched && userForm.get('companyId')?.hasError('required')">Company name is required</div>
+              </div>
+
+              <!-- 8. Shift -->
+              <div class="col-12 col-sm-6 col-xl-3">
+                <label class="form-label user-label">Shift</label>
+                <select class="form-select user-input" formControlName="shiftId">
+                  <option [ngValue]="null">{{ shiftsLoading ? 'Loading...' : '-- Select Shift --' }}</option>
+                  <option *ngFor="let s of companyShifts" [ngValue]="s.shiftId">{{ s.shiftName }}</option>
+                </select>
+              </div>
+
+              <!-- 9. Weekly Off -->
+              <div class="col-12 col-sm-6 col-xl-3">
+                <label class="form-label user-label">Weekly Off</label>
+                <select class="form-select user-input" formControlName="weeklyOff">
+                  <option [ngValue]="null">Select Weekly Off</option>
+                  <option *ngFor="let d of weeklyOffOptions" [ngValue]="d.id">{{ d.label }}</option>
+                </select>
+              </div>
+
+              <!-- Status (edit only) -->
+              <div class="col-12 col-sm-6 col-xl-3" *ngIf="isEditMode">
+                <label class="form-label user-label">Status <span class="required">*</span></label>
+                <select class="form-select user-input" formControlName="status">
+                  <option [ngValue]="1">Active</option>
+                  <option [ngValue]="2">Inactive</option>
+                </select>
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
 
         <!-- ================= BUTTONS ================= -->
         <div class="d-flex flex-wrap justify-content-center gap-2 mt-4 pt-2">

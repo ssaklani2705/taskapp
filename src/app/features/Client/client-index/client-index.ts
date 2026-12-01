@@ -21,36 +21,80 @@ interface Client {
   name: string;
   code: string;
   pan: string;
+  tan: string;
   status: number;
+
   gstFlag: number | string;
+  taxFlag: number | string;
   gstNo: string;
+
   stateId: number;
   stateName: string;
-  addressLine1: string;
-  addressLine2: string;
   city: string;
-  pincode: string;
+  location: string;
+
   contactName: string;
   contactEmail: string;
-  emails: string;
+
   startDate: string;
-  monthlyCharge: number;
+  lastElection: string;
+  coopDate: string;
+  nextElectionDue: string;
+  societyDate: string;
+  registrationNo: string;
+  noOfMembers: number;
+
   outstanding: number;
-  name1: string;
-  emailId1: string;
-  name2: string;
-  emailId2: string;
-  name3: string;
-  emailId3: string;
-  managerId: number;
-  managerName: string;
   planId: number;
   planName: string;
+
+  managerId: number;
+  managerName?: string;
+
+  crmTl: number;
+  crmTlName?: string;
+  crmExecutive: number;
+  crmExecutiveName?: string;
+
+  accTl: number;
+  accTlName?: string;
+  accExecutive: number;
+  accExecutiveName?: string;
+
+  addressLine1: string;
+  addressLine2: string;
+  pincode: string;
+
+  emails: string;
+  monthlyCharge: number;
+
+  // Chairman
+  contactName1: string;
+  contactFlat1: string;
+  contactMobile1: string;
+  contactEmail1: string;
+
+  // Secretary
+  contactName2: string;
+  contactFlat2: string;
+  contactMobile2: string;
+  contactEmail2: string;
+
+  // Treasurer
+  contactName3: string;
+  contactFlat3: string;
+  contactMobile3: string;
+  contactEmail3: string;
+
+  // Committee Members 1 to 16
+  [key: `contactName${number}`]: string;
+  [key: `contactFlat${number}`]: string;
+  [key: `contactMobile${number}`]: string;
+  [key: `contactEmail${number}`]: string;
+
   userId: number;
   regdate: string;
   moddate: string;
-  taxFlag: number | string;
-  location: string;
 }
 
 @Component({
@@ -257,9 +301,7 @@ export class ClientIndex {
     this.dataprovider.getPlan().subscribe({
       next: (response: any) => {
         //this.plans = response?.data || response || [];
-         this.plans = [...(response?.data || response || [])].sort((a, b) =>
-            (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' }),
-          );
+        this.plans = [...(response?.data || response || [])].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' }));
       },
       error: (error) => {
         console.error('Error loading plans:', error);
@@ -781,19 +823,17 @@ export class ClientIndex {
     });
   }
 
- exportToExcel(): void {
+  exportToExcel(): void {
     if (this.exportExcel !== 'Y') {
       return;
     }
 
-
     this.isLoading = true;
-
 
     this.dataprovider
       .getClientDetails(
-        0, // first page
-        999999, // fetch all records
+        0,
+        999999,
         this.statusIndex,
         this.managerId,
         this.stateId,
@@ -802,10 +842,10 @@ export class ClientIndex {
         this.planId,
         this.formatDate(this.fromDate),
         this.formatDate(this.toDate),
-        '', // clientName
-        '', // clientCode
-        '', // contactName
-        '', // contactEmail
+        '',
+        '',
+        '',
+        '',
         this.search,
         this.sortColumn || 'name',
         this.sortDirection,
@@ -814,9 +854,7 @@ export class ClientIndex {
         next: (response: any) => {
           this.isLoading = false;
 
-
-          const allClients: Client[] = response?.data || [];
-
+          const allClients: any[] = response?.data || [];
 
           if (!allClients.length) {
             Swal.fire({
@@ -825,83 +863,117 @@ export class ClientIndex {
               text: 'No client data available to export.',
               confirmButtonText: 'OK',
             });
-
-
             return;
           }
 
+          const exportData = allClients.map((client: any, index: number) => {
+            const row: any = {
+              'Sr. No.': index + 1,
 
-          const exportData = allClients.map((client: Client, index: number) => ({
-            'Sr. No.': index + 1,
-            'Society Manager': client.managerName || '',
-            'Client Name': client.name || '',
-            'Client Code': client.code || '',
-            'TDS Applicable': client.taxFlag === 1 ? 'Yes' : 'No',
-            PAN: client.pan || '',
-            'GST Applicable': client.gstFlag === 1 ? 'Yes' : 'No',
-            'GST Number': client.gstNo || '',
-            'Address Line 1': client.addressLine1 || '',
-            'Address Line 2': client.addressLine2 || '',
-            City: client.city || '',
-            State: client.stateName || '',
-            Location: client.location || '',
-            Pincode: client.pincode || '',
-            'Contact Name': client.contactName || '',
-            'Contact Email': client.contactEmail || '',
-            'Chairman’s Name': client.name1 || '',
-            'Chairman’s Email ID': client.emailId1 || '',
-            'Secretary’s Name': client.name2 || '',
-            'Secretary’s Email ID': client.emailId2 || '',
-            'Treasurer’s Name': client.name3 || '',
-            'Treasurer’s Email ID': client.emailId3 || '',
-            'CC Email': client.emails || '',
-            'Start Date': client.startDate || '',
-            Plan: client.planName || '',
-            Outstanding: client.outstanding ?? '',
-            Status: this.getStatusLabel(client.status),
-          }));
+              // 'Client ID': client.clientId ?? '',
+              'Client Name': client.name || '',
+              'Client Code': client.code || '',
 
+              PAN: client.pan || '',
+              TAN: client.tan || '',
+
+              'GST Applicable': Number(client.gstFlag) === 1 ? 'Yes' : 'No',
+              'GST Number': client.gstNo || '',
+              'TDS Applicable': Number(client.taxFlag) === 1 ? 'Yes' : 'No',
+
+              State: client.stateName || '',
+
+              'Address Line 1': client.addressLine1 || '',
+              'Address Line 2': client.addressLine2 || '',
+              City: client.city || '',
+              Pincode: client.pincode || '',
+              Location: client.location || '',
+
+              'Contact Name': client.contactName || '',
+              'Contact Email': client.contactEmail || '',
+
+              'Start Date': client.startDate || '',
+              'Monthly Charge': client.monthlyCharge ?? '',
+              Outstanding: client.outstanding ?? '',
+
+              'Plan Name': client.planName || '',
+
+              'Last Election Date': client.lastElection || '',
+              'Co-op Date': client.coopDate || '',
+              'Next Election Due Date': client.nextElectionDue || '',
+              'Society Registration Date': client.societyDate || '',
+              'Society Registration No.': client.registrationNo || '',
+              'No. of Members': client.noOfMembers ?? '',
+
+              'CRM - TL': client.crmTlName || '',
+              'CRM - Executive': client.crmExecutiveName || '',
+              'Accounts - TL': client.accTlName || '',
+              'Accounts - Executive': client.accExecutiveName || '',
+            };
+
+            // Committee Member Details
+            for (let i = 1; i <= 19; i++) {
+              let designation = '';
+
+              if (i === 1) {
+                designation = 'Chairman';
+              } else if (i === 2) {
+                designation = 'Secretary';
+              } else if (i === 3) {
+                designation = 'Treasurer';
+              } else {
+                designation = `Committee Member - ${i - 3}`;
+              }
+
+              row[`${designation} - Name`] = client[`contactName${i}`] || '';
+
+              row[`${designation} - Flat No`] = client[`contactFlat${i}`] || '';
+
+              row[`${designation} - Mobile`] = client[`contactMobile${i}`] || '';
+
+              row[`${designation} - Email Id`] = client[`contactEmail${i}`] || '';
+            }
+
+            row['CC Email'] = client.emails || '';
+            row['Status'] = this.getStatusLabel(client.status);
+
+            return row;
+          });
 
           const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(exportData);
 
-
           const headers = Object.keys(exportData[0]);
-
 
           worksheet['!cols'] = headers.map((header) => {
             let maxLength = header.length;
 
-
             exportData.forEach((row: any) => {
               const value = row[header];
-
 
               if (value !== null && value !== undefined) {
                 maxLength = Math.max(maxLength, String(value).length);
               }
             });
 
-
             return {
               wch: Math.min(Math.max(maxLength + 2, 12), 40),
             };
           });
 
+          worksheet['!freeze'] = {
+            xSplit: 0,
+            ySplit: 1,
+          };
 
           const workbook: XLSX.WorkBook = XLSX.utils.book_new();
 
-
           XLSX.utils.book_append_sheet(workbook, worksheet, 'Clients');
-
 
           const date = new Date().toISOString().slice(0, 10);
 
-
           const fileName = `Clients_All_${date}.xlsx`;
 
-
           XLSX.writeFile(workbook, fileName);
-
 
           Swal.fire({
             icon: 'success',
@@ -911,13 +983,10 @@ export class ClientIndex {
           });
         },
 
-
         error: (error) => {
           this.isLoading = false;
 
-
           console.error('Failed to fetch client data for export:', error);
-
 
           Swal.fire({
             icon: 'error',
@@ -1050,12 +1119,22 @@ export class ClientIndex {
     },
     {
       key: 'code',
-      label: 'Client Code(Tally)',
+      label: 'Code',
       sortable: true,
     },
     {
-      key: 'managerName',
-      label: 'Society Manager',
+      key: 'planName',
+      label: 'Plan',
+      sortable: true,
+    },
+    {
+      key: 'crmTlName',
+      label: 'CRM TL',
+      sortable: true,
+    },
+    {
+      key: 'accTlName',
+      label: 'Accounts TL',
       sortable: true,
     },
     {
@@ -1083,19 +1162,16 @@ export class ClientIndex {
       label: 'Contact Email',
       sortable: true,
     },
-
     {
       key: 'startDate',
       label: 'Start Date',
       sortable: true,
     },
-
     {
-      key: 'planName',
-      label: 'Plan',
+      key: 'nextElectionDue',
+      label: 'Next Election Due Date',
       sortable: true,
     },
-
     {
       key: 'outstanding',
       label: 'Outstanding',
@@ -1164,64 +1240,63 @@ export class ClientIndex {
     });
   }
 
-
   // ===================== SEARCHABLE DROPDOWNS =====================
-planOpen = false;
-stateOpen = false;
-planSearch = '';
-stateSearch = '';
+  planOpen = false;
+  stateOpen = false;
+  planSearch = '';
+  stateSearch = '';
 
-private filterByName(list: any[], text: string): any[] {
-  const q = text.trim().toLowerCase();
-  return q ? (list ?? []).filter((i) => (i.name ?? '').toLowerCase().includes(q)) : (list ?? []);
-}
+  private filterByName(list: any[], text: string): any[] {
+    const q = text.trim().toLowerCase();
+    return q ? (list ?? []).filter((i) => (i.name ?? '').toLowerCase().includes(q)) : (list ?? []);
+  }
 
-get filteredPlans(): any[] {
-  return this.filterByName(this.plans, this.planSearch);
-}
+  get filteredPlans(): any[] {
+    return this.filterByName(this.plans, this.planSearch);
+  }
 
-get filteredStates(): any[] {
-  return this.filterByName(this.states, this.stateSearch);
-}
+  get filteredStates(): any[] {
+    return this.filterByName(this.states, this.stateSearch);
+  }
 
-get selectedPlanName(): string {
-  return this.plans.find((p) => p.planId === this.planId)?.name ?? '';
-}
+  get selectedPlanName(): string {
+    return this.plans.find((p) => p.planId === this.planId)?.name ?? '';
+  }
 
-get selectedStateName(): string {
-  return this.states.find((s) => s.stateId === this.stateId)?.name ?? '';
-}
+  get selectedStateName(): string {
+    return this.states.find((s) => s.stateId === this.stateId)?.name ?? '';
+  }
 
-togglePlanDropdown(): void {
-  this.planOpen = !this.planOpen;
-  this.stateOpen = false;
-  this.planSearch = '';
-}
+  togglePlanDropdown(): void {
+    this.planOpen = !this.planOpen;
+    this.stateOpen = false;
+    this.planSearch = '';
+  }
 
-toggleStateDropdown(): void {
-  this.stateOpen = !this.stateOpen;
-  this.planOpen = false;
-  this.stateSearch = '';
-}
+  toggleStateDropdown(): void {
+    this.stateOpen = !this.stateOpen;
+    this.planOpen = false;
+    this.stateSearch = '';
+  }
 
-selectPlan(id: number): void {
-  this.planId = id;
-  this.planOpen = false;
-  this.planSearch = '';
-  this.onPlanChange();
-}
+  selectPlan(id: number): void {
+    this.planId = id;
+    this.planOpen = false;
+    this.planSearch = '';
+    this.onPlanChange();
+  }
 
-selectState(id: number): void {
-  this.stateId = id;
-  this.stateOpen = false;
-  this.stateSearch = '';
-  this.onStateChange();
-}
+  selectState(id: number): void {
+    this.stateId = id;
+    this.stateOpen = false;
+    this.stateSearch = '';
+    this.onStateChange();
+  }
 
-// Close both dropdowns when clicking anywhere outside
-@HostListener('document:click')
-closeDropdowns(): void {
-  this.planOpen = false;
-  this.stateOpen = false;
-}
+  // Close both dropdowns when clicking anywhere outside
+  @HostListener('document:click')
+  closeDropdowns(): void {
+    this.planOpen = false;
+    this.stateOpen = false;
+  }
 }

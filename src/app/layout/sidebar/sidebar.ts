@@ -190,6 +190,7 @@ export class Sidebar implements OnInit, OnDestroy {
           { moduleId: 14, label: 'Service Master', icon: 'miscellaneous_services', route: '/service-index' },
           { moduleId: 9, label: 'Plan Master', icon: 'event_note', route: '/plan-index' },
           { moduleId: 12, label: 'Holiday Master', icon: 'event', route: '/hodiday-index' },
+          { moduleId: 24, label: 'Reimbursement Master', icon: 'money', route: '/reimbursement-index' }
         ],
       },
 

@@ -29,12 +29,11 @@ export class ViewClient {
   transactionHistory: any[] = [];
   common = new Common();
 
-  managers: any[] = [];
-
-  showChangeManagerModal = false;
-  selectedManagerId: number | null = null;
-  managerValidationError = false;
-  isChangingManager = false;
+  // Team user lists
+  crmTlUsers: any[] = [];
+  crmExecutiveUsers: any[] = [];
+  accountsTlUsers: any[] = [];
+  accountsExecutiveUsers: any[] = [];
 
   currentPage = 1;
   searchText = '';
@@ -57,7 +56,7 @@ export class ViewClient {
   isChangingOutstanding = false;
   outstandingValidationError = false;
 
-    // Permissions
+  // Permissions
   addPer = 'N';
   editPer = 'N';
   deletePer = 'N';
@@ -80,15 +79,13 @@ export class ViewClient {
       if (storedUserId) {
         this.userId = Number(storedUserId);
       }
-    }
-
-        if (isPlatformBrowser(this.platformId)) {
-      // this.userId = Number(sessionStorage.getItem('userId')) || 0;
 
       const storedModules = sessionStorage.getItem('selectedModuleDetail');
+
       if (storedModules) {
         try {
           const parsed = JSON.parse(storedModules);
+
           this.moduleName = parsed.name ?? '';
           this.addPer = parsed.addPer ?? 'N';
           this.editPer = parsed.editPer ?? 'N';
@@ -103,7 +100,90 @@ export class ViewClient {
 
     this.clientId = +this.route.snapshot.paramMap.get('clientId')!;
 
+    this.loadTeamUsers();
     this.getClientDetails();
+  }
+
+  // Load the same team user lists used in Add/Edit Client
+  loadTeamUsers(): void {
+    this.dataprovider.getCrmTlUsers().subscribe({
+      next: (response: any) => {
+        this.crmTlUsers = this.extractUsers(response);
+      },
+      error: (error) => {
+        console.error('Error loading CRM TL users:', error);
+        this.crmTlUsers = [];
+      },
+    });
+
+    this.dataprovider.getCrmExecutiveUsers().subscribe({
+      next: (response: any) => {
+        this.crmExecutiveUsers = this.extractUsers(response);
+      },
+      error: (error) => {
+        console.error('Error loading CRM Executive users:', error);
+        this.crmExecutiveUsers = [];
+      },
+    });
+
+    this.dataprovider.getAccountsTlUsers().subscribe({
+      next: (response: any) => {
+        this.accountsTlUsers = this.extractUsers(response);
+      },
+      error: (error) => {
+        console.error('Error loading Accounts TL users:', error);
+        this.accountsTlUsers = [];
+      },
+    });
+
+    this.dataprovider.getAccountsExecutiveUsers().subscribe({
+      next: (response: any) => {
+        this.accountsExecutiveUsers = this.extractUsers(response);
+      },
+      error: (error) => {
+        console.error('Error loading Accounts Executive users:', error);
+        this.accountsExecutiveUsers = [];
+      },
+    });
+  }
+
+  private extractUsers(response: any): any[] {
+    const users = response?.data ?? response ?? [];
+    return Array.isArray(users) ? users : [];
+  }
+
+  private getTeamUserName(userId: number | string | null | undefined, users: any[]): string {
+    if (userId === null || userId === undefined || userId === '') {
+      return '-';
+    }
+
+    const user = users.find((item: any) => Number(item.userId ?? item.id) === Number(userId));
+
+    if (!user) {
+      return '-';
+    }
+
+    const firstName = user.firstName ?? '';
+    const lastName = user.lastName ?? '';
+    const fullName = `${firstName} ${lastName}`.trim();
+
+    return fullName || user.name || user.username || '-';
+  }
+
+  get crmTlName(): string {
+    return this.getTeamUserName(this.client?.crmTl, this.crmTlUsers);
+  }
+
+  get crmExecutiveName(): string {
+    return this.getTeamUserName(this.client?.crmExecutive, this.crmExecutiveUsers);
+  }
+
+  get accountsTlName(): string {
+    return this.getTeamUserName(this.client?.accTl, this.accountsTlUsers);
+  }
+
+  get accountsExecutiveName(): string {
+    return this.getTeamUserName(this.client?.accExecutive, this.accountsExecutiveUsers);
   }
 
   getClientDetails(): void {
@@ -125,120 +205,10 @@ export class ViewClient {
     });
   }
 
-  loadManagers(): void {
-    this.dataprovider.getManagers().subscribe({
-      next: (response: any) => {
-        const managers = response?.data || response || [];
-        const currentManagerId = Number(this.client?.managerId);
-        this.managers = managers.filter((manager: any) => Number(manager.userId) !== currentManagerId);
-      },
-      error: (error) => {
-        console.error('Error loading managers:', error);
-        this.managers = [];
-      },
-    });
-  }
-
-  changeManager(): void {
-    this.managerValidationError = false;
-
-    if (!this.selectedManagerId) {
-      this.managerValidationError = true;
-      return;
-    }
-
-    if (this.selectedManagerId === Number(this.client?.managerId)) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'Invalid Selection',
-        text: 'Please select a different manager.',
-        confirmButtonText: 'OK',
-        confirmButtonColor: '#f0ad4e',
-      });
-
-      return;
-    }
-
-    this.isChangingManager = true;
-
-    this.dataprovider.changeClientManager(this.clientId, this.selectedManagerId, this.userId).subscribe({
-      next: (response: any) => {
-        console.log('Change manager response:', response);
-
-        this.isChangingManager = false;
-
-        if (response?.success === false) {
-          Swal.fire({
-            icon: 'error',
-            title: 'Change Failed',
-            text: response.message || 'Failed to change manager.',
-            confirmButtonText: 'OK',
-            confirmButtonColor: '#d33',
-          });
-
-          return;
-        }
-
-        Swal.fire({
-          icon: 'success',
-          title: 'Success',
-          text: 'Manager changed successfully.',
-          confirmButtonText: 'OK',
-          confirmButtonColor: '#3085d6',
-        }).then((result) => {
-          if (result.isConfirmed) {
-            this.showChangeManagerModal = false;
-            this.selectedManagerId = null;
-
-            this.getClientDetails();
-          }
-        });
-      },
-
-      error: (error) => {
-        this.isChangingManager = false;
-
-        console.error('Change manager error:', error);
-
-        Swal.fire({
-          icon: 'error',
-          title: 'Change Failed',
-          text: error?.error?.message || 'Failed to change manager.',
-          confirmButtonText: 'OK',
-          confirmButtonColor: '#d33',
-        });
-      },
-    });
-  }
-
-  openChangeManagerModal(): void {
-    if (Number(this.client?.status) === 3) {
-      return;
-    }
-
-    this.managerValidationError = false;
-    this.selectedManagerId = null;
-
-    this.loadManagers();
-
-    this.showChangeManagerModal = true;
-  }
-
-  closeChangeManagerModal(): void {
-    if (this.isChangingManager) {
-      return;
-    }
-
-    this.showChangeManagerModal = false;
-    this.selectedManagerId = null;
-    this.managerValidationError = false;
-  }
-
   openChangeOutstandingModal(): void {
     this.newOutstanding = this.client?.outstanding !== null && this.client?.outstanding !== undefined ? Number(this.client.outstanding) : 0;
 
     this.outstandingValidationError = false;
-
     this.showChangeOutstandingModal = true;
   }
 
@@ -264,37 +234,24 @@ export class ViewClient {
       return;
     }
 
-    if (!this.client?.managerId) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Error',
-        text: 'Manager information is not available for this client.',
-        confirmButtonText: 'OK',
-      });
-      return;
-    }
-
     this.isChangingOutstanding = true;
 
     const outstanding = Number(this.newOutstanding);
-    const managerId = Number(this.client.managerId);
     const userId = Number(this.userId);
 
     console.log('Updating outstanding:', {
       clientId: this.client.clientId,
-      outstanding: outstanding,
-      managerId: managerId,
-      userId: userId,
+      outstanding,
+      userId,
     });
 
-    this.dataprovider.updateClientOutstanding(this.client.clientId, outstanding, managerId, userId).subscribe({
+    this.dataprovider.updateClientOutstanding(this.client.clientId, outstanding, userId).subscribe({
       next: (response: any) => {
         console.log('Update Outstanding Response:', response);
 
         this.isChangingOutstanding = false;
 
         if (response?.success === true) {
-          // Update the current value immediately
           this.client.outstanding = outstanding;
 
           Swal.fire({
@@ -304,10 +261,7 @@ export class ViewClient {
             timer: 1500,
             showConfirmButton: false,
           }).then(() => {
-            // Close modal
             this.closeChangeOutstandingModal();
-
-            // Refresh client details + action history
             this.getClientDetails();
           });
         } else {
@@ -338,8 +292,6 @@ export class ViewClient {
   get hasTransactionHistory(): boolean {
     return Array.isArray(this.transactionHistory) && this.transactionHistory.length > 0;
   }
-
-
 
   backToIndexPage(): void {
     this.router.navigate(['/client-index']);

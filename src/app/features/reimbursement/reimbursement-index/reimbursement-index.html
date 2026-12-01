@@ -1,0 +1,125 @@
+<div class="container-fluid user-page-wrapper">
+  <div class="card user-portlet">
+    <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center justify-content-between gap-2 user-portlet-title">
+      <span class="user-page-title">Reimbursement</span>
+
+      <button type="button" class="btn btn-navy d-inline-flex align-items-center justify-content-center gap-1" (click)="addNew()">
+        <mat-icon>add</mat-icon>
+        Add Reimbursement
+      </button>
+    </div>
+
+    <div class="user-form-body">
+      <!-- Filters -->
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-sm-6 col-xl-3">
+          <label class="form-label user-label">Approval Status</label>
+          <select class="form-select user-input" [(ngModel)]="approvalFilter" (ngModelChange)="onFilterChange()">
+            <option [ngValue]="null">All</option>
+            <option [ngValue]="0">Pending</option>
+            <option [ngValue]="1">Approved</option>
+            <option [ngValue]="2">Rejected</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-responsive list-table-wrapper">
+        <table class="table list-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th style="width: 60px">#</th>
+              <th style="width: 120px">Date</th>
+              <th style="width: 130px" class="text-end">Amount</th>
+              <th>Remarks</th>
+              <th style="width: 110px" class="text-center">Attachment</th>
+              <th style="width: 120px" class="text-center">Status</th>
+              <th style="width: 140px" class="text-center">Approval Status</th>
+              <th style="width: 190px" class="text-center">Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngIf="loading">
+              <td colspan="7" class="text-center py-4">Loading...</td>
+            </tr>
+
+            <tr *ngIf="!loading && list.length === 0">
+              <td colspan="7" class="text-center py-4">No record(s) found.</td>
+            </tr>
+
+            <tr *ngFor="let row of list; let i = index">
+              <td>{{ startIndex + i + 1 }}</td>
+              <td>{{ row.date | date: 'dd-MM-yyyy' }}</td>
+              <td class="text-end">{{ row.amount | number: '1.2-2' }}</td>
+              <td class="text-break">{{ row.remarks || '-' }}</td>
+
+              <td class="text-center">
+                <button *ngIf="row.fileName" type="button" class="icon-btn" title="View" (click)="viewFile(row)">
+                  <mat-icon>{{ fileIcon(row.fileName) }}</mat-icon>
+                </button>
+                <button *ngIf="row.fileName" type="button" class="icon-btn" title="Download" (click)="viewFile(row, true)">
+                  <mat-icon>download</mat-icon>
+                </button>
+                <span *ngIf="!row.fileName">-</span>
+              </td>
+
+             
+        <!-- Status (Active / Inactive) -->
+        <td class="text-center">
+          <span class="status-badge" [ngClass]="statusClass(row.status)">{{ statusText(row.status) }}</span>
+        </td>
+
+        <!-- Approval Status (Pending / Approved / Rejected) -->
+        <td class="text-center">
+          <span class="status-badge" [ngClass]="approvalClass(row.approvalStatus)">{{ approvalText(row.approvalStatus) }}</span>
+        </td>
+              <td class="text-center">
+                <button type="button" class="icon-btn" title="View" (click)="view(row)">
+  <mat-icon>visibility</mat-icon>
+</button>
+                <button *ngIf="canEdit(row)" type="button" class="icon-btn" title="Edit" (click)="edit(row)">
+                  <mat-icon>edit</mat-icon>
+                </button>
+
+                <ng-container *ngIf="isApprover && row.approvalStatus === 0">
+                  <button type="button" class="icon-btn approve" title="Approve" (click)="setApproval(row, 1)">
+                    <mat-icon>check_circle</mat-icon>
+                  </button>
+                  <button type="button" class="icon-btn reject" title="Reject" (click)="setApproval(row, 2)">
+                    <mat-icon>cancel</mat-icon>
+                  </button>
+                </ng-container>
+
+                <button *ngIf="canEdit(row)" type="button" class="icon-btn reject" title="Delete" (click)="remove(row)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 mt-3" *ngIf="totalElements > 0">
+        <div class="page-info">
+          Showing {{ startIndex + 1 }} to {{ startIndex + list.length }} of {{ totalElements }} records
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <select class="form-select user-input page-size" [(ngModel)]="size" (ngModelChange)="onFilterChange()">
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+          </select>
+
+          <button class="btn btn-outline-navy page-btn" [disabled]="page === 1" (click)="goToPage(1)">«</button>
+          <button class="btn btn-outline-navy page-btn" [disabled]="page === 1" (click)="goToPage(page - 1)">‹</button>
+          <span class="page-current">{{ page }} / {{ totalPages }}</span>
+          <button class="btn btn-outline-navy page-btn" [disabled]="page === totalPages" (click)="goToPage(page + 1)">›</button>
+          <button class="btn btn-outline-navy page-btn" [disabled]="page === totalPages" (click)="goToPage(totalPages)">»</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

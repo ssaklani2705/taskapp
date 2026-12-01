@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, HostListener, Inject, OnInit, PLATFORM_ID, ViewEncapsulation } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -61,8 +61,12 @@ export class AddClient implements OnInit {
   size = 10;
 
   states: any[] = [];
-  managers: any[] = [];
   plans: any[] = [];
+
+  crmTlUsers: any[] = [];
+  crmExecutiveUsers: any[] = [];
+  accountsTlUsers: any[] = [];
+  accountsExecutiveUsers: any[] = [];
 
   stateId = 0;
   managerId = 0;
@@ -76,9 +80,8 @@ export class AddClient implements OnInit {
 
   minDate: Date = new Date();
 
-  // ===================== SEARCHABLE DROPDOWNS =====================
-  openDropdown: 'manager' | 'state' | 'plan' | null = null;
-  dropdownSearch = ''; // shared: only one dropdown is open at a time
+  openDropdown: 'state' | 'plan' | 'crmTl' | 'crmExecutive' | 'accTl' | 'accExecutive' | null = null;
+  dropdownSearch = '';
 
   constructor(
     private fb: FormBuilder,
@@ -103,8 +106,11 @@ export class AddClient implements OnInit {
     }
 
     this.loadStates();
-    this.loadManagers();
     this.loadPlan();
+    this.loadCrmTlUsers();
+    this.loadCrmExecutiveUsers();
+    this.loadAccountsTlUsers();
+    this.loadAccountsExecutiveUsers();
 
     const id = this.route.snapshot.paramMap.get('clientId');
 
@@ -121,15 +127,15 @@ export class AddClient implements OnInit {
     }
   }
 
-  // ===================== SEARCHABLE DROPDOWN HELPERS =====================
-
   private filterBy(list: any[], text: string, field: string): any[] {
     const q = text.trim().toLowerCase();
-    return q ? (list ?? []).filter((i) => String(i[field] ?? '').toLowerCase().includes(q)) : (list ?? []);
-  }
-
-  get filteredManagers(): any[] {
-    return this.filterBy(this.managers, this.dropdownSearch, 'firstName');
+    return q
+      ? (list ?? []).filter((i) =>
+          String(i[field] ?? '')
+            .toLowerCase()
+            .includes(q),
+        )
+      : (list ?? []);
   }
 
   get filteredStates(): any[] {
@@ -138,11 +144,6 @@ export class AddClient implements OnInit {
 
   get filteredPlans(): any[] {
     return this.filterBy(this.plans, this.dropdownSearch, 'name');
-  }
-
-  get selectedManagerName(): string {
-    const id = this.clientForm.get('managerId')?.value;
-    return this.managers.find((m) => m.userId === id)?.firstName ?? '';
   }
 
   get selectedStateName(): string {
@@ -155,12 +156,12 @@ export class AddClient implements OnInit {
     return this.plans.find((p) => p.planId === id)?.name ?? '';
   }
 
-  toggleDropdown(name: 'manager' | 'state' | 'plan'): void {
+  toggleDropdown(name: 'state' | 'plan' | 'crmTl' | 'crmExecutive' | 'accTl' | 'accExecutive'): void {
     this.openDropdown = this.openDropdown === name ? null : name;
     this.dropdownSearch = '';
   }
 
-  selectOption(controlName: 'managerId' | 'stateId' | 'planId', value: number | null): void {
+  selectOption(controlName: 'stateId' | 'planId' | 'crmTl' | 'crmExecutive' | 'accTl' | 'accExecutive', value: number | null): void {
     const control = this.clientForm.get(controlName);
 
     control?.setValue(value);
@@ -170,20 +171,18 @@ export class AddClient implements OnInit {
     this.dropdownSearch = '';
   }
 
-  // Close when clicking anywhere outside
   @HostListener('document:click')
   closeDropdowns(): void {
     this.openDropdown = null;
     this.dropdownSearch = '';
   }
 
-  // ===================== FORM =====================
-
   private setupAddMode(): void {
     this.clientForm.reset({
       name: '',
       code: '',
       pan: '',
+      tan: '',
       status: 1,
 
       gstFlag: false,
@@ -191,7 +190,6 @@ export class AddClient implements OnInit {
       taxFlag: false,
 
       stateId: null,
-      managerId: null,
       planId: null,
 
       addressLine1: '',
@@ -202,21 +200,37 @@ export class AddClient implements OnInit {
       location: '',
       contactName: '',
       contactEmail: '',
+      contactMobile: '',
       emails: '',
 
       startDate: null,
       monthlyCharge: 0,
       outstanding: 0,
 
-      name1: '',
-      emailId1: '',
-      name2: '',
-      emailId2: '',
-      name3: '',
-      emailId3: '',
-
       userId: this.userId,
+
+      lastElection: null,
+      coopDate: null,
+      nextElectionDue: null,
+
+      societyDate: null,
+      registrationNo: '',
+      noOfMembers: null,
+
+      crmTl: null,
+      crmExecutive: null,
+      accTl: null,
+      accExecutive: null,
     });
+
+    this.committeeMembers.reset(
+      this.committeeDesignations.map(() => ({
+        name: '',
+        flatNo: '',
+        mobile: '',
+        email: '',
+      })),
+    );
 
     this.clientForm.markAsPristine();
     this.clientForm.markAsUntouched();
@@ -228,36 +242,51 @@ export class AddClient implements OnInit {
   }
 
   createForm(): void {
-    this.clientForm = this.fb.group({
-      name: ['', [Validators.required, Validators.maxLength(200)]],
-      code: ['', [Validators.required, Validators.maxLength(100)]],
-      pan: ['', [Validators.required, Validators.pattern(/^[A-Z]{5}[0-9]{4}[A-Z]$/)]],
-      status: [1, Validators.required],
-      gstFlag: [false],
-      gstNo: ['', [Validators.maxLength(15), Validators.pattern(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/)]],
-      taxFlag: [false],
-      stateId: [null, Validators.required],
-      planId: [null, Validators.required],
-      managerId: [null, Validators.required],
-      addressLine1: ['', [Validators.required, Validators.maxLength(500)]],
-      addressLine2: ['', Validators.maxLength(500)],
-      city: ['', [Validators.required, Validators.maxLength(100)]],
-      pincode: ['', [Validators.required, Validators.pattern(/^[0-9]{6}$/)]],
-      location: ['', [Validators.required, Validators.maxLength(200)]],
-      contactName: ['', [Validators.required, Validators.maxLength(200)]],
-      contactEmail: ['', [Validators.required, Validators.email, Validators.maxLength(200)]],
-      emails: [''],
-      startDate: [null, Validators.required],
-      monthlyCharge: [0, [Validators.min(0)]],
-      outstanding: [0, [Validators.min(0)]],
-      name1: ['', Validators.maxLength(200)],
-      emailId1: ['', Validators.email],
-      name2: ['', Validators.maxLength(200)],
-      emailId2: ['', Validators.email],
-      name3: ['', Validators.maxLength(200)],
-      emailId3: ['', Validators.email],
-      userId: [0],
-    });
+    this.clientForm = this.fb.group(
+      {
+        name: ['', [Validators.required, Validators.maxLength(200)]],
+        code: ['', [Validators.required, Validators.maxLength(100)]],
+        pan: ['', [Validators.required, Validators.pattern(/^[A-Z]{5}[0-9]{4}[A-Z]$/)]],
+        tan: ['', [Validators.required, Validators.pattern(/^[A-Z]{5}[0-9]{4}[A-Z]$/)]],
+        status: [1, Validators.required],
+        gstFlag: [false],
+        gstNo: ['', [Validators.maxLength(15), Validators.pattern(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/)]],
+        taxFlag: [false],
+        stateId: [null, Validators.required],
+        planId: [null, Validators.required],
+        addressLine1: ['', [Validators.required, Validators.maxLength(500)]],
+        addressLine2: ['', Validators.maxLength(500)],
+        city: ['', [Validators.required, Validators.maxLength(100)]],
+        pincode: ['', [Validators.required, Validators.pattern(/^[0-9]{6}$/)]],
+        location: ['', [Validators.required, Validators.maxLength(200)]],
+        contactName: ['', [Validators.required, Validators.maxLength(200)]],
+        contactEmail: ['', [Validators.required, Validators.email, Validators.maxLength(200)]],
+        contactMobile: ['', [Validators.required, Validators.maxLength(10)]],
+        emails: [''],
+        startDate: [null, Validators.required],
+        monthlyCharge: [0, [Validators.min(0)]],
+        outstanding: [0, [Validators.min(0)]],
+
+        userId: [0],
+        lastElection: [null, Validators.required],
+        coopDate: [null, Validators.required],
+        nextElectionDue: [null, Validators.required],
+
+        societyDate: [null, Validators.required],
+        registrationNo: ['', [Validators.required, Validators.maxLength(50)]],
+        noOfMembers: [null, [Validators.required, Validators.min(0), Validators.pattern(/^\d+$/)]],
+
+        committeeMembers: this.createCommitteeMemberArray(),
+
+        crmTl: [null, Validators.required],
+        crmExecutive: [null, Validators.required],
+        accTl: [null, Validators.required],
+        accExecutive: [null, Validators.required],
+      },
+      {
+        validators: [this.coopDateValidator, this.nextElectionValidator],
+      },
+    );
 
     this.clientForm.get('gstFlag')?.valueChanges.subscribe((checked: boolean) => {
       const gstNoControl = this.clientForm.get('gstNo');
@@ -307,7 +336,7 @@ export class AddClient implements OnInit {
       name: formValues.name?.trim() || '',
       code: formValues.code?.trim() || '',
       pan: formValues.pan?.trim().toUpperCase() || '',
-
+      tan: formValues.tan?.trim().toUpperCase() || '',
       status: Number(formValues.status),
 
       gstFlag: Number(formValues.gstFlag || 0),
@@ -322,22 +351,12 @@ export class AddClient implements OnInit {
 
       contactName: formValues.contactName?.trim() || '',
       contactEmail: formValues.contactEmail?.trim().toLowerCase() || '',
+      contactMobile: formValues.contactMobile?.trim() || '',
       emails: formValues.emails?.trim() || '',
 
       startDate: this.formatDateForBackend(formValues.startDate),
       monthlyCharge: Number(formValues.monthlyCharge || 0),
       outstanding: Number(formValues.outstanding || 0),
-
-      name1: formValues.name1?.trim() || '',
-      emailId1: formValues.emailId1?.trim().toLowerCase() || '',
-
-      name2: formValues.name2?.trim() || '',
-      emailId2: formValues.emailId2?.trim().toLowerCase() || '',
-
-      name3: formValues.name3?.trim() || '',
-      emailId3: formValues.emailId3?.trim().toLowerCase() || '',
-
-      managerId: Number(formValues.managerId || 0),
 
       userId: this.userId,
 
@@ -345,7 +364,30 @@ export class AddClient implements OnInit {
       location: formValues.location?.trim() || '',
 
       planId: Number(formValues.planId || 0),
+
+      lastElection: this.formatDateForBackend(formValues.lastElection),
+      coopDate: this.formatDateForBackend(formValues.coopDate),
+      nextElectionDue: this.formatDateForBackend(formValues.nextElectionDue),
+
+      societyDate: this.formatDateForBackend(formValues.societyDate),
+      registrationNo: formValues.registrationNo?.trim() || '',
+      noOfMembers: formValues.noOfMembers !== null && formValues.noOfMembers !== '' ? Number(formValues.noOfMembers) : null,
+
+      crmTl: formValues.crmTl ? Number(formValues.crmTl) : null,
+      crmExecutive: formValues.crmExecutive ? Number(formValues.crmExecutive) : null,
+      accTl: formValues.accTl ? Number(formValues.accTl) : null,
+      accExecutive: formValues.accExecutive ? Number(formValues.accExecutive) : null,
     };
+
+    // Committee Member Details
+    formValues.committeeMembers.forEach((member: any, index: number) => {
+      const suffix = index + 1;
+
+      payload[`contactName${suffix}`] = member.name?.trim() || '';
+      payload[`contactFlat${suffix}`] = member.flatNo?.trim() || '';
+      payload[`contactMobile${suffix}`] = member.mobile?.trim() || '';
+      payload[`contactEmail${suffix}`] = member.email?.trim().toLowerCase() || '';
+    });
 
     console.log('Client payload:', payload);
 
@@ -408,14 +450,10 @@ export class AddClient implements OnInit {
     return `${year}-${month}-${day}`;
   }
 
-  // ===================== DROPDOWN DATA (sorted A-Z) =====================
-
   loadStates(): void {
     this.dataProvider.getStates().subscribe({
       next: (response: any) => {
-        this.states = [...(response?.data || response || [])].sort((a, b) =>
-          (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' }),
-        );
+        this.states = [...(response?.data || response || [])].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' }));
       },
       error: (error) => {
         console.error('Error loading states:', error);
@@ -424,16 +462,50 @@ export class AddClient implements OnInit {
     });
   }
 
-  loadManagers(): void {
-    this.dataProvider.getManagers().subscribe({
+  loadCrmTlUsers(): void {
+    this.dataProvider.getCrmTlUsers().subscribe({
       next: (response: any) => {
-        this.managers = [...(response?.data || response || [])].sort((a, b) =>
-          (a.firstName ?? '').localeCompare(b.firstName ?? '', undefined, { sensitivity: 'base' }),
-        );
+        this.crmTlUsers = [...(response?.data || response || [])].sort((a, b) => (a.firstName ?? '').localeCompare(b.firstName ?? '', undefined, { sensitivity: 'base' }));
       },
       error: (error) => {
-        console.error('Error loading managers:', error);
-        this.managers = [];
+        console.error('Error loading CRM TL users:', error);
+        this.crmTlUsers = [];
+      },
+    });
+  }
+
+  loadCrmExecutiveUsers(): void {
+    this.dataProvider.getCrmExecutiveUsers().subscribe({
+      next: (response: any) => {
+        this.crmExecutiveUsers = [...(response?.data || response || [])].sort((a, b) => (a.firstName ?? '').localeCompare(b.firstName ?? '', undefined, { sensitivity: 'base' }));
+      },
+      error: (error) => {
+        console.error('Error loading CRM Executive users:', error);
+        this.crmExecutiveUsers = [];
+      },
+    });
+  }
+
+  loadAccountsTlUsers(): void {
+    this.dataProvider.getAccountsTlUsers().subscribe({
+      next: (response: any) => {
+        this.accountsTlUsers = [...(response?.data || response || [])].sort((a, b) => (a.firstName ?? '').localeCompare(b.firstName ?? '', undefined, { sensitivity: 'base' }));
+      },
+      error: (error) => {
+        console.error('Error loading Accounts TL users:', error);
+        this.accountsTlUsers = [];
+      },
+    });
+  }
+
+  loadAccountsExecutiveUsers(): void {
+    this.dataProvider.getAccountsExecutiveUsers().subscribe({
+      next: (response: any) => {
+        this.accountsExecutiveUsers = [...(response?.data || response || [])].sort((a, b) => (a.firstName ?? '').localeCompare(b.firstName ?? '', undefined, { sensitivity: 'base' }));
+      },
+      error: (error) => {
+        console.error('Error loading Accounts Executive users:', error);
+        this.accountsExecutiveUsers = [];
       },
     });
   }
@@ -441,9 +513,7 @@ export class AddClient implements OnInit {
   loadPlan(): void {
     this.dataProvider.getPlan().subscribe({
       next: (response: any) => {
-        this.plans = [...(response?.data || response || [])].sort((a, b) =>
-          (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' }),
-        );
+        this.plans = [...(response?.data || response || [])].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' }));
       },
       error: (error) => {
         console.error('Error loading plans:', error);
@@ -478,15 +548,13 @@ export class AddClient implements OnInit {
           name: client.name ?? '',
           code: client.code ?? '',
           pan: client.pan ?? '',
-
+          tan: client.tan ?? '',
           status: client.status ?? 1,
           gstFlag: Number(client.gstFlag) === 1,
           gstNo: client.gstNo ?? '',
           taxFlag: Number(client.taxFlag) === 1,
 
-          // null (not 0) so the required validator and placeholder behave correctly
           stateId: client.stateId ?? null,
-          managerId: client.managerId ?? null,
           planId: client.planId ?? null,
 
           addressLine1: client.addressLine1 ?? '',
@@ -497,6 +565,7 @@ export class AddClient implements OnInit {
 
           contactName: client.contactName ?? '',
           contactEmail: client.contactEmail ?? '',
+          contactMobile: client.contactMobile ?? '',
           emails: client.emails ?? '',
 
           startDate: this.parseDate(client.startDate),
@@ -513,7 +582,36 @@ export class AddClient implements OnInit {
           emailId3: client.emailId3 ?? '',
 
           userId: client.userId ?? 0,
+
+          // Society Election Details
+          lastElection: this.parseDate(client.lastElection),
+          coopDate: this.parseDate(client.coopDate),
+          nextElectionDue: this.parseDate(client.nextElectionDue),
+
+          // Other Details
+          societyDate: this.parseDate(client.societyDate),
+          registrationNo: client.registrationNo ?? '',
+          noOfMembers: client.noOfMembers ?? null,
+
+          crmTl: client.crmTl ?? null,
+          crmExecutive: client.crmExecutive ?? null,
+          accTl: client.accTl ?? null,
+          accExecutive: client.accExecutive ?? null,
         });
+
+        // Load Committee Member Details
+        this.committeeMembers.patchValue(
+          this.committeeDesignations.map((_, index) => {
+            const suffix = index + 1;
+
+            return {
+              name: client[`contactName${suffix}`] ?? '',
+              flatNo: client[`contactFlat${suffix}`] ?? '',
+              mobile: client[`contactMobile${suffix}`] ?? '',
+              email: client[`contactEmail${suffix}`] ?? '',
+            };
+          }),
+        );
 
         console.log('Client form after patch:', this.clientForm.value);
       },
@@ -579,7 +677,6 @@ export class AddClient implements OnInit {
         searchText: this.searchText,
         size: this.size,
         stateId: this.stateId,
-        managerId: this.managerId,
         planId: this.planId,
         gstFlag: this.gstFlag,
         taxFlag: this.taxFlag,
@@ -601,12 +698,103 @@ export class AddClient implements OnInit {
     return `${day}-${month}-${year}`;
   }
 
-  convertToUppercase(controlName: 'pan' | 'gstNo'): void {
-  const control = this.clientForm.get(controlName);
-  const value = control?.value;
+  convertToUppercase(controlName: 'pan' | 'gstNo' | 'tan'): void {
+    const control = this.clientForm.get(controlName);
+    const value = control?.value;
 
-  if (value) {
-    control?.setValue(value.toUpperCase(), { emitEvent: false });
+    if (value) {
+      control?.setValue(value.toUpperCase(), { emitEvent: false });
+    }
   }
-}
+
+  // Co-op Date must be later than Society Registration Date
+  private coopDateValidator = (form: AbstractControl): ValidationErrors | null => {
+    const societyDate = form.get('societyDate')?.value;
+    const coopDate = form.get('coopDate')?.value;
+
+    if (!societyDate || !coopDate) {
+      return null;
+    }
+
+    const registration = new Date(societyDate);
+    const coop = new Date(coopDate);
+
+    registration.setHours(0, 0, 0, 0);
+    coop.setHours(0, 0, 0, 0);
+
+    return coop > registration ? null : { coopDateAfterSocietyDate: true };
+  };
+
+  // Next Election Due Date must be later than Last Election Date
+  private nextElectionValidator = (form: AbstractControl): ValidationErrors | null => {
+    const lastElection = form.get('lastElection')?.value;
+    const nextElection = form.get('nextElectionDue')?.value;
+
+    if (!lastElection || !nextElection) {
+      return null;
+    }
+
+    const last = new Date(lastElection);
+    const next = new Date(nextElection);
+
+    last.setHours(0, 0, 0, 0);
+    next.setHours(0, 0, 0, 0);
+
+    return next > last ? null : { nextElectionAfterLastElection: true };
+  };
+
+  committeeDesignations: string[] = ['Chairman', 'Secretary', 'Treasurer', ...Array.from({ length: 16 }, (_, i) => `Committee Member - ${i + 1}`)];
+
+  get committeeMembers(): FormArray {
+    return this.clientForm.get('committeeMembers') as FormArray;
+  }
+
+  private createCommitteeMemberGroup(): FormGroup {
+    return this.fb.group({
+      name: ['', Validators.maxLength(200)],
+      flatNo: ['', Validators.maxLength(50)],
+      mobile: ['', Validators.maxLength(15)],
+      email: ['', [Validators.email, Validators.maxLength(100)]],
+    });
+  }
+
+  private createCommitteeMemberArray(): FormArray {
+    return this.fb.array(this.committeeDesignations.map(() => this.createCommitteeMemberGroup()));
+  }
+
+  get selectedCrmTlName(): string {
+    const id = this.clientForm.get('crmTl')?.value;
+    return this.crmTlUsers.find((u) => u.userId === id)?.firstName ?? '';
+  }
+
+  get selectedCrmExecutiveName(): string {
+    const id = this.clientForm.get('crmExecutive')?.value;
+    return this.crmExecutiveUsers.find((u) => u.userId === id)?.firstName ?? '';
+  }
+
+  get selectedAccountsTlName(): string {
+    const id = this.clientForm.get('accTl')?.value;
+    return this.accountsTlUsers.find((u) => u.userId === id)?.firstName ?? '';
+  }
+
+  get selectedAccountsExecutiveName(): string {
+    const id = this.clientForm.get('accExecutive')?.value;
+    return this.accountsExecutiveUsers.find((u) => u.userId === id)?.firstName ?? '';
+  }
+
+  get filteredCrmTlUsers(): any[] {
+    return this.filterBy(this.crmTlUsers, this.dropdownSearch, 'firstName');
+  }
+
+  get filteredCrmExecutiveUsers(): any[] {
+    return this.filterBy(this.crmExecutiveUsers, this.dropdownSearch, 'firstName');
+  }
+
+  get filteredAccountsTlUsers(): any[] {
+    return this.filterBy(this.accountsTlUsers, this.dropdownSearch, 'firstName');
+  }
+
+  get filteredAccountsExecutiveUsers(): any[] {
+    return this.filterBy(this.accountsExecutiveUsers, this.dropdownSearch, 'firstName');
+  }
 }

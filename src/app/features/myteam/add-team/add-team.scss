@@ -1,8 +1,6 @@
 /* =========================================================
    ADD / EDIT USER - Bootstrap 5 + same theme colors
-   Bootstrap handles grid, spacing, forms, buttons, table.
-   This file maps the palette and keeps the custom dropdowns,
-   Material checkbox/datepicker styling.
+   Sections: Personal Details / Professional Details
 ========================================================= */
 
 :host {
@@ -15,8 +13,7 @@
   --text-blue: #416789;
   --border: #dce4ec;
   --border-dark: #bccbda;
-  --table-header: #edf4f8;
-  --table-group: #f4f7f9;
+  --section-bg: #f7fafc;
   --danger: #d9534f;
 
   --bs-body-color: var(--text-navy);
@@ -56,13 +53,51 @@
 .user-form-body { padding: 18px 14px 24px; }
 
 .mandatory-message {
-  margin-bottom: 25px;
+  margin-bottom: 18px;
   color: var(--text-navy);
   font-size: 14px;
   line-height: 22px;
 }
 
 .required { color: var(--danger); font-weight: 700; }
+
+/* ---------- Sections ---------- */
+.form-section {
+  margin-bottom: 22px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: visible; /* keeps the department dropdown panel from being clipped */
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  background: var(--section-bg);
+  border-bottom: 1px solid var(--border);
+  border-left: 4px solid var(--primary-blue);
+  border-radius: 4px 4px 0 0;
+}
+
+.section-icon {
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+  color: var(--primary-blue);
+}
+
+.section-title {
+  margin: 0;
+  color: var(--navy);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.2px;
+}
+
+.section-body { padding: 20px 16px 14px; }
 
 /* ---------- Buttons ---------- */
 .btn-navy {
@@ -135,6 +170,12 @@
 
     &:focus { box-shadow: none; }
   }
+
+  &.is-duplicate {
+    border-color: var(--danger);
+
+    &:focus { box-shadow: 0 0 0 1px rgba(217, 83, 79, 0.15); }
+  }
 }
 
 .form-select.user-input { cursor: pointer; }
@@ -143,6 +184,13 @@
   margin-top: 5px;
   color: var(--danger);
   font-size: 14px;
+  line-height: 18px;
+}
+
+.user-hint {
+  margin-top: 5px;
+  color: var(--text-blue);
+  font-size: 13px;
   line-height: 18px;
 }
 
@@ -168,196 +216,6 @@
     border-radius: 0;
     cursor: pointer;
   }
-}
-
-/* ---------- HOD / admin checkboxes (Material) ---------- */
-.hod-check {
-  height: 43px;
-  display: flex;
-  align-items: center;
-
-  .mdc-label { color: var(--text-navy) !important; font-size: 14px !important; }
-}
-
-.admin-row {
-  min-height: 35px;
-  margin: 4px 0 20px;
-  display: flex;
-  align-items: center;
-
-  .mdc-label { color: var(--text-navy) !important; font-size: 14px !important; }
-}
-
-.admin-row .mat-mdc-checkbox,
-.hod-check .mat-mdc-checkbox,
-.permissions-table .mat-mdc-checkbox {
-  --mdc-checkbox-selected-checkmark-color: #fff;
-  --mdc-checkbox-selected-focus-icon-color: #3378a9;
-  --mdc-checkbox-selected-hover-icon-color: #3378a9;
-  --mdc-checkbox-selected-icon-color: #3378a9;
-  --mdc-checkbox-unselected-icon-color: #5b6269;
-}
-
-/* ---------- Rights & permissions ---------- */
-.rights-title {
-  margin-bottom: 18px;
-  color: var(--primary-blue);
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 28px;
-  text-transform: uppercase;
-}
-
-.permissions-table-wrapper { border: 1px solid var(--border); }
-
-.permissions-table {
-  --bs-table-border-color: var(--border);
-  min-width: 1000px;
-  table-layout: fixed;
-  color: var(--text-navy);
-
-  thead th {
-    height: 46px;
-    padding: 10px;
-    background: var(--table-header);
-    color: var(--text-navy);
-    font-size: 15px;
-    font-weight: 700;
-    text-align: center;
-    vertical-align: middle;
-  }
-
-  .module-column { width: 19%; }
-  th:not(:first-child) { width: 11.57%; }
-
-  tbody td {
-    height: 56px;
-    padding: 10px;
-    font-size: 15px;
-    vertical-align: middle;
-  }
-
-  tbody tr.group-header td {
-    background: var(--table-group);
-    font-weight: 600;
-
-    &:first-child strong { color: var(--primary-blue); font-weight: 700; }
-  }
-
-  .module-name { padding-left: 36px; font-weight: 400; }
-
-  .select-all-text { font-size: 13px; font-weight: 400; }
-
-  .mdc-label { color: var(--text-navy) !important; font-size: 13px !important; }
-}
-
-/* ---------- Multi-select dropdown (HOD departments, task category) ---------- */
-.status-dropdown {
-  position: relative;
-  width: 100%;
-  z-index: 20;
-}
-
-.dropdown-btn {
-  width: 100%;
-  height: 43px;
-  padding: 0 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border: 1px solid var(--border-dark);
-  border-radius: 2px;
-  background: #fff;
-  color: var(--text-blue);
-  font-size: 15px;
-  text-align: left;
-  cursor: pointer;
-
-  &::after {
-    content: "▼";
-    flex-shrink: 0;
-    margin-left: 8px;
-    font-size: 9px;
-    color: #718096;
-  }
-
-  &:hover { border-color: #9fb2c4; }
-  &:disabled { background: #f4f6f8; cursor: not-allowed; }
-}
-
-.selected-category-text {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Renamed from .dropdown-menu, which Bootstrap hides by default */
-.multi-menu {
-  position: absolute;
-  top: calc(100% + 3px);
-  left: 0;
-  width: 100%;
-  min-width: 200px;
-  max-height: 260px;
-  padding: 4px 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  background: #fff;
-  border: 1px solid #cfd8e3;
-  border-radius: 4px;
-  box-shadow: 0 5px 15px rgba(25, 52, 90, 0.12);
-  z-index: 9999;
-
-  label {
-    width: 100%;
-    min-height: 40px;
-    padding: 9px 13px;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--text-navy);
-    font-size: 13px;
-    cursor: pointer;
-
-    &:hover { background: #f5f8fc; }
-  }
-
-  .form-check-input {
-    width: 17px;
-    height: 17px;
-    margin: 0;
-    flex-shrink: 0;
-    cursor: pointer;
-
-    &:checked,
-    &:indeterminate {
-      background-color: var(--navy);
-      border-color: var(--navy);
-    }
-  }
-
-  &::-webkit-scrollbar { width: 6px; }
-  &::-webkit-scrollbar-thumb { background: #c7d0db; border-radius: 3px; }
-}
-
-.dropdown-search {
-  width: calc(100% - 16px);
-  height: 34px;
-  margin: 8px;
-  font-size: 13px;
-  border-color: #c6d3df;
-
-  &:focus { border-color: var(--primary-blue); box-shadow: none; }
-}
-
-.dropdown-empty {
-  padding: 10px;
-  color: #718096;
-  font-size: 13px;
-  text-align: center;
 }
 
 /* ---------- Single searchable department dropdown ---------- */
@@ -449,7 +307,9 @@
   .user-page-title { font-size: 20px; }
   .user-portlet-title .btn-navy { width: 100%; }
   .user-form-body { padding: 15px 10px; }
-  .rights-title { font-size: 19px; line-height: 25px; }
+  .section-header { padding: 10px 12px; }
+  .section-title { font-size: 16px; }
+  .section-body { padding: 16px 12px 10px; }
 }
 
 /* =========================================================
