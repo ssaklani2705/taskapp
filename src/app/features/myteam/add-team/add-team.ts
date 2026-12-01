@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, HostListener, Inject, OnInit, PLATFORM_ID, ViewChild, ViewEncapsulation } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, AsyncValidatorFn, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
@@ -11,6 +11,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MAT_DATE_LOCALE, MatNativeDateModule, DateAdapter } from '@angular/material/core';
 import { DataProviderService, DepartmentDTO, DesignationDTO } from '../../../service/data-provider.service';
 import { MyDateAdapter } from '../../../classes/my-date-adapter';
+import { catchError, map, of, switchMap, timer } from 'rxjs';
 
 declare var $: any;
 
@@ -118,6 +119,8 @@ export class AddTeam implements OnInit, AfterViewInit {
       shiftId: [null],
       desigmationId: [null, Validators.required],
       reportingPersonId: [null],
+      greatHrEmpId: ['', [Validators.maxLength(50)], [this.greatHrUniqueValidator()]],   // <-- add
+
     });
     this.userForm.get('desigmationId')?.valueChanges.subscribe(() => {
   if (this.isPatchingUser) {
@@ -232,6 +235,8 @@ export class AddTeam implements OnInit, AfterViewInit {
           serviceId: response.serviceId ?? null,
           desigmationId: response.designationId || null,
           companyId: response.companyId ?? null,
+          greatHrEmpId: response.greatHrEmpId || null
+         
         });
 this.isPatchingUser = false;
         this.syncReportingValidator();
@@ -298,6 +303,8 @@ if (this.showReportingPerson) {
       companyId: formValues.companyId ? Number(formValues.companyId) : null,
       shiftId: formValues.shiftId ? Number(formValues.shiftId) : null,
       reportingPersonId: this.showReportingPerson && formValues.reportingPersonId ? Number(formValues.reportingPersonId) : null,
+      greatHrEmpId: formValues.greatHrEmpId ? formValues.greatHrEmpId.trim() : null,   // <-- add
+
     };
 
     if (formValues.password && formValues.password.trim()) {
@@ -750,5 +757,17 @@ private loadReportingPersons(afterLoad?: () => void): void {
       this.reportingLoading = false;
     },
   });
+}
+
+greatHrUniqueValidator(): AsyncValidatorFn {
+  return (control: AbstractControl) => {
+    const val = (control.value || '').trim();
+    if (!val) return of(null);
+    return timer(400).pipe(
+      switchMap(() => this.dataProvider.checkGreatHr(val, this.userId)),
+      map(exists => (exists ? { duplicate: true } : null)),
+      catchError(() => of(null))
+    );
+  };
 }
 }

@@ -1373,4 +1373,10 @@ export class DataProviderService {
   getRoleManagementDetailsById(id: any): Observable<any> {
     return this.http.get(`${environment.apiBaseUrl}admin/role/getUserManagementDetails/${id}`);
   }
+
+  checkGreatHr(empId: string, id?: number) {
+  let params = new HttpParams().set('empId', empId);
+  if (id) params = params.set('id', id);
+  return this.http.get<boolean>(`${environment.apiBaseUrl}admin/check-greathr`, { params });
+}
 }

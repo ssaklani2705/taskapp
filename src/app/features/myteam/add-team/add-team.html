@@ -213,6 +213,15 @@
   </div>
 </div> 
 
+ <div class="col-12 col-sm-6 col-xl-3">
+   <label class="form-label user-label">Great HR Employee ID</label>
+  <input type="text" class="form-control user-input" formControlName="greatHrEmpId" maxlength="50"
+         placeholder="Enter Great HR Employee ID">
+  <small class="text-danger" *ngIf="userForm.get('greatHrEmpId')?.hasError('duplicate')">
+    This Employee ID (Great HR) already exists
+  </small>
+</div>
+
           <!-- Status (edit only) -->
           <div class="col-12 col-sm-6 col-xl-3" *ngIf="isEditMode">
             <label class="form-label user-label">Status <span class="required">*</span></label>
