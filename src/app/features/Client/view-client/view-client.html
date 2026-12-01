@@ -16,23 +16,51 @@
     <hr class="m-0 divider" />
 
     <div class="user-information">
-      <!-- Manager -->
-      <div class="details-section manager-section">
-        <div class="manager-row">
-          <span class="field-label">Society Manager:</span>
+      <!-- ================= PLAN & START DATE ================= -->
+      <div class="details-section plan-start-section">
+        <div class="section-heading">Plan & Start Date</div>
 
-          <div class="d-flex align-items-center gap-2 min-w-0">
-            <span class="field-value">{{ client.managerName || '-' }}</span>
+        <div class="row g-4">
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Start Date:</span>
+            <span class="field-value">{{ client.startDate || '-' }}</span>
+          </div>
 
-            <button *ngIf="client.status !== 3 && (addPer === 'Y' || editPer === 'Y')" type="button" class="btn change-button" (click)="openChangeManagerModal()" matTooltip="Change Manager">
-              <mat-icon>edit</mat-icon>
-              <span>Change</span>
-            </button>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Plan:</span>
+            <span class="field-value">{{ client.planName || '-' }}</span>
           </div>
         </div>
       </div>
 
-      <!-- Client details -->
+      <!-- ================= CRM & ACCOUNTS TEAM DETAILS ================= -->
+      <div class="details-section">
+        <div class="section-heading">CRM & Accounts Team Details</div>
+
+        <div class="row g-4">
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">CRM - TL:</span>
+            <span class="field-value">{{ crmTlName }}</span>
+          </div>
+
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">CRM - Executive:</span>
+            <span class="field-value">{{ crmExecutiveName }}</span>
+          </div>
+
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Accounts - TL:</span>
+            <span class="field-value">{{ accountsTlName }}</span>
+          </div>
+
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Accounts - Executive:</span>
+            <span class="field-value">{{ accountsExecutiveName }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= CLIENT DETAILS ================= -->
       <div class="details-section">
         <div class="section-heading">Client Details</div>
 
@@ -70,10 +98,15 @@
             <span class="field-label">GST Number:</span>
             <span class="field-value">{{ client.gstNo || '-' }}</span>
           </div>
+
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">TAN:</span>
+            <span class="field-value">{{ client.tan || '-' }}</span>
+          </div>
         </div>
       </div>
 
-      <!-- Address details -->
+      <!-- ================= ADDRESS DETAILS ================= -->
       <div class="details-section">
         <div class="section-heading">Address Details</div>
 
@@ -110,49 +143,24 @@
         </div>
       </div>
 
-      <!-- Contact details -->
+      <!-- ================= CONTACT DETAILS ================= -->
       <div class="details-section">
         <div class="section-heading">Contact Details</div>
 
         <div class="row g-4">
           <div class="col-12 col-sm-6 col-lg-3">
-            <span class="field-label">Contact Name:</span>
+            <span class="field-label">Society Contact Person Name:</span>
             <span class="field-value">{{ client.contactName || '-' }}</span>
           </div>
 
           <div class="col-12 col-sm-6 col-lg-3">
-            <span class="field-label">Contact Email:</span>
+            <span class="field-label">Society Contact Person Email:</span>
             <span class="field-value email-text">{{ client.contactEmail || '-' }}</span>
           </div>
 
-          <div class="col-12 col-sm-6 col-lg-3">
-            <span class="field-label">Chairman’s Name:</span>
-            <span class="field-value">{{ client.name1 || '-' }}</span>
-          </div>
-
-          <div class="col-12 col-sm-6 col-lg-3">
-            <span class="field-label">Chairman’s Email ID:</span>
-            <span class="field-value email-text">{{ client.emailId1 || '-' }}</span>
-          </div>
-
-          <div class="col-12 col-sm-6 col-lg-3">
-            <span class="field-label">Secretary’s Name:</span>
-            <span class="field-value">{{ client.name2 || '-' }}</span>
-          </div>
-
-          <div class="col-12 col-sm-6 col-lg-3">
-            <span class="field-label">Secretary’s Email ID:</span>
-            <span class="field-value email-text">{{ client.emailId2 || '-' }}</span>
-          </div>
-
-          <div class="col-12 col-sm-6 col-lg-3">
-            <span class="field-label">Treasurer’s Name:</span>
-            <span class="field-value">{{ client.name3 || '-' }}</span>
-          </div>
-
-          <div class="col-12 col-sm-6 col-lg-3">
-            <span class="field-label">Treasurer’s Email ID:</span>
-            <span class="field-value email-text">{{ client.emailId3 || '-' }}</span>
+                  <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Society Contact Person Mobile:</span>
+            <span class="field-value email-text">{{ client.contactMobile || '-' }}</span>
           </div>
 
           <div class="col-12 col-sm-6 col-lg-3">
@@ -162,12 +170,134 @@
         </div>
       </div>
 
-      <!-- Other details -->
+      <!-- ================= COMMITTEE MEMBER DETAILS ================= -->
+      <div class="details-section">
+        <div class="section-heading">Committee Member Details</div>
+
+        <div class="row g-4">
+          <!-- Chairman -->
+          <div class="col-12">
+            <h6 class="mb-0 fw-semibold">Chairman</h6>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Name:</span>
+            <span class="field-value">{{ client.contactName1 || '-' }}</span>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Flat No:</span>
+            <span class="field-value">{{ client.contactFlat1 || '-' }}</span>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Mobile:</span>
+            <span class="field-value">{{ client.contactMobile1 || '-' }}</span>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Email:</span>
+            <span class="field-value email-text">{{ client.contactEmail1 || '-' }}</span>
+          </div>
+
+          <!-- Secretary -->
+          <div class="col-12">
+            <hr class="my-1" />
+            <h6 class="mb-0 fw-semibold">Secretary</h6>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Name:</span>
+            <span class="field-value">{{ client.contactName2 || '-' }}</span>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Flat No:</span>
+            <span class="field-value">{{ client.contactFlat2 || '-' }}</span>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Mobile:</span>
+            <span class="field-value">{{ client.contactMobile2 || '-' }}</span>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Email:</span>
+            <span class="field-value email-text">{{ client.contactEmail2 || '-' }}</span>
+          </div>
+
+          <!-- Treasurer -->
+          <div class="col-12">
+            <hr class="my-1" />
+            <h6 class="mb-0 fw-semibold">Treasurer</h6>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Name:</span>
+            <span class="field-value">{{ client.contactName3 || '-' }}</span>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Flat No:</span>
+            <span class="field-value">{{ client.contactFlat3 || '-' }}</span>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Mobile:</span>
+            <span class="field-value">{{ client.contactMobile3 || '-' }}</span>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Email:</span>
+            <span class="field-value email-text">{{ client.contactEmail3 || '-' }}</span>
+          </div>
+
+          <!-- Committee Members 1 to 16 -->
+          @for (member of [].constructor(16); track $index) {
+            <div class="col-12">
+              <hr class="my-1" />
+              <h6 class="mb-0 fw-semibold">Committee Member {{ $index + 1 }}</h6>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+              <span class="field-label">Name:</span>
+              <span class="field-value">{{ client['contactName' + ($index + 4)] || '-' }}</span>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+              <span class="field-label">Flat No:</span>
+              <span class="field-value">{{ client['contactFlat' + ($index + 4)] || '-' }}</span>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+              <span class="field-label">Mobile:</span>
+              <span class="field-value">{{ client['contactMobile' + ($index + 4)] || '-' }}</span>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+              <span class="field-label">Email:</span>
+              <span class="field-value email-text">{{ client['contactEmail' + ($index + 4)] || '-' }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- ================= SOCIETY ELECTION DETAILS ================= -->
+      <div class="details-section">
+        <div class="section-heading">Society Election Details</div>
+
+        <div class="row g-4">
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Last Election Date:</span>
+            <span class="field-value">{{ client.lastElection || '-' }}</span>
+          </div>
+
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Co-op Date:</span>
+            <span class="field-value">{{ client.coopDate || '-' }}</span>
+          </div>
+
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Next Election Due Date:</span>
+            <span class="field-value">{{ client.nextElectionDue || '-' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= OTHER DETAILS ================= -->
       <div class="details-section">
         <div class="section-heading">Other Details</div>
 
         <div class="row g-4">
-          <div class="col-12 col-sm-6 col-lg-3">
+          <!-- <div class="col-12 col-sm-6 col-lg-3">
             <span class="field-label">Start Date:</span>
             <span class="field-value">{{ client.startDate || '-' }}</span>
           </div>
@@ -175,7 +305,7 @@
           <div class="col-12 col-sm-6 col-lg-3">
             <span class="field-label">Plan:</span>
             <span class="field-value">{{ client.planName || '-' }}</span>
-          </div>
+          </div> -->
 
           <div class="col-12 col-sm-6 col-lg-3">
             <span class="field-label">Outstanding:</span>
@@ -189,6 +319,22 @@
               }
             </div>
           </div>
+
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Society Registration Date:</span>
+            <span class="field-value">{{ client.societyDate || '-' }}</span>
+          </div>
+
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Society Registration No.:</span>
+            <span class="field-value">{{ client.registrationNo || '-' }}</span>
+          </div>
+
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">No. of Members:</span>
+            <span class="field-value">{{ client.noOfMembers ?? '-' }}</span>
+          </div>
+
           <div class="col-12 col-sm-6 col-lg-3">
             <span class="field-label">Status:</span>
             <span class="status-badge" [ngClass]="getStatusClass(client.status)">
@@ -242,63 +388,6 @@
           </tr>
         </tbody>
       </table>
-    </div>
-  </div>
-</div>
-
-<!-- ================= CHANGE MANAGER MODAL ================= -->
-<div class="modal d-block app-modal" tabindex="-1" role="dialog" *ngIf="showChangeManagerModal" (click)="closeChangeManagerModal()">
-  <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
-    <div class="modal-content">
-      <div class="modal-header">
-        <div class="d-flex align-items-center gap-3 min-w-0">
-          <div class="modal-title-icon"><mat-icon>manage_accounts</mat-icon></div>
-          <div>
-            <div class="modal-title-text">Change Society Manager</div>
-            <div class="modal-subtitle">Update the manager assigned to this client</div>
-          </div>
-        </div>
-
-        <button type="button" class="modal-close-button" (click)="closeChangeManagerModal()" [disabled]="isChangingManager" aria-label="Close">
-          <mat-icon>close</mat-icon>
-        </button>
-      </div>
-
-      <div class="modal-body">
-        <div class="client-reference">
-          <div class="client-reference-icon"><mat-icon>business</mat-icon></div>
-          <div class="d-flex flex-column gap-1 min-w-0">
-            <span class="client-reference-label">Client</span>
-            <span class="client-reference-name">{{ client.name || '-' }}</span>
-          </div>
-        </div>
-
-        <div class="manager-information">
-          <span class="modal-field-label">Current Society Manager</span>
-          <span class="current-manager-name">{{ client.managerName || '-' }}</span>
-        </div>
-
-        <label class="modal-field-label"> Change Society Manager <span class="required">*</span> </label>
-
-        <select class="form-select manager-select" [(ngModel)]="selectedManagerId" [disabled]="isChangingManager">
-          <option [ngValue]="null">Select Society Manager</option>
-          <option *ngFor="let manager of managers" [ngValue]="manager.userId">{{ manager.firstName }}</option>
-        </select>
-
-        <div class="manager-validation-error" *ngIf="managerValidationError">
-          <mat-icon>error_outline</mat-icon>
-          <span>Please select a society manager</span>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-modal" (click)="closeChangeManagerModal()" [disabled]="isChangingManager">Cancel</button>
-
-        <button type="button" class="btn btn-navy d-inline-flex align-items-center gap-1" (click)="changeManager()" [disabled]="isChangingManager">
-          <mat-icon>{{ isChangingManager ? 'hourglass_top' : 'save' }}</mat-icon>
-          <span>{{ isChangingManager ? 'Updating...' : 'Change Society Manager' }}</span>
-        </button>
-      </div>
     </div>
   </div>
 </div>

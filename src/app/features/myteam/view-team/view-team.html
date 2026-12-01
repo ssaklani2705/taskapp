@@ -23,102 +23,128 @@
          USER INFORMATION
     ====================================================== -->
     <mat-card-content class="user-information">
-      <div class="container-fluid border p-4">
-        <div class="row g-4">
-          <!-- User Name -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">User Name:</div>
-            <div class="field-value text-break">{{ user.name || 'NA' }}</div>
-          </div>
+      <!-- ================= PERSONAL DETAILS ================= -->
+      <section class="info-section">
+        <div class="section-heading">
+          <mat-icon class="section-heading-icon">person</mat-icon>
+          <h2 class="section-heading-title">Personal Details</h2>
+        </div>
 
-          <!-- Email -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">User Name (Email):</div>
-            <div class="field-value text-break">{{ user.email || 'NA' }}</div>
-          </div>
-
-          <!-- Expiry Date -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">Expiry Date:</div>
-            <div class="field-value text-break">
-              {{ user.expiryDate ? (user.expiryDate | date: 'dd-MM-yyyy') : 'NA' }}
+        <div class="section-content">
+          <div class="row g-4">
+            <!-- User Name -->
+            <div class="col-12 col-sm-6 col-lg-4">
+              <div class="field-label">User Name</div>
+              <div class="field-value text-break">{{ user.name || 'NA' }}</div>
             </div>
-          </div>
 
-          <!-- Mobile Number -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">Mobile Number:</div>
-            <div class="field-value text-break">{{ user.mobile || 'NA' }}</div>
-          </div>
-
-          <!-- Telephone Number -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">Telephone Number:</div>
-            <div class="field-value text-break">{{ user.telephone || 'NA' }}</div>
-          </div>
-
-          <!-- Role -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">Role:</div>
-            <div class="field-value text-break">{{ user.roleName || 'NA' }}</div>
-          </div>
-
-          <!-- Department Name -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">Department Name:</div>
-            <div class="field-value text-break">{{ user.departmentName || 'NA' }}</div>
-          </div>
-
-          <!-- Service -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">Service:</div>
-            <div class="field-value text-break">{{ user.serviceName || 'NA' }}</div>
-          </div>
-
-          <!-- Designation Name -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">Designation Name:</div>
-            <div class="field-value text-break">{{ user.designationName || 'NA' }}</div>
-          </div>
-
-          <!-- Weekly Off -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">Weekly Off:</div>
-            <div class="field-value text-break">{{ getWeeklyOffLabel(user.weeklyOff) }}</div>
-          </div>
-
-          <!-- Company Name -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">Company Name:</div>
-            <div class="field-value text-break">{{ user.companyName || '-' }}</div>
-          </div>
-
-          <!-- Shift -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">Shift:</div>
-            <div class="field-value text-break">
-              {{ user.shiftName || '-' }}
-              <ng-container *ngIf="user.shiftTime"> ({{ user.shiftTime }}) </ng-container>
+            <!-- User Name (Email) -->
+            <div class="col-12 col-sm-6 col-lg-4">
+              <div class="field-label">User Name (Email)</div>
+              <div class="field-value text-break">{{ user.email || 'NA' }}</div>
             </div>
-          </div>
 
-          <!-- Reporting Person -->
-<div class="col-12 col-sm-6 col-lg-4" *ngIf="user.reportingPersonName">
-  <div class="field-label">Reporting Person:</div>
-  <div class="field-value text-break">{{ user.reportingPersonName }}</div>
-</div>
+            <!-- Expiry Date -->
+            <div class="col-12 col-sm-6 col-lg-4">
+              <div class="field-label">Expiry Date</div>
+              <div class="field-value text-break">
+                {{ user.expiryDate ? (user.expiryDate | date: 'dd-MM-yyyy') : 'NA' }}
+              </div>
+            </div>
 
-          <!-- Status -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">Status:</div>
-            <div class="field-value">
-              <span class="badge px-4 py-2 rounded-0" [ngClass]="getStatusClass(user.status)">
-                {{ getStatusText(user.status) }}
-              </span>
+            <!-- Mobile Number -->
+            <div class="col-12 col-sm-6 col-lg-4">
+              <div class="field-label">Mobile Number</div>
+              <div class="field-value text-break">{{ user.mobile || 'NA' }}</div>
+            </div>
+
+            <!-- Telephone Number -->
+            <div class="col-12 col-sm-6 col-lg-4">
+              <div class="field-label">Telephone Number</div>
+              <div class="field-value text-break">{{ user.telephone || 'NA' }}</div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
+
+      <!-- ================= PROFESSIONAL DETAILS ================= -->
+      <section class="info-section">
+        <div class="section-heading">
+          <mat-icon class="section-heading-icon">work</mat-icon>
+          <h2 class="section-heading-title">Professional Details</h2>
+        </div>
+
+        <div class="section-content">
+          <div class="row g-4">
+            <!-- greytHR - Employee ID -->
+            <div class="col-12 col-sm-6 col-lg-4">
+              <div class="field-label">greytHR - Employee ID</div>
+              <div class="field-value text-break">{{ user.greatHrEmpId || 'NA' }}</div>
+            </div>
+
+            <!-- Service (not applicable for System Admin / CGM) -->
+            <div class="col-12 col-sm-6 col-lg-4" *ngIf="user.serviceName">
+              <div class="field-label">Service</div>
+              <div class="field-value text-break">{{ user.serviceName }}</div>
+            </div>
+
+            <!-- Department -->
+            <div class="col-12 col-sm-6 col-lg-4">
+              <div class="field-label">Department</div>
+              <div class="field-value text-break">{{ user.departmentName || 'NA' }}</div>
+            </div>
+
+            <!-- Role -->
+            <div class="col-12 col-sm-6 col-lg-4">
+              <div class="field-label">Role</div>
+              <div class="field-value text-break">{{ user.roleName || 'NA' }}</div>
+            </div>
+
+            <!-- Designation -->
+            <div class="col-12 col-sm-6 col-lg-4">
+              <div class="field-label">Designation</div>
+              <div class="field-value text-break">{{ user.designationName || 'NA' }}</div>
+            </div>
+
+            <!-- Reporting Person -->
+            <div class="col-12 col-sm-6 col-lg-4" *ngIf="user.reportingPersonName">
+              <div class="field-label">Reporting Person</div>
+              <div class="field-value text-break">{{ user.reportingPersonName }}</div>
+            </div>
+
+            <!-- Company -->
+            <div class="col-12 col-sm-6 col-lg-4">
+              <div class="field-label">Company</div>
+              <div class="field-value text-break">{{ user.companyName || '-' }}</div>
+            </div>
+
+            <!-- Shift -->
+            <div class="col-12 col-sm-6 col-lg-4">
+              <div class="field-label">Shift</div>
+              <div class="field-value text-break">
+                {{ user.shiftName || '-' }}
+                <ng-container *ngIf="user.shiftTime"> ({{ user.shiftTime }}) </ng-container>
+              </div>
+            </div>
+
+            <!-- Weekly Off -->
+            <div class="col-12 col-sm-6 col-lg-4">
+              <div class="field-label">Weekly Off</div>
+              <div class="field-value text-break">{{ getWeeklyOffLabel(user.weeklyOff) }}</div>
+            </div>
+
+            <!-- Status -->
+            <div class="col-12 col-sm-6 col-lg-4">
+              <div class="field-label">Status</div>
+              <div class="field-value">
+                <span class="status-badge" [ngClass]="getStatusClass(user.status)">
+                  {{ getStatusText(user.status) }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </mat-card-content>
   </mat-card>
 

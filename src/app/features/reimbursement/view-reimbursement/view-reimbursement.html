@@ -1,0 +1,119 @@
+<div class="page-container">
+  <!-- =====================================================
+       HEADER
+  ====================================================== -->
+  <mat-card class="main-card">
+    <mat-card-header class="page-header">
+      <div class="page-title">
+        <mat-icon>receipt_long</mat-icon>
+        <span>View Reimbursement</span>
+      </div>
+
+      <div class="header-action">
+        <button *ngIf="canEdit" mat-stroked-button class="edit-btn" type="button" (click)="edit()">
+          <mat-icon>edit</mat-icon>
+          Edit
+        </button>
+
+        <button mat-flat-button class="back-index-btn" type="button" (click)="backToIndexPage()">
+          <mat-icon>arrow_back</mat-icon>
+          Back to Index
+        </button>
+      </div>
+    </mat-card-header>
+
+    <mat-divider></mat-divider>
+
+    <!-- =====================================================
+         DETAILS
+    ====================================================== -->
+    <mat-card-content class="user-information">
+      <div *ngIf="loading" class="loading-box">Loading...</div>
+
+      <ng-container *ngIf="!loading && reimbursement">
+        <!-- ================= REIMBURSEMENT DETAILS ================= -->
+        <section class="info-section">
+          <div class="section-heading">
+            <mat-icon class="section-heading-icon">receipt_long</mat-icon>
+            <h2 class="section-heading-title">Reimbursement Details</h2>
+          </div>
+
+          <div class="section-content">
+            <div class="row g-4">
+              <div class="col-12 col-sm-6 col-lg-4">
+                <div class="field-label">Date</div>
+                <div class="field-value text-break">{{ reimbursement.date ? (reimbursement.date | date: 'dd-MM-yyyy') : 'NA' }}</div>
+              </div>
+
+              <div class="col-12 col-sm-6 col-lg-4">
+                <div class="field-label">Amount</div>
+                <div class="field-value text-break">{{ reimbursement.amount !== null ? (reimbursement.amount | number: '1.2-2') : 'NA' }}</div>
+              </div>
+
+              <div class="col-12 col-sm-6 col-lg-4">
+                <div class="field-label">Status</div>
+                <div class="field-value">
+                  <span class="status-badge" [ngClass]="approvalClass(reimbursement.approvalStatus)">
+                    {{ approvalText(reimbursement.approvalStatus) }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="field-label">Remarks</div>
+                <div class="field-value text-break remarks-text">{{ reimbursement.remarks || 'NA' }}</div>
+              </div>
+            </div>
+
+            <!-- Approve / Reject (approvers only, pending only) -->
+            <div class="approval-actions" *ngIf="canApprove">
+              <button type="button" class="btn btn-approve d-inline-flex align-items-center gap-1" (click)="setApproval(1)">
+                <mat-icon>check_circle</mat-icon>
+                Approve
+              </button>
+              <button type="button" class="btn btn-reject d-inline-flex align-items-center gap-1" (click)="setApproval(2)">
+                <mat-icon>cancel</mat-icon>
+                Reject
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= ATTACHMENT ================= -->
+        <section class="info-section">
+          <div class="section-heading">
+            <mat-icon class="section-heading-icon">attach_file</mat-icon>
+            <h2 class="section-heading-title">Attachment</h2>
+          </div>
+
+          <div class="section-content">
+            <div *ngIf="!reimbursement.fileName" class="field-value">No attachment</div>
+
+            <ng-container *ngIf="reimbursement.fileName">
+              <div class="attachment-row">
+                <mat-icon class="attachment-icon">{{ fileIcon(reimbursement.fileName) }}</mat-icon>
+
+                <div class="attachment-actions">
+                  <button type="button" class="btn btn-outline-navy" (click)="openFile()">
+                    <mat-icon>open_in_new</mat-icon>
+                    Open
+                  </button>
+                  <button type="button" class="btn btn-outline-navy" (click)="downloadFile()">
+                    <mat-icon>download</mat-icon>
+                    Download
+                  </button>
+                </div>
+              </div>
+
+              <!-- image preview -->
+              <div class="preview-box" *ngIf="isImage(reimbursement.fileName)">
+                <div *ngIf="previewLoading" class="loading-box">Loading preview...</div>
+                <img *ngIf="previewUrl" [src]="previewUrl" alt="Attachment preview" class="preview-image" />
+              </div>
+            </ng-container>
+          </div>
+        </section>
+      </ng-container>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,7 +1,3 @@
-/* =========================================================
-   ADD / EDIT CLIENT MASTER - Bootstrap 5 + same theme colors
-========================================================= */
-
 :host {
   --navy: #1b3b63;
   --navy-dark: #142f50;
@@ -21,7 +17,6 @@
   color: var(--text-navy);
 }
 
-/* ---------- Page / card ---------- */
 .user-page-wrapper {
   margin-top: 20px;
   padding: 6px;
@@ -48,7 +43,9 @@
   letter-spacing: -0.3px;
 }
 
-.user-form-body { padding: 18px 14px 24px; }
+.user-form-body {
+  padding: 18px 14px 24px;
+}
 
 .mandatory-message {
   margin-bottom: 25px;
@@ -57,17 +54,24 @@
   line-height: 22px;
 }
 
-.required { color: #d63333; font-weight: 700; }
+.required {
+  color: #d63333;
+  font-weight: 700;
+}
 
-/* ---------- Sections ---------- */
 .form-section {
   margin-top: 30px;
   padding-top: 4px;
 
-  &:first-of-type { margin-top: 0; }
+  &:first-of-type {
+    margin-top: 0;
+  }
 }
 
-.manager-section { margin-top: 0; margin-bottom: 10px; }
+.manager-section {
+  margin-top: 0;
+  margin-bottom: 10px;
+}
 
 .section-title {
   margin-bottom: 20px;
@@ -79,7 +83,6 @@
   border-bottom: 1px solid var(--border);
 }
 
-/* ---------- Buttons ---------- */
 .btn-navy {
   --bs-btn-color: #fff;
   --bs-btn-bg: var(--navy);
@@ -98,7 +101,11 @@
   font-size: 14px;
   font-weight: 600;
 
-  mat-icon { width: 20px; height: 20px; font-size: 20px; }
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
 }
 
 .btn-outline-navy {
@@ -123,7 +130,6 @@
   border-top: 1px solid var(--border);
 }
 
-/* ---------- Labels / inputs ---------- */
 .user-label {
   margin-bottom: 8px;
   color: var(--text-navy);
@@ -141,14 +147,19 @@
   font-size: 16px;
   box-shadow: none;
 
-  &::placeholder { color: #8794a2; opacity: 1; }
+  &::placeholder {
+    color: #8794a2;
+    opacity: 1;
+  }
   &:focus {
     border-color: #4b7da5;
     box-shadow: 0 0 0 1px rgba(75, 125, 165, 0.08);
   }
 }
 
-.form-select.user-input { cursor: pointer; }
+.form-select.user-input {
+  cursor: pointer;
+}
 
 .user-error {
   margin-top: 5px;
@@ -164,7 +175,6 @@
   line-height: 16px;
 }
 
-/* ---------- Checkbox rows (Material) ---------- */
 .check-row {
   min-height: 43px;
   display: flex;
@@ -178,7 +188,6 @@
   }
 }
 
-/* ---------- Date input group ---------- */
 .user-date-group {
   flex-wrap: nowrap;
 
@@ -192,7 +201,9 @@
     border-radius: 0;
     cursor: pointer;
 
-    i { font-size: 16px; }
+    i {
+      font-size: 16px;
+    }
   }
 
   .user-date-input {
@@ -201,7 +212,6 @@
   }
 }
 
-/* ---------- Searchable dropdowns (manager / state / plan) ---------- */
 .task-category-dropdown {
   position: relative;
   width: 100%;
@@ -216,7 +226,9 @@
     text-align: left;
   }
 
-  .cat-trigger.cat-placeholder .cat-trigger-text { color: #8794a2; }
+  .cat-trigger.cat-placeholder .cat-trigger-text {
+    color: #8794a2;
+  }
 
   .cat-trigger-text {
     flex: 1;
@@ -248,7 +260,10 @@
     font-size: 13px;
     color: var(--text-navy);
 
-    &:focus { border-color: var(--primary-blue); box-shadow: 0 0 0 2px rgba(51, 120, 169, 0.08); }
+    &:focus {
+      border-color: var(--primary-blue);
+      box-shadow: 0 0 0 2px rgba(51, 120, 169, 0.08);
+    }
   }
 
   .cat-list {
@@ -257,8 +272,13 @@
     overflow-x: hidden;
     scrollbar-width: thin;
 
-    &::-webkit-scrollbar { width: 6px; }
-    &::-webkit-scrollbar-thumb { background: #c7d0db; border-radius: 3px; }
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: #c7d0db;
+      border-radius: 3px;
+    }
   }
 
   .cat-item {
@@ -269,8 +289,15 @@
     cursor: pointer;
     overflow-wrap: anywhere;
 
-    &:hover { background: #f8fbfd; color: #28658f; }
-    &.active { background: #eef5fa; color: #19345a; font-weight: 600; }
+    &:hover {
+      background: #f8fbfd;
+      color: #28658f;
+    }
+    &.active {
+      background: #eef5fa;
+      color: #19345a;
+      font-weight: 600;
+    }
   }
 
   .cat-empty {
@@ -281,22 +308,31 @@
   }
 }
 
-/* ---------- Responsive ---------- */
 @media (max-width: 600px) {
-  .user-portlet-title { padding: 8px 10px; }
-  .user-portlet-title .btn-navy { width: 100%; }
-  .user-page-title { font-size: 18px; }
-  .user-form-body { padding: 15px 10px; }
-  .section-title { font-size: 17px; margin-bottom: 16px; }
-  .form-section { margin-top: 25px; }
+  .user-portlet-title {
+    padding: 8px 10px;
+  }
+  .user-portlet-title .btn-navy {
+    width: 100%;
+  }
+  .user-page-title {
+    font-size: 18px;
+  }
+  .user-form-body {
+    padding: 15px 10px;
+  }
+  .section-title {
+    font-size: 17px;
+    margin-bottom: 16px;
+  }
+  .form-section {
+    margin-top: 25px;
+  }
 }
 
-/* =========================================================
-   MATERIAL DATEPICKER POPUP (rendered in the CDK overlay,
-   so it needs ::ng-deep) - unchanged colors
-========================================================= */
-
-::ng-deep .cdk-overlay-container { z-index: 1000 !important; }
+::ng-deep .cdk-overlay-container {
+  z-index: 1000 !important;
+}
 
 ::ng-deep .user-date-datepicker {
   width: 280px !important;
@@ -306,7 +342,10 @@
   border-radius: 7px !important;
   box-shadow: 0 6px 18px rgba(33, 75, 120, 0.18) !important;
 
-  .mat-datepicker-content-container { width: 280px !important; padding: 0 !important; }
+  .mat-datepicker-content-container {
+    width: 280px !important;
+    padding: 0 !important;
+  }
 
   .mat-calendar {
     width: 280px !important;
@@ -331,7 +370,11 @@
     color: #fff !important;
   }
 
-  .mat-calendar-arrow { margin-left: 3px !important; fill: #fff !important; color: #fff !important; }
+  .mat-calendar-arrow {
+    margin-left: 3px !important;
+    fill: #fff !important;
+    color: #fff !important;
+  }
 
   .mat-calendar-previous-button,
   .mat-calendar-next-button {
@@ -340,14 +383,25 @@
     padding: 7px !important;
     color: #fff !important;
 
-    svg { fill: #fff !important; }
+    svg {
+      fill: #fff !important;
+    }
   }
 
-  .mat-calendar-controls { height: 36px !important; margin: 0 !important; }
+  .mat-calendar-controls {
+    height: 36px !important;
+    margin: 0 !important;
+  }
 
-  .mat-calendar-content { padding: 4px 6px 6px !important; background: #fff !important; }
+  .mat-calendar-content {
+    padding: 4px 6px 6px !important;
+    background: #fff !important;
+  }
 
-  .mat-calendar-table { width: 100% !important; table-layout: fixed !important; }
+  .mat-calendar-table {
+    width: 100% !important;
+    table-layout: fixed !important;
+  }
 
   .mat-calendar-table-header th {
     height: 26px !important;
@@ -358,9 +412,15 @@
     text-align: center !important;
   }
 
-  .mat-calendar-table-header-divider { display: none !important; }
+  .mat-calendar-table-header-divider {
+    display: none !important;
+  }
 
-  .mat-calendar-body-cell { width: 14.28% !important; height: 34px !important; padding: 0 !important; }
+  .mat-calendar-body-cell {
+    width: 14.28% !important;
+    height: 34px !important;
+    padding: 0 !important;
+  }
 
   .mat-calendar-body-cell-content {
     width: 28px !important;
@@ -371,10 +431,18 @@
     border-radius: 50% !important;
   }
 
-  .mat-calendar-body-selected { background-color: #214b78 !important; color: #fff !important; }
+  .mat-calendar-body-selected {
+    background-color: #214b78 !important;
+    color: #fff !important;
+  }
 
-  .mat-calendar-body-today { border: 1px solid #214b78 !important; border-radius: 50% !important; }
-  .mat-calendar-body-today.mat-calendar-body-selected { border: none !important; }
+  .mat-calendar-body-today {
+    border: 1px solid #214b78 !important;
+    border-radius: 50% !important;
+  }
+  .mat-calendar-body-today.mat-calendar-body-selected {
+    border: none !important;
+  }
 
   .mat-calendar-body-cell:not(.mat-calendar-body-disabled):hover .mat-calendar-body-cell-content,
   .mat-calendar-body-active .mat-calendar-body-cell-content {
@@ -382,10 +450,19 @@
     color: #214b78 !important;
   }
 
-  .mat-calendar-body-disabled { opacity: 0.6 !important; }
-  .mat-calendar-body-disabled .mat-calendar-body-cell-content { color: #b8b8b8 !important; background: transparent !important; }
+  .mat-calendar-body-disabled {
+    opacity: 0.6 !important;
+  }
+  .mat-calendar-body-disabled .mat-calendar-body-cell-content {
+    color: #b8b8b8 !important;
+    background: transparent !important;
+  }
 
-  .mat-calendar-body-label { font-size: 11px !important; font-weight: 500 !important; color: #555 !important; }
+  .mat-calendar-body-label {
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    color: #555 !important;
+  }
 }
 
 @media (max-width: 600px) {
@@ -394,4 +471,24 @@
   ::ng-deep .user-date-datepicker .mat-calendar {
     width: 270px !important;
   }
+}
+
+.committee-member-section {
+  padding: 14px 0;
+  border-bottom: 1px solid #d5dee7;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.committee-member-title {
+  color: #19345a;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.plan-start-section {
+  margin-bottom: 20px;
 }

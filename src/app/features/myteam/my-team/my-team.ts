@@ -646,14 +646,22 @@ export class MyTeam implements OnInit {
     });
   }
 
+  // loadDesignations(): void {
+  //   this.dataprovider.getActiveDesigmations().subscribe({
+  //     next: (response: DesignationDTO[]) => {
+  //       this.designationList = [...(response ?? [])].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' }));
+  //     },
+  //     error: (error) => console.error('Error loading designations', error),
+  //   });
+  // }
   loadDesignations(): void {
-    this.dataprovider.getActiveDesigmations().subscribe({
-      next: (response: DesignationDTO[]) => {
-        this.designationList = [...(response ?? [])].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' }));
-      },
-      error: (error) => console.error('Error loading designations', error),
-    });
-  }
+  this.dataprovider.getActiveDesigmations().subscribe({
+    next: (response: DesignationDTO[]) => {
+      this.designationList = [...(response ?? [])];
+    },
+    error: (error) => console.error('Error loading designations', error),
+  });
+}
 
   loadRoles(): void {
     this.dataprovider.getActiveRoles().subscribe({
@@ -668,18 +676,18 @@ export class MyTeam implements OnInit {
     });
   }
 
-  loadServices(): void {
-    this.dataprovider.getActiveServices().subscribe({
-      next: (response: any) => {
-        const list = Array.isArray(response) ? response : (response?.data ?? []);
-        this.serviceList = [...list].sort((a: any, b: any) => (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' }));
-      },
-      error: (error) => {
-        console.error('Error loading services', error);
-        this.serviceList = [];
-      },
-    });
-  }
+ loadServices(): void {
+  this.dataprovider.getActiveServices().subscribe({
+    next: (response: any) => {
+      const list = Array.isArray(response) ? response : (response?.data ?? []);
+      this.serviceList = [...list];
+    },
+    error: (error) => {
+      console.error('Error loading services', error);
+      this.serviceList = [];
+    },
+  });
+}
 
   // =========================================================
   // CLEAR FILTERS

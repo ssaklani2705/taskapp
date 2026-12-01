@@ -1,0 +1,236 @@
+/* =========================================================
+   REIMBURSEMENT LIST - Bootstrap 5 + same theme colors
+========================================================= */
+
+:host {
+  --navy: #1b3b63;
+  --navy-dark: #142f50;
+  --navy-hover: #244c7b;
+  --primary-blue: #3378a9;
+  --primary-blue-dark: #28658f;
+  --text-navy: #193b63;
+  --text-blue: #416789;
+  --border: #dce4ec;
+  --border-dark: #bccbda;
+  --table-header: #edf4f8;
+  --danger: #d9534f;
+  --success: #17805f;
+
+  --bs-body-color: var(--text-navy);
+  --bs-border-color: var(--border);
+
+  display: block;
+  width: 100%;
+  color: var(--text-navy);
+}
+
+/* ---------- Page / card ---------- */
+.user-page-wrapper {
+  padding: 6px;
+  background: #fff;
+}
+
+.user-portlet {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.user-portlet-title {
+  min-height: 52px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.user-page-title {
+  color: var(--navy);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.user-form-body { padding: 18px 14px 24px; }
+
+/* ---------- Buttons ---------- */
+.btn-navy {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--navy);
+  --bs-btn-border-color: var(--navy);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--navy-hover);
+  --bs-btn-hover-border-color: var(--navy-hover);
+  --bs-btn-active-bg: var(--navy-dark);
+  --bs-btn-active-border-color: var(--navy-dark);
+  --bs-btn-disabled-bg: #7f91a5;
+  --bs-btn-disabled-border-color: #7f91a5;
+  --bs-btn-disabled-color: #fff;
+  min-width: 90px;
+  height: 40px;
+  padding: 8px 20px;
+  font-size: 14px;
+  font-weight: 600;
+
+  mat-icon { width: 20px; height: 20px; font-size: 20px; }
+}
+
+.btn-outline-navy {
+  --bs-btn-color: var(--navy);
+  --bs-btn-border-color: var(--navy);
+  --bs-btn-hover-color: var(--navy-hover);
+  --bs-btn-hover-bg: #eef4f9;
+  --bs-btn-hover-border-color: var(--navy-hover);
+  --bs-btn-active-color: var(--navy);
+  --bs-btn-active-bg: #eef4f9;
+  --bs-btn-active-border-color: var(--navy);
+  --bs-btn-disabled-color: #9aa9b8;
+  --bs-btn-disabled-border-color: #cdd7e0;
+  min-width: 90px;
+  height: 40px;
+  padding: 8px 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- Labels / inputs (filters) ---------- */
+.user-label {
+  margin-bottom: 8px;
+  color: var(--text-navy);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.user-input {
+  height: 43px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-dark);
+  border-radius: 2px;
+  color: var(--text-blue);
+  font-size: 15px;
+  box-shadow: none;
+
+  &::placeholder { color: #8794a2; opacity: 1; }
+  &:hover { border-color: #9fb2c4; }
+  &:focus {
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 1px rgba(51, 120, 169, 0.12);
+  }
+}
+
+.form-select.user-input { cursor: pointer; }
+
+/* ---------- Table ---------- */
+.list-table-wrapper {
+  border: 1px solid var(--border);
+
+  &::-webkit-scrollbar { height: 7px; }
+  &::-webkit-scrollbar-track { background: #edf1f4; }
+  &::-webkit-scrollbar-thumb { background: #b8c7d4; border-radius: 4px; }
+  &::-webkit-scrollbar-thumb:hover { background: #8fa5b7; }
+}
+
+.list-table {
+  --bs-table-border-color: var(--border);
+  min-width: 1000px;
+  color: var(--text-navy);
+  font-size: 14px;
+
+  thead th {
+    height: 44px;
+    padding: 8px 10px;
+    background: var(--table-header);
+    color: var(--text-navy);
+    font-size: 14px;
+    font-weight: 700;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 10px;
+    vertical-align: middle;
+  }
+
+  tbody tr:hover td { background: #f8fbfd; }
+}
+
+/* ---------- Action icon buttons ---------- */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--primary-blue);
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  mat-icon { width: 22px; height: 22px; font-size: 22px; }
+
+  &:hover { background: #eef5fa; }
+  &.approve { color: var(--success); }
+  &.reject { color: var(--danger); }
+}
+
+/* ---------- Status badge ---------- */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-active  { color: var(--success); background: #e5f3ee; border: 1px solid #c7e5d9; }
+.status-pending { color: #986b14;        background: #fff5dc; border: 1px solid #ecd9a7; }
+.status-deleted { color: #b93636;        background: #fff0f0; border: 1px solid #f2cccc; }
+
+/* ---------- Pagination ---------- */
+.page-info {
+  color: var(--text-blue);
+  font-size: 14px;
+}
+
+.page-size {
+  width: 80px;
+  height: 36px;
+  padding: 4px 10px;
+}
+
+.page-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+}
+
+.page-current {
+  min-width: 60px;
+  text-align: center;
+  color: var(--text-navy);
+  font-weight: 600;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .user-page-wrapper { margin-top: 20px; }
+}
+
+@media (max-width: 600px) {
+  .user-portlet-title { padding: 8px 10px; }
+  .user-page-title { font-size: 20px; }
+  .user-portlet-title .btn-navy { width: 100%; }
+  .user-form-body { padding: 15px 10px; }
+  .page-info { text-align: center; }
+}
+
+.status-inactive { color: #5f6b78; background: #eef1f4; border: 1px solid #d3dae1; }

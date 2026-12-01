@@ -258,6 +258,19 @@ export const routes: Routes = [
         ],
       },
 
+      {
+  path: '',
+  canActivate: [moduleGuard],
+  data: { moduleId: 24, loginTypes: ['other'] }, // <-- set your reimbursement module id
+  children: [
+    { path: 'reimbursement-index', loadComponent: () => import('./features/reimbursement/reimbursement-index/reimbursement-index').then((m) => m.ReimbursementIndex) },
+    { path: 'add-reimbursement', loadComponent: () => import('./features/reimbursement/add-reimbursement/add-reimbursement').then((m) => m.ReimbursementAdd) },
+    { path: 'edit-reimbursement/:reimbursementId', loadComponent: () => import('./features/reimbursement/add-reimbursement/add-reimbursement').then((m) => m.ReimbursementAdd) },
+    // add this when the view page exists:
+    { path: 'view-reimbursement/:reimbursementId', loadComponent: () => import('./features/reimbursement/view-reimbursement/view-reimbursement').then((m) => m.ReimbursementView) },
+  ],
+},
+
       // 12 - Holiday Master
       {
         path: '',
@@ -273,7 +286,7 @@ export const routes: Routes = [
       {
         path: '',
         canActivate: [moduleGuard],
-        data: { moduleId: 13, loginTypes: ['other'] },
+        data: { moduleId: 16, loginTypes: ['other'] },
         children: [
           { path: 'company-index', loadComponent: () => import('./features/Company/company-index/company-index').then((m) => m.CompanyIndex) },
           { path: 'add-company', loadComponent: () => import('./features/Company/company-add/company-add').then((m) => m.CompanyAdd) },
@@ -281,6 +294,8 @@ export const routes: Routes = [
           { path: 'view-company/:companyId', loadComponent: () => import('./features/Company/company-view/company-view').then((m) => m.CompanyView) },
         ],
       },
+
+      
 
       {
         path: '',
