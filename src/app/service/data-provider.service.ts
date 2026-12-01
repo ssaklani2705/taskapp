@@ -1369,4 +1369,8 @@ export class DataProviderService {
   getRoleById(roleId: number): Observable<any> {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/role/get/${roleId}`);
   }
+
+  getRoleManagementDetailsById(id: any): Observable<any> {
+    return this.http.get(`${environment.apiBaseUrl}admin/role/getUserManagementDetails/${id}`);
+  }
 }

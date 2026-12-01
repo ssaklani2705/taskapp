@@ -17,7 +17,7 @@ import { MatDivider } from '@angular/material/divider';
 
 @Component({
   selector: 'app-role-index-component',
-  imports: [CommonModule, FormsModule, MatIconModule, MatDivider],
+  imports: [CommonModule, FormsModule, MatIconModule],
   templateUrl: './role-index-component.html',
   styleUrl: './role-index-component.scss',
 })

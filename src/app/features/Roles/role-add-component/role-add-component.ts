@@ -96,7 +96,7 @@ export class RoleAddComponent implements OnInit {
 
   /** Add mode: only the module list, all boxes empty */
   private loadPermissionModules(): void {
-    this.dataProvider.getUserManagementDetailsById(0).subscribe({
+    this.dataProvider.getRoleManagementDetailsById(0).subscribe({
       next: (res: any) => {
         if (res?.module) this.buildPermissionGroups(res.module);
       },
@@ -107,7 +107,7 @@ export class RoleAddComponent implements OnInit {
   /** Edit mode: module list + saved role, merged by moduleId */
   private loadRoleDetails(): void {
     forkJoin({
-      modules: this.dataProvider.getUserManagementDetailsById(0),
+      modules: this.dataProvider.getRoleManagementDetailsById(0),
       role: this.dataProvider.getRoleById(this.roleId),
     }).subscribe({
       next: ({ modules, role }) => {
