@@ -66,6 +66,7 @@ export class RoleAddComponent implements OnInit {
   private createForm(): void {
     this.roleForm = this.fb.group({
       name: ['', [Validators.required, Validators.maxLength(100)]],
+      sequence: ['', [Validators.required, Validators.maxLength(100)]],
       status: [1],
       isAdmin: [false],
     });
@@ -266,6 +267,7 @@ export class RoleAddComponent implements OnInit {
     const payload = {
       roleId: this.isEditMode ? this.roleId : 0,
       name: f.name.trim(),
+      sequence: f.sequence,
       admin: isAdmin ? 'Y' : 'N',
       status: Number(f.status),
       createdBy: this.createdBy,
@@ -318,7 +320,7 @@ export class RoleAddComponent implements OnInit {
       return;
     }
 
-    this.roleForm.reset({ name: '', status: 1, isAdmin: false });
+    this.roleForm.reset({ name: '', sequence: '', status: 1, isAdmin: false });
     this.permissions = JSON.parse(JSON.stringify(this.originalPermissions));
     this.selectAllRows = JSON.parse(JSON.stringify(this.originalSelectAllRows));
   }
