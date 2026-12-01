@@ -198,6 +198,21 @@
             <div class="user-error" *ngIf="userForm.get('serviceId')?.touched && userForm.get('serviceId')?.hasError('required')">Service is required</div>
           </div>
 
+          <!-- Reporting Person (hidden for System Admin / CGM) -->
+<div class="col-12 col-sm-6 col-xl-3" *ngIf="showReportingPerson">
+  <label class="form-label user-label">Reporting Person <span class="required">*</span></label>
+  <select class="form-select user-input" formControlName="reportingPersonId">
+    <option [ngValue]="null">{{ reportingLoading ? 'Loading...' : '-- Select Reporting Person --' }}</option>
+    <option *ngFor="let p of reportingPersons" [ngValue]="p.userId">{{ p.firstName ?? p.name }}</option>
+  </select>
+  <div class="user-error" *ngIf="userForm.get('reportingPersonId')?.touched && userForm.get('reportingPersonId')?.hasError('required')">
+    Reporting Person is required
+  </div>
+  <div class="user-error" *ngIf="!reportingLoading && reportingPersons.length === 0">
+    No reporting person available for this designation. Create that user first.
+  </div>
+</div> 
+
           <!-- Status (edit only) -->
           <div class="col-12 col-sm-6 col-xl-3" *ngIf="isEditMode">
             <label class="form-label user-label">Status <span class="required">*</span></label>

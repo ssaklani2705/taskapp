@@ -1,13 +1,8 @@
 import { Component, Inject, PLATFORM_ID, OnInit, HostListener } from '@angular/core';
-
 import { isPlatformBrowser, CommonModule } from '@angular/common';
-
 import { FormsModule } from '@angular/forms';
-
 import { Router } from '@angular/router';
-
-import { DataProviderService, DepartmentDTO, DesignationDTO, TaskCategoryDTO } from '../../../service/data-provider.service';
-
+import { DataProviderService, DepartmentDTO, DesignationDTO } from '../../../service/data-provider.service';
 import { MatIconModule } from '@angular/material/icon';
 import Swal from 'sweetalert2';
 import { environment } from '../../../../environments/environment';
@@ -16,208 +11,122 @@ import { SessionStorageService } from '../../../service/session-storage.service'
 
 interface User {
   userId: number;
-
   firstName: string;
-
   email: string;
-
   mobile: string;
-
   status: number;
-
   departmentName: string;
-
   designationName: string;
-
-  taskCategoryNames: string;
-
   weeklyOffNames: any;
   companyName: any;
-  fromTime:any;
-  toTime:any;
-  shiftName:any;
+  fromTime: any;
+  toTime: any;
+  shiftName: any;
+  roleName: any;
+  serviceName: any;
 }
 
 @Component({
   selector: 'app-my-team',
-
   imports: [CommonModule, FormsModule, MatIconModule],
-
   templateUrl: './my-team.html',
-
   styleUrl: './my-team.scss',
 })
 export class MyTeam implements OnInit {
   // =========================================================
   // API RESPONSE
   // =========================================================
-
-  apiResponseDepartmentDetails: any = {};
-
   apiResponseUserDetails: any;
 
   // =========================================================
   // USER DATA
   // =========================================================
-
   users: User[] = [];
 
   // =========================================================
   // SEARCH
   // =========================================================
-
   searchQuery: string = '';
-
   search: string = '';
-
   selectedStatus: string = '';
-
   statusIndex: number = 0;
 
   // =========================================================
-  // DEPARTMENT / DESIGNATION
+  // FILTER VALUES
   // =========================================================
-
   departmentList: DepartmentDTO[] = [];
-
   designationList: DesignationDTO[] = [];
+  roleList: any[] = [];
+  serviceList: any[] = [];
 
   selectedDepartmentId: number | null = null;
-
   selectedDesignationId: number | null = null;
   selectComapnyId: number | null = null;
+  selectedRoleId: number | null = null;
+  selectedServiceId: number | null = null;
 
   // =========================================================
   // PAGINATION
   // =========================================================
-
   currentPage: number = 1;
-
   page: number = 0;
-
-  // size: number = 5;
   recordsPerPage: number = environment.recordsPerPage;
-
   size: number = environment.size;
-
   totalRecords: number = 0;
-
   totalPages: number = 1;
 
   // =========================================================
   // SORTING
   // =========================================================
-
   sortColumn: string = '';
-
   sortDirection: 'asc' | 'desc' = 'asc';
 
   // =========================================================
   // PANEL
   // =========================================================
-
   isPanelVisible: boolean = true;
 
   // =========================================================
   // PERMISSIONS
   // =========================================================
-
   addPer: string = 'N';
-
   editPer: string = 'N';
-
   deletePer: string = 'N';
-
   viewPer: string = 'N';
-
   approvePer: string = 'N';
-
   adminApprovePer: string = 'N';
-
   moduleName: string = '';
 
   // =========================================================
   // LOADING
   // =========================================================
-
   isLoading: boolean = false;
 
   // =========================================================
   // SESSION STORAGE KEY
   // =========================================================
-
   filterKey = SESSION_KEYS.USER_MODULE_FILTER;
 
   // =========================================================
   // TABLE COLUMNS
   // =========================================================
-
   columns = [
-    {
-      key: 'firstName',
-      label: 'User Name',
-      sortable: true,
-    },
-
-    {
-      key: 'email',
-      label: 'Email Id',
-      sortable: true,
-    },
-
-    {
-      key: 'mobile',
-      label: 'Mobile No.',
-      sortable: true,
-    },
-
-    {
-      key: 'companyName',
-      label: 'Company Name',
-      sortable: true,
-    },
-
-     {
-      key: 'shiftTime',
-      label: 'Shift Time',
-      sortable: true,
-    },
-
-    {
-      key: 'departmentName',
-      label: 'Department',
-      sortable: true,
-    },
-
-    {
-      key: 'designationName',
-      label: 'Designation',
-      sortable: true,
-    },
-
-    {
-      key: 'taskCategoryNames',
-      label: 'Task Category',
-      sortable: true,
-    },
-
-    {
-      key: 'weeklyOffNames',
-      label: 'Weekly Off',
-      sortable: true,
-    },
-
-    {
-      key: 'status',
-      label: 'Status',
-      sortable: true,
-    },
+    { key: 'firstName', label: 'User Name', sortable: true },
+    { key: 'email', label: 'Email Id', sortable: true },
+    { key: 'mobile', label: 'Mobile No.', sortable: true },
+    { key: 'companyName', label: 'Company Name', sortable: true },
+    { key: 'shiftName', label: 'Shift', sortable: true },
+    { key: 'roleName', label: 'Role', sortable: true },
+    { key: 'departmentName', label: 'Department', sortable: true },
+    { key: 'serviceName', label: 'Service', sortable: true },
+    { key: 'designationName', label: 'Designation', sortable: true },
+    { key: 'weeklyOffNames', label: 'Weekly Off', sortable: true },
+    { key: 'status', label: 'Status', sortable: true },
   ];
 
   // =========================================================
   // CONSTRUCTOR
   // =========================================================
-
   constructor(
     private dataprovider: DataProviderService,
     private router: Router,
@@ -229,24 +138,24 @@ export class MyTeam implements OnInit {
   // =========================================================
   // INIT
   // =========================================================
-
   ngOnInit(): void {
     this.sessionService.clearOtherSessions(this.filterKey);
 
     this.restoreFilterState();
 
     this.loadDepartments();
-    this.loadCategories();
-
     this.loadDesignations();
     this.loadActiveCompany();
-    /*
-     * Load users
-     */
+    this.loadRoles();
+    this.loadServices();
+
+    // restored company -> load its shifts so the Shift dropdown is populated
+    if (this.selectComapnyId) {
+      this.loadShifts(this.selectComapnyId);
+    }
+
     this.getUserDetails();
-    /*
-     * Load permissions
-     */
+
     if (isPlatformBrowser(this.platformId)) {
       const storedModules = sessionStorage.getItem('selectedModuleDetail');
       if (storedModules) {
@@ -254,17 +163,11 @@ export class MyTeam implements OnInit {
           const parsed = JSON.parse(storedModules);
 
           this.moduleName = parsed.name ?? '';
-
           this.addPer = parsed.addPer ?? 'N';
-
           this.editPer = parsed.editPer ?? 'N';
-
           this.deletePer = parsed.deletePer ?? 'N';
-
           this.viewPer = parsed.viewPer ?? 'N';
-
           this.approvePer = parsed.approvePer ?? 'N';
-
           this.adminApprovePer = parsed.adminApprovePer ?? 'N';
         } catch (error) {
           console.error('Error parsing selectedModuleDetail:', error);
@@ -276,58 +179,30 @@ export class MyTeam implements OnInit {
   // =========================================================
   // GET USERS
   // =========================================================
-
   getUserDetails(): void {
     this.isLoading = true;
-
-    console.log('GET USERS PARAMS:', {
-      page: this.page,
-      size: this.size,
-      statusIndex: this.statusIndex,
-      search: this.search,
-      departmentId: this.selectedDepartmentId,
-      designationId: this.selectedDesignationId,
-    });
 
     this.dataprovider
       .getUserManagementDetails(
         this.page,
-
         this.size,
-
         this.statusIndex,
-
         this.search,
-
         this.selectedDepartmentId,
-
         this.selectedDesignationId,
-        this.selectedCategoryId,
-        this.selectedWeeklyOff, // NEW
-        this.selectComapnyId, // new
+        this.selectedWeeklyOff,
+        this.selectComapnyId,
         this.selectedShiftId,
+        this.selectedRoleId,
+        this.selectedServiceId,
       )
       .subscribe({
         next: (response: any) => {
-          console.log('API RESPONSE:', response);
-
           this.apiResponseUserDetails = response;
-
-          // =================================================
-          // USERS
-          // =================================================
 
           this.users = response?.data ?? [];
 
-          // =================================================
-          // TOTAL RECORDS
-          // =================================================
-
           this.totalRecords = Number(response?.totalElements ?? 0);
-
-          // =================================================
-          // TOTAL PAGES
-          // =================================================
 
           this.totalPages = Math.ceil(this.totalRecords / this.size);
 
@@ -335,26 +210,13 @@ export class MyTeam implements OnInit {
             this.totalPages = 1;
           }
 
-          // =================================================
-          // PAGE SAFETY
-          // =================================================
-
           if (this.currentPage > this.totalPages) {
             this.currentPage = this.totalPages;
-
             this.page = this.currentPage - 1;
           }
 
-          // =================================================
-          // PROCESS LIST
-          // =================================================
-
           if (isPlatformBrowser(this.platformId)) {
-            sessionStorage.setItem(
-              'processList',
-
-              JSON.stringify(response?.processList ?? []),
-            );
+            sessionStorage.setItem('processList', JSON.stringify(response?.processList ?? []));
           }
 
           this.isLoading = false;
@@ -364,114 +226,62 @@ export class MyTeam implements OnInit {
           console.error('Error fetching user details:', error);
 
           this.users = [];
-
           this.totalRecords = 0;
-
           this.totalPages = 1;
-
           this.isLoading = false;
         },
       });
   }
 
   // =========================================================
-  // SEARCH
+  // COMMON: reset to first page, save filters, reload
   // =========================================================
-
-  onSearch(): void {
+  private resetAndLoad(): void {
+    this.currentPage = 1;
+    this.page = 0;
     this.search = this.searchQuery.trim();
-
     this.statusIndex = this.selectedStatus === '' ? 0 : Number(this.selectedStatus);
 
-    /*
-     * Reset pagination
-     */
-    this.currentPage = 1;
-
-    this.page = 0;
-
-    /*
-     * Save ALL filters
-     */
     this.saveFilterState();
-
-    /*
-     * Load users
-     */
     this.getUserDetails();
   }
 
   // =========================================================
-  // STATUS CHANGE
+  // SEARCH / FILTER CHANGES
   // =========================================================
+  onSearch(): void {
+    this.resetAndLoad();
+  }
 
   onStatusChange(): void {
-    this.statusIndex = this.selectedStatus === '' ? 0 : Number(this.selectedStatus);
-
-    this.search = this.searchQuery.trim();
-
-    /*
-     * Reset pagination
-     */
-    this.currentPage = 1;
-
-    this.page = 0;
-
-    /*
-     * Save ALL filters
-     */
-    this.saveFilterState();
-
-    /*
-     * Load users
-     */
-    this.getUserDetails();
+    this.resetAndLoad();
   }
 
-  // =========================================================
-  // DEPARTMENT / DESIGNATION FILTER
-  // =========================================================
-
   onDepartmentChange(): void {
-    this.currentPage = 1;
-
-    this.page = 0;
-
-    this.search = this.searchQuery.trim();
-
-    this.statusIndex = this.selectedStatus === '' ? 0 : Number(this.selectedStatus);
-
-    // Reset category when department changes
-    this.selectedCategoryId = null;
-
-    // Clear old category list
-    this.categoryList = [];
-
-    // Load categories for selected department
-    // if (this.selectedDepartmentId) {
-    //   this.loadCategories();
-    // }
-
-    this.loadCategories();
-
-    this.saveFilterState();
-
-    this.getUserDetails();
+    this.resetAndLoad();
   }
 
   onDesignationChange(): void {
-    this.currentPage = 1;
-    this.page = 0;
-    this.search = this.searchQuery.trim();
-    this.statusIndex = this.selectedStatus === '' ? 0 : Number(this.selectedStatus);
-    this.saveFilterState();
-    this.getUserDetails();
+    this.resetAndLoad();
+  }
+
+  onWeeklyOffChange(): void {
+    this.resetAndLoad();
+  }
+
+  onRoleChange(roleId: number | null): void {
+    this.selectedRoleId = roleId;
+    this.resetAndLoad();
+  }
+
+  onServiceChange(serviceId: number | null): void {
+    this.selectedServiceId = serviceId;
+    this.resetAndLoad();
   }
 
   // =========================================================
   // PAGE NAVIGATION
   // =========================================================
-
   goToPage(pageNumber: number): void {
     if (pageNumber < 1 || pageNumber > this.totalPages) {
       return;
@@ -482,20 +292,11 @@ export class MyTeam implements OnInit {
     }
 
     this.currentPage = pageNumber;
-
-    /*
-     * Backend is zero based
-     */
-    this.page = pageNumber - 1;
+    this.page = pageNumber - 1; // backend is zero based
 
     this.saveFilterState();
-
     this.getUserDetails();
   }
-
-  // =========================================================
-  // FIRST PAGE
-  // =========================================================
 
   goToFirstPage(): void {
     if (this.currentPage !== 1) {
@@ -503,19 +304,11 @@ export class MyTeam implements OnInit {
     }
   }
 
-  // =========================================================
-  // PREVIOUS PAGE
-  // =========================================================
-
   goToPreviousPage(): void {
     if (this.currentPage > 1) {
       this.goToPage(this.currentPage - 1);
     }
   }
-
-  // =========================================================
-  // NEXT PAGE
-  // =========================================================
 
   goToNextPage(): void {
     if (this.currentPage < this.totalPages) {
@@ -523,19 +316,11 @@ export class MyTeam implements OnInit {
     }
   }
 
-  // =========================================================
-  // LAST PAGE
-  // =========================================================
-
   goToLastPage(): void {
     if (this.currentPage !== this.totalPages) {
       this.goToPage(this.totalPages);
     }
   }
-
-  // =========================================================
-  // PAGE NUMBERS
-  // =========================================================
 
   pages(): number[] {
     const pages: number[] = [];
@@ -553,7 +338,6 @@ export class MyTeam implements OnInit {
     }
 
     let start = Math.max(1, this.currentPage - 2);
-
     let end = Math.min(this.totalPages, start + 4);
 
     if (end - start < 4) {
@@ -567,25 +351,16 @@ export class MyTeam implements OnInit {
     return pages;
   }
 
-  // =========================================================
-  // RECORD SUMMARY
-  // =========================================================
-
   get recordSummary(): string {
     if (this.totalRecords === 0) {
       return 'Page 0 of 0, (0 - 0 of 0 records)';
     }
 
     const start = (this.currentPage - 1) * this.size + 1;
-
     const end = Math.min(this.currentPage * this.size, this.totalRecords);
 
     return `Page ${this.currentPage} of ${this.totalPages}, ` + `(${start} - ${end} of ${this.totalRecords} records)`;
   }
-
-  // =========================================================
-  // RECORDS PER PAGE
-  // =========================================================
 
   onChangeRecordsPerPage(): void {
     this.size = Number(this.size);
@@ -595,52 +370,32 @@ export class MyTeam implements OnInit {
     }
 
     this.currentPage = 1;
-
     this.page = 0;
 
     this.saveFilterState();
-
     this.getUserDetails();
   }
 
   // =========================================================
   // SORT
   // =========================================================
-
   sortData(column: string): void {
-    /*
-     * Same column
-     */
     if (this.sortColumn === column) {
       this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
-    }
-
-    /*
-     * New column
-     */
-    else {
+    } else {
       this.sortColumn = column;
-
       this.sortDirection = 'asc';
     }
 
     this.users = [...this.users].sort((a: any, b: any) => {
       let valueA = a[column];
-
       let valueB = b[column];
 
-      /*
-       * Status
-       */
       if (column === 'status') {
         valueA = Number(valueA);
-
         valueB = Number(valueB);
       }
 
-      /*
-       * Null handling
-       */
       if (valueA === null || valueA === undefined) {
         valueA = '';
       }
@@ -649,12 +404,8 @@ export class MyTeam implements OnInit {
         valueB = '';
       }
 
-      /*
-       * String comparison
-       */
       if (typeof valueA === 'string' && typeof valueB === 'string') {
         valueA = valueA.toLowerCase();
-
         valueB = valueB.toLowerCase();
       }
 
@@ -670,58 +421,46 @@ export class MyTeam implements OnInit {
     });
   }
 
-  // =========================================================
-  // PANEL TOGGLE
-  // =========================================================
-
   togglePanel(): void {
     this.isPanelVisible = !this.isPanelVisible;
   }
 
   // =========================================================
-  // GET CURRENT FILTER STATE
+  // FILTER STATE (session)
   // =========================================================
-
   private getCurrentFilterState(): any {
     return {
       currentPage: this.currentPage,
-
       statusIndex: this.statusIndex,
-
       searchText: this.search,
-
       size: this.size,
-
       departmentId: this.selectedDepartmentId,
-
       designationId: this.selectedDesignationId,
-
-      categoryId: this.selectedCategoryId,
-      weeklyOff: this.selectedWeeklyOff, // NEW
+      weeklyOff: this.selectedWeeklyOff,
+      companyId: this.selectComapnyId,
+      shiftId: this.selectedShiftId,
+      roleId: this.selectedRoleId,
+      serviceId: this.selectedServiceId,
     };
   }
-
-  // =========================================================
-  // SAVE FILTER STATE
-  // =========================================================
 
   private saveFilterState(): void {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
 
-    const filterState = this.getCurrentFilterState();
-
-    sessionStorage.setItem(
-      this.filterKey,
-
-      JSON.stringify(filterState),
-    );
+    sessionStorage.setItem(this.filterKey, JSON.stringify(this.getCurrentFilterState()));
   }
 
-  // =========================================================
-  // RESTORE FILTER STATE
-  // =========================================================
+  private toPositiveIdOrNull(value: any): number | null {
+    if (value === undefined || value === null || value === '') {
+      return null;
+    }
+
+    const n = Number(value);
+
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
 
   private restoreFilterState(): void {
     if (!isPlatformBrowser(this.platformId)) {
@@ -737,275 +476,88 @@ export class MyTeam implements OnInit {
     try {
       const filterState = JSON.parse(stored);
 
-      // =====================================================
       // PAGE
-      // =====================================================
+      const restoredPage = Number(filterState.currentPage);
+      this.currentPage = Number.isFinite(restoredPage) && restoredPage >= 1 ? restoredPage : 1;
+      this.page = this.currentPage - 1; // backend page is 0-based
 
-      if (filterState.currentPage !== undefined && filterState.currentPage !== null) {
-        const restoredPage = Number(filterState.currentPage);
-
-        if (Number.isFinite(restoredPage) && restoredPage >= 1) {
-          this.currentPage = restoredPage;
-        } else {
-          this.currentPage = 1;
-        }
-      } else {
-        this.currentPage = 1;
-      }
-
-      /*
-       * Backend page is 0-based
-       */
-      this.page = this.currentPage - 1;
-
-      // =====================================================
       // STATUS
-      // =====================================================
+      const restoredStatus = Number(filterState.statusIndex);
+      this.statusIndex = Number.isFinite(restoredStatus) ? restoredStatus : 0;
+      this.selectedStatus = this.statusIndex > 0 ? String(this.statusIndex) : '';
 
-      if (filterState.statusIndex !== undefined && filterState.statusIndex !== null) {
-        const restoredStatus = Number(filterState.statusIndex);
-
-        if (Number.isFinite(restoredStatus)) {
-          this.statusIndex = restoredStatus;
-        } else {
-          this.statusIndex = 0;
-        }
-      } else {
-        this.statusIndex = 0;
-      }
-
-      // =====================================================
-      // SELECTED STATUS
-      // =====================================================
-
-      if (this.statusIndex > 0) {
-        this.selectedStatus = String(this.statusIndex);
-      } else {
-        this.selectedStatus = '';
-      }
-
-      // =====================================================
       // SEARCH
-      // =====================================================
+      this.search = filterState.searchText != null ? String(filterState.searchText) : '';
+      this.searchQuery = this.search;
 
-      if (filterState.searchText !== undefined && filterState.searchText !== null) {
-        this.search = String(filterState.searchText);
-
-        this.searchQuery = String(filterState.searchText);
-      } else {
-        this.search = '';
-        this.searchQuery = '';
-      }
-
-      // =====================================================
       // PAGE SIZE
-      // =====================================================
-
-      if (filterState.size !== undefined && filterState.size !== null) {
-        const restoredSize = Number(filterState.size);
-
-        if (Number.isFinite(restoredSize) && restoredSize > 0) {
-          this.size = restoredSize;
-        }
+      const restoredSize = Number(filterState.size);
+      if (Number.isFinite(restoredSize) && restoredSize > 0) {
+        this.size = restoredSize;
       }
 
-      // =====================================================
-      // DEPARTMENT
-      // =====================================================
-
-      if (filterState.departmentId !== undefined && filterState.departmentId !== null && filterState.departmentId !== '') {
-        const departmentId = Number(filterState.departmentId);
-
-        if (Number.isFinite(departmentId) && departmentId > 0) {
-          this.selectedDepartmentId = departmentId;
-        } else {
-          this.selectedDepartmentId = null;
-        }
-      } else {
-        this.selectedDepartmentId = null;
-      }
-
-      // =====================================================
-      // DESIGNATION
-      // =====================================================
-
-      if (filterState.designationId !== undefined && filterState.designationId !== null && filterState.designationId !== '') {
-        const designationId = Number(filterState.designationId);
-
-        if (Number.isFinite(designationId) && designationId > 0) {
-          this.selectedDesignationId = designationId;
-        } else {
-          this.selectedDesignationId = null;
-        }
-      } else {
-        this.selectedDesignationId = null;
-      }
-
-      // =====================================================
-      // CATEGORY
-      // =====================================================
-
-      if (filterState.categoryId !== undefined && filterState.categoryId !== null && filterState.categoryId !== '') {
-        const categoryId = Number(filterState.categoryId);
-
-        if (Number.isFinite(categoryId) && categoryId > 0) {
-          this.selectedCategoryId = categoryId;
-        } else {
-          this.selectedCategoryId = null;
-        }
-      } else {
-        this.selectedCategoryId = null;
-      }
+      // ID FILTERS
+      this.selectedDepartmentId = this.toPositiveIdOrNull(filterState.departmentId);
+      this.selectedDesignationId = this.toPositiveIdOrNull(filterState.designationId);
+      this.selectComapnyId = this.toPositiveIdOrNull(filterState.companyId);
+      this.selectedShiftId = this.toPositiveIdOrNull(filterState.shiftId);
+      this.selectedRoleId = this.toPositiveIdOrNull(filterState.roleId);
+      this.selectedServiceId = this.toPositiveIdOrNull(filterState.serviceId);
 
       // WEEKLY OFF
-      if (filterState.weeklyOff !== undefined && filterState.weeklyOff !== null && filterState.weeklyOff !== '') {
-        const w = Number(filterState.weeklyOff);
-        this.selectedWeeklyOff = Number.isFinite(w) && w >= 1 && w <= 7 ? w : null;
-      } else {
-        this.selectedWeeklyOff = null;
-      }
-
-      // =====================================================
-      // DEBUG
-      // =====================================================
-
-      this.selectComapnyId = Number(filterState.companyId) > 0 ? Number(filterState.companyId) : null;
-this.selectedShiftId = Number(filterState.shiftId) > 0 ? Number(filterState.shiftId) : null;
+      const w = Number(filterState.weeklyOff);
+      this.selectedWeeklyOff = Number.isFinite(w) && w >= 1 && w <= 7 ? w : null;
     } catch (error) {
       console.error('Error restoring filter state:', error);
 
-      /*
-       * If corrupted JSON is present,
-       * remove it so it doesn't keep causing
-       * the same problem.
-       */
+      // corrupted JSON: remove it so it doesn't keep failing
       sessionStorage.removeItem(this.filterKey);
     }
   }
 
   // =========================================================
-  // ADD USER
+  // NAVIGATION
   // =========================================================
-
   addUser(): void {
     const filterState = this.getCurrentFilterState();
 
-    /*
-     * Save complete filter state
-     */
-    if (isPlatformBrowser(this.platformId)) {
-      sessionStorage.setItem(
-        this.filterKey,
-
-        JSON.stringify(filterState),
-      );
-    }
+    this.saveFilterState();
     sessionStorage.setItem('userManagementReturnFromDetail', 'Y');
 
-    /*
-     * Navigate
-     */
-    this.router.navigate(['/add-user-management'], {
-      state: filterState,
-    });
+    this.router.navigate(['/add-user-management'], { state: filterState });
   }
-
-  // =========================================================
-  // VIEW USER
-  // =========================================================
 
   viewUser(userId: any): void {
     const filterState = this.getCurrentFilterState();
 
-    /*
-     * Save complete filter state
-     */
-    if (isPlatformBrowser(this.platformId)) {
-      sessionStorage.setItem(
-        this.filterKey,
-
-        JSON.stringify(filterState),
-      );
-    }
-
+    this.saveFilterState();
     sessionStorage.setItem('userManagementReturnFromDetail', 'Y');
-    /*
-     * Navigate
-     */
-    this.router.navigate(
-      ['/view-user-management', userId],
 
-      {
-        state: filterState,
-      },
-    );
+    this.router.navigate(['/view-user-management', userId], { state: filterState });
   }
-
-  // =========================================================
-  // EDIT USER
-  // =========================================================
 
   editUser(userId: any): void {
     const filterState = this.getCurrentFilterState();
 
-    /*
-     * Save complete filter state
-     */
-    if (isPlatformBrowser(this.platformId)) {
-      sessionStorage.setItem(
-        this.filterKey,
-
-        JSON.stringify(filterState),
-      );
-    }
-
+    this.saveFilterState();
     sessionStorage.setItem('userManagementReturnFromDetail', 'Y');
-    /*
-     * Navigate
-     */
-    this.router.navigate(
-      ['/edit-user-management', userId],
 
-      {
-        state: filterState,
-      },
-    );
+    this.router.navigate(['/edit-user-management', userId], { state: filterState });
   }
 
   // =========================================================
   // DELETE USER
   // =========================================================
-
-  // onDeleteUser(
-  //   userId: number
-  // ): void {
-
-  //   /*
-  //    * Keep your existing delete implementation here.
-  //    */
-
-  // }
-
   onDeleteUser(userId: number): void {
     const createdBy = Number(sessionStorage.getItem('userId') || 0);
 
     if (!userId) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Invalid User',
-        text: 'User ID is missing.',
-      });
-
+      Swal.fire({ icon: 'error', title: 'Invalid User', text: 'User ID is missing.' });
       return;
     }
 
     if (!createdBy) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Session Expired',
-        text: 'Unable to identify the logged-in user.',
-      });
-
+      Swal.fire({ icon: 'error', title: 'Session Expired', text: 'Unable to identify the logged-in user.' });
       return;
     }
 
@@ -1016,9 +568,7 @@ this.selectedShiftId = Number(filterState.shiftId) > 0 ? Number(filterState.shif
       showCancelButton: true,
       confirmButtonText: 'Yes, delete it!',
       cancelButtonText: 'Cancel',
-      customClass: {
-        popup: 'small-confirm-popup',
-      },
+      customClass: { popup: 'small-confirm-popup' },
       reverseButtons: true,
     }).then((result) => {
       if (!result.isConfirmed) {
@@ -1036,14 +586,9 @@ this.selectedShiftId = Number(filterState.shiftId) > 0 ? Number(filterState.shif
               showConfirmButton: false,
             });
 
-            // Reload user list
             this.getUserDetails();
           } else {
-            Swal.fire({
-              icon: 'error',
-              title: 'Delete Failed',
-              text: response?.message || 'Unable to delete user.',
-            });
+            Swal.fire({ icon: 'error', title: 'Delete Failed', text: response?.message || 'Unable to delete user.' });
           }
         },
 
@@ -1061,74 +606,77 @@ this.selectedShiftId = Number(filterState.shiftId) > 0 ? Number(filterState.shif
   }
 
   // =========================================================
-  // STATUS LABEL
+  // STATUS
   // =========================================================
-
   getStatusLabel(status: number | string): string {
     switch (+status) {
       case 1:
         return 'Active';
-
       case 2:
         return 'Inactive';
-
       case 3:
         return 'Deleted';
-
       default:
         return 'Unknown';
     }
   }
 
-  // =========================================================
-  // STATUS CLASS
-  // =========================================================
-
   getStatusClass(status: number | string): string {
     switch (+status) {
       case 1:
         return 'status-badge active';
-
       case 2:
         return 'status-badge inactive';
-
       case 3:
         return 'status-badge deleted';
-
       default:
         return 'status-badge';
     }
   }
 
   // =========================================================
-  // LOAD DEPARTMENTS
+  // LOAD DROPDOWN DATA
   // =========================================================
-
   loadDepartments(): void {
     this.dataprovider.getActiveDepartments().subscribe({
       next: (response: DepartmentDTO[]) => {
         this.departmentList = response;
       },
-
-      error: (error) => {
-        console.error('Error loading departments', error);
-      },
+      error: (error) => console.error('Error loading departments', error),
     });
   }
-
-  // =========================================================
-  // LOAD DESIGNATIONS
-  // =========================================================
 
   loadDesignations(): void {
     this.dataprovider.getActiveDesigmations().subscribe({
       next: (response: DesignationDTO[]) => {
-        // this.designationList = response;
         this.designationList = [...(response ?? [])].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' }));
       },
+      error: (error) => console.error('Error loading designations', error),
+    });
+  }
 
+  loadRoles(): void {
+    this.dataprovider.getActiveRoles().subscribe({
+      next: (response: any) => {
+        const list = Array.isArray(response) ? response : (response?.data ?? []);
+        this.roleList = [...list].sort((a: any, b: any) => (a.roleName ?? a.name ?? '').localeCompare(b.roleName ?? b.name ?? '', undefined, { sensitivity: 'base' }));
+      },
       error: (error) => {
-        console.error('Error loading designations', error);
+        console.error('Error loading roles', error);
+        this.roleList = [];
+      },
+    });
+  }
+
+  loadServices(): void {
+    this.dataprovider.getActiveServices().subscribe({
+      next: (response: any) => {
+        const list = Array.isArray(response) ? response : (response?.data ?? []);
+        this.serviceList = [...list].sort((a: any, b: any) => (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' }));
+      },
+      error: (error) => {
+        console.error('Error loading services', error);
+        this.serviceList = [];
       },
     });
   }
@@ -1136,74 +684,32 @@ this.selectedShiftId = Number(filterState.shiftId) > 0 ? Number(filterState.shif
   // =========================================================
   // CLEAR FILTERS
   // =========================================================
-
   clearFilters(): void {
-    // Clear search
     this.searchQuery = '';
     this.search = '';
 
-    // Clear department
     this.selectedDepartmentId = null;
-    // Clear category
-    this.selectedCategoryId = null;
-    this.categoryList = [];
-    // Clear designation
     this.selectedDesignationId = null;
-    // Clear status
-    this.selectedStatus = '';
-    // Reset status index
-    this.statusIndex = 0;
-    // Reset pagination
-    this.currentPage = 1;
-    this.page = 0;
     this.selectedWeeklyOff = null;
-    // Reload the first page with cleared filters
+    this.selectedRoleId = null;
+    this.selectedServiceId = null;
+
     this.selectComapnyId = null;
-this.selectedShiftId = null;
-this.companyShifts = [];
-    this.onSearch();
-    this.loadCategories();
-  }
-  //Category
-  // selectedDepartmentId: number | null = null;
-  selectedCategoryId: number | null = null;
-  categoryList: TaskCategoryDTO[] = [];
-  categoriesLoading = false;
+    this.selectedShiftId = null;
+    this.companyShifts = [];
 
-  loadCategories(): void {
-    this.categoriesLoading = true;
+    this.selectedStatus = '';
+    this.statusIndex = 0;
 
-    this.dataprovider.getCategoriesByDepartmentId(this.selectedDepartmentId || 0).subscribe({
-      next: (response: TaskCategoryDTO[]) => {
-        this.categoryList = response || [];
-
-        this.categoriesLoading = false;
-      },
-
-      error: (error) => {
-        console.error('Error loading categories:', error);
-
-        this.categoryList = [];
-
-        this.categoriesLoading = false;
-      },
-    });
-  }
-
-  onCategoryChange(): void {
     this.currentPage = 1;
-
     this.page = 0;
 
-    this.search = this.searchQuery.trim();
-
-    this.statusIndex = this.selectedStatus === '' ? 0 : Number(this.selectedStatus);
-
-    this.saveFilterState();
-
-    this.getUserDetails();
+    this.onSearch();
   }
 
+  // =========================================================
+  // WEEKLY OFF
+  // =========================================================
   selectedWeeklyOff: number | null = null;
 
   weeklyOffOptions = [
@@ -1216,77 +722,43 @@ this.companyShifts = [];
     { id: 7, label: 'Saturday' },
   ];
 
-  onWeeklyOffChange(): void {
-    this.currentPage = 1;
-    this.page = 0;
-    this.search = this.searchQuery.trim();
-    this.statusIndex = this.selectedStatus === '' ? 0 : Number(this.selectedStatus);
-
-    this.saveFilterState();
-    this.getUserDetails();
-  }
-
-  // ===================== SEARCHABLE DROPDOWNS =====================
+  // ===================== SEARCHABLE DEPARTMENT DROPDOWN =====================
   deptOpen = false;
-  catOpen = false;
   deptSearch = '';
-  catSearch = '';
 
   get filteredDepartments(): DepartmentDTO[] {
     const q = this.deptSearch.trim().toLowerCase();
     return q ? this.departmentList.filter((d) => (d.name ?? '').toLowerCase().includes(q)) : this.departmentList;
   }
 
-  get filteredCategories(): TaskCategoryDTO[] {
-    const q = this.catSearch.trim().toLowerCase();
-    return q ? this.categoryList.filter((c) => (c.name ?? '').toLowerCase().includes(q)) : this.categoryList;
-  }
-
   get selectedDepartmentName(): string {
     return this.departmentList.find((d) => d.departmentId === this.selectedDepartmentId)?.name ?? '--All Departments--';
   }
 
-  get selectedCategoryName(): string {
-    return this.categoryList.find((c) => c.taskcategoryId === this.selectedCategoryId)?.name ?? '--All Task Categories--';
-  }
-
   toggleDeptDropdown(): void {
     this.deptOpen = !this.deptOpen;
-    this.catOpen = false;
     this.deptSearch = '';
-  }
-
-  toggleCatDropdown(): void {
-    this.catOpen = !this.catOpen;
-    this.deptOpen = false;
-    this.catSearch = '';
   }
 
   selectDepartment(id: number | null): void {
     this.selectedDepartmentId = id;
     this.deptOpen = false;
     this.deptSearch = '';
-    this.onDepartmentChange(); // resets category, reloads categories + users
+    this.onDepartmentChange();
   }
 
-  selectCategory(id: number | null): void {
-    this.selectedCategoryId = id;
-    this.catOpen = false;
-    this.catSearch = '';
-    this.onCategoryChange();
-  }
-
-  // Close dropdowns when clicking anywhere outside
+  // Close dropdown when clicking anywhere outside
   @HostListener('document:click')
   closeDropdowns(): void {
     this.deptOpen = false;
-    this.catOpen = false;
   }
 
+  // ===================== COMPANY / SHIFT =====================
   companies: any[] = [];
   companyShifts: any[] = [];
   selectedShiftId: number | null = null;
   shiftsLoading = false;
+
   loadActiveCompany(): void {
     this.dataprovider.activeCompanyList().subscribe({
       next: (res: any) => {
@@ -1305,25 +777,17 @@ this.companyShifts = [];
       this.loadShifts(Number(companyId));
     }
 
-    this.applyCompanyShiftFilter();
+    this.resetAndLoad();
   }
 
   onShiftChange(shiftId: number | null): void {
     this.selectedShiftId = shiftId;
-    this.applyCompanyShiftFilter();
-  }
-
-  private applyCompanyShiftFilter(): void {
-    this.currentPage = 1;
-    this.page = 0;
-    this.search = this.searchQuery.trim();
-    this.statusIndex = this.selectedStatus === '' ? 0 : Number(this.selectedStatus);
-    this.saveFilterState();
-    this.getUserDetails();
+    this.resetAndLoad();
   }
 
   private loadShifts(companyId: number, afterLoad?: () => void): void {
     this.shiftsLoading = true;
+
     this.dataprovider.findActiveCompanyShift(companyId).subscribe({
       next: (res: any) => {
         this.companyShifts = Array.isArray(res) ? res : (res?.data ?? res?.content ?? []);

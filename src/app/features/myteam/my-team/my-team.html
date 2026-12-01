@@ -76,32 +76,20 @@
           </div>
         </div>
 
-        <!-- CATEGORY -->
+        <!-- ROLE -->
+        <div class="col-12 col-sm-6 col-lg-3 col-xl-2">
+          <select class="form-select" [ngModel]="selectedRoleId" (ngModelChange)="onRoleChange($event)">
+            <option [ngValue]="null">--All Roles--</option>
+            <option *ngFor="let r of roleList" [ngValue]="r.roleId">{{ r.roleName ?? r.name }}</option>
+          </select>
+        </div>
+
+        <!-- SERVICE -->
         <div class="col-12 col-sm-6 col-lg-3 col-xl-3">
-          <div class="task-category-dropdown" (click)="$event.stopPropagation()">
-            <div class="form-select cat-trigger" [class.cat-placeholder]="selectedCategoryId === null" (click)="toggleCatDropdown()">
-              <span class="cat-trigger-text">{{ selectedCategoryName }}</span>
-            </div>
-
-            <div class="cat-panel" *ngIf="catOpen">
-              <input type="text" class="form-control cat-search" placeholder="Search category..." [(ngModel)]="catSearch" autofocus />
-
-              <div class="cat-list">
-                <div class="cat-item" [class.active]="selectedCategoryId === null" (click)="selectCategory(null)">--All Task Categories--</div>
-
-                <div
-                  class="cat-item"
-                  *ngFor="let category of filteredCategories"
-                  [class.active]="category.taskcategoryId === selectedCategoryId"
-                  (click)="selectCategory(category.taskcategoryId)"
-                >
-                  {{ category.name }}
-                </div>
-
-                <div class="cat-empty" *ngIf="filteredCategories.length === 0">No results found</div>
-              </div>
-            </div>
-          </div>
+          <select class="form-select" [ngModel]="selectedServiceId" (ngModelChange)="onServiceChange($event)">
+            <option [ngValue]="null">--All Services--</option>
+            <option *ngFor="let s of serviceList" [ngValue]="s.serviceId">{{ s.name }}</option>
+          </select>
         </div>
 
         <!-- WEEKLY OFF -->
@@ -134,7 +122,7 @@
         <div class="col-12 col-sm-6 col-lg-3 col-xl-2">
           <select
             class="form-select"
-            [(ngModel)]="selectedShiftId"
+            [ngModel]="selectedShiftId"
             [disabled]="!selectComapnyId || shiftsLoading"
             (ngModelChange)="onShiftChange($event)"
           >
@@ -159,7 +147,7 @@
             <mat-icon>search</mat-icon>
             Go
           </button>
-          <button type="button" class="btn btn-clear flex-fill " (click)="clearFilters()">Clear</button>
+          <button type="button" class="btn btn-clear flex-fill" (click)="clearFilters()">Clear</button>
         </div>
       </div>
     </div>
@@ -190,14 +178,13 @@
     </div>
 
     <!-- ================= TABLE ================= -->
-    <div class="table-container scroll-area" style="--table-min-width: 1850px">
+    <div class="table-container scroll-area" style="--table-min-width: 2000px">
+      <div class="top-scroll" #topScroll (scroll)="tableWrapper.scrollLeft = topScroll.scrollLeft">
+        <div class="top-scroll-inner"></div>
+      </div>
 
-  <div class="top-scroll" #topScroll (scroll)="tableWrapper.scrollLeft = topScroll.scrollLeft">
-    <div class="top-scroll-inner"></div>
-  </div>
-
-  <div class="table-responsive table-scroll" #tableWrapper (scroll)="topScroll.scrollLeft = tableWrapper.scrollLeft">
-    <table class="table table-bordered table-hover align-middle mb-0 user-table">
+      <div class="table-responsive table-scroll" #tableWrapper (scroll)="topScroll.scrollLeft = tableWrapper.scrollLeft">
+        <table class="table table-bordered table-hover align-middle mb-0 user-table">
           <colgroup>
             <col class="col-sr" />
             <col class="col-name" />
@@ -205,9 +192,10 @@
             <col class="col-mobile" />
             <col class="col-company" />
             <col class="col-shift" />
+            <col class="col-role" />
             <col class="col-dept" />
+            <col class="col-service" />
             <col class="col-desig" />
-            <col class="col-category" />
             <col class="col-weekoff" />
             <col class="col-status" />
             <col class="col-action" />
@@ -260,11 +248,13 @@
 
               <td>{{ user.shiftName || '-' }}</td>
 
+              <td>{{ user.roleName || '-' }}</td>
+
               <td>{{ user.departmentName || '-' }}</td>
 
-              <td>{{ user.designationName || '-' }}</td>
+              <td>{{ user.serviceName || '-' }}</td>
 
-              <td>{{ user.taskCategoryNames || '-' }}</td>
+              <td>{{ user.designationName || '-' }}</td>
 
               <td>{{ user.weeklyOffNames || '-' }}</td>
 

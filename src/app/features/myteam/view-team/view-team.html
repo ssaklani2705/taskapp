@@ -22,24 +22,19 @@
     <!-- =====================================================
          USER INFORMATION
     ====================================================== -->
-
     <mat-card-content class="user-information">
       <div class="container-fluid border p-4">
         <div class="row g-4">
           <!-- User Name -->
           <div class="col-12 col-sm-6 col-lg-4">
             <div class="field-label">User Name:</div>
-            <div class="field-value text-break">
-              {{ user.name || 'NA' }}
-            </div>
+            <div class="field-value text-break">{{ user.name || 'NA' }}</div>
           </div>
 
           <!-- Email -->
           <div class="col-12 col-sm-6 col-lg-4">
             <div class="field-label">User Name (Email):</div>
-            <div class="field-value text-break">
-              {{ user.email || 'NA' }}
-            </div>
+            <div class="field-value text-break">{{ user.email || 'NA' }}</div>
           </div>
 
           <!-- Expiry Date -->
@@ -53,34 +48,65 @@
           <!-- Mobile Number -->
           <div class="col-12 col-sm-6 col-lg-4">
             <div class="field-label">Mobile Number:</div>
-            <div class="field-value text-break">
-              {{ user.mobile || 'NA' }}
-            </div>
+            <div class="field-value text-break">{{ user.mobile || 'NA' }}</div>
           </div>
 
           <!-- Telephone Number -->
           <div class="col-12 col-sm-6 col-lg-4">
             <div class="field-label">Telephone Number:</div>
-            <div class="field-value text-break">
-              {{ user.telephone || 'NA' }}
-            </div>
+            <div class="field-value text-break">{{ user.telephone || 'NA' }}</div>
+          </div>
+
+          <!-- Role -->
+          <div class="col-12 col-sm-6 col-lg-4">
+            <div class="field-label">Role:</div>
+            <div class="field-value text-break">{{ user.roleName || 'NA' }}</div>
           </div>
 
           <!-- Department Name -->
           <div class="col-12 col-sm-6 col-lg-4">
             <div class="field-label">Department Name:</div>
-            <div class="field-value text-break">
-              {{ user.departmentName || 'NA' }}
-            </div>
+            <div class="field-value text-break">{{ user.departmentName || 'NA' }}</div>
+          </div>
+
+          <!-- Service -->
+          <div class="col-12 col-sm-6 col-lg-4">
+            <div class="field-label">Service:</div>
+            <div class="field-value text-break">{{ user.serviceName || 'NA' }}</div>
           </div>
 
           <!-- Designation Name -->
           <div class="col-12 col-sm-6 col-lg-4">
             <div class="field-label">Designation Name:</div>
+            <div class="field-value text-break">{{ user.designationName || 'NA' }}</div>
+          </div>
+
+          <!-- Weekly Off -->
+          <div class="col-12 col-sm-6 col-lg-4">
+            <div class="field-label">Weekly Off:</div>
+            <div class="field-value text-break">{{ getWeeklyOffLabel(user.weeklyOff) }}</div>
+          </div>
+
+          <!-- Company Name -->
+          <div class="col-12 col-sm-6 col-lg-4">
+            <div class="field-label">Company Name:</div>
+            <div class="field-value text-break">{{ user.companyName || '-' }}</div>
+          </div>
+
+          <!-- Shift -->
+          <div class="col-12 col-sm-6 col-lg-4">
+            <div class="field-label">Shift:</div>
             <div class="field-value text-break">
-              {{ user.designationName || 'NA' }}
+              {{ user.shiftName || '-' }}
+              <ng-container *ngIf="user.shiftTime"> ({{ user.shiftTime }}) </ng-container>
             </div>
           </div>
+
+          <!-- Reporting Person -->
+<div class="col-12 col-sm-6 col-lg-4" *ngIf="user.reportingPersonName">
+  <div class="field-label">Reporting Person:</div>
+  <div class="field-value text-break">{{ user.reportingPersonName }}</div>
+</div>
 
           <!-- Status -->
           <div class="col-12 col-sm-6 col-lg-4">
@@ -91,190 +117,7 @@
               </span>
             </div>
           </div>
-
-          <!-- Is HOD -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">Is HOD:</div>
-            <div class="field-value">
-              {{ user.isHod === 'Y' ? 'Yes' : 'No' }}
-            </div>
-          </div>
-
-          <!-- Weekly Off -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">Weekly Off:</div>
-            <div class="field-value text-break">
-              {{ getWeeklyOffLabel(user.weeklyOff) }}
-            </div>
-          </div>
-
-          <!-- Company Name -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">Company Name:</div>
-            <div class="field-value text-break">
-              {{ user.companyName ?? '-' }}
-            </div>
-          </div>
-
-          <!-- Shift -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">Shift:</div>
-            <div class="field-value text-break">
-              {{ user.shiftName ?? '-' }}
-              <ng-container *ngIf="user.shiftTime"> ({{ user.shiftTime }}) </ng-container>
-            </div>
-          </div>
-
-          <!-- Admin Permission -->
-          <div class="col-12 col-sm-6 col-lg-4">
-            <div class="field-label">Admin Permissions (All modules):</div>
-            <div class="field-value d-flex align-items-center gap-2">
-              <mat-icon [ngClass]="user.permission === 'Y' ? 'permission-yes' : 'permission-no'">
-                {{ user.permission === 'Y' ? 'verified_user' : 'close' }}
-              </mat-icon>
-              {{ user.permission === 'Y' ? 'Yes' : 'No' }}
-            </div>
-          </div>
-
-          <!-- Task Category -->
-          <div class="col-12">
-            <div class="field-label">Task Category:</div>
-
-            <div class="field-value d-flex flex-wrap gap-2">
-              <span class="chip" *ngFor="let category of taskCategoryList">
-                {{ category }}
-              </span>
-
-              <span *ngIf="!taskCategoryList || !taskCategoryList.length"> NA </span>
-            </div>
-          </div>
         </div>
-      </div>
-    </mat-card-content>
-  </mat-card>
-
-  <!-- =====================================================
-       RIGHTS AND PERMISSIONS
-  ====================================================== -->
-
-  <mat-card class="section-card" *ngIf="user.permission !== 'Y'">
-    <mat-card-header class="section-header">
-      <div class="section-title">
-        <mat-icon> security </mat-icon>
-
-        <span> RIGHTS AND PERMISSIONS </span>
-      </div>
-    </mat-card-header>
-
-    <mat-divider></mat-divider>
-
-    <mat-card-content class="table-container">
-      <div class="permissions-table-wrapper">
-        <table class="permissions-table">
-          <!-- HEADER -->
-
-          <thead>
-            <tr>
-              <th class="module-column">Module Name</th>
-
-              <th>Add</th>
-
-              <th>Edit</th>
-
-              <th>Delete</th>
-
-              <th>Approve</th>
-
-              <th class="admin-column">Admin Approval</th>
-
-              <th>View Only</th>
-
-              <th class="export-column">Export Excel</th>
-            </tr>
-          </thead>
-
-          <!-- BODY -->
-
-          <tbody>
-            <ng-container *ngFor="let group of permissionGroups">
-              <!-- GROUP -->
-
-              <tr class="group-row">
-                <td colspan="8">
-                  <mat-icon> folder_open </mat-icon>
-
-                  <span>
-                    {{ group.name }}
-                  </span>
-                </td>
-              </tr>
-
-              <!-- MODULES -->
-
-              <tr class="module-row" *ngFor="let mod of group.modules">
-                <td class="module-name">
-                  {{ mod }}
-                </td>
-
-                <!-- ADD -->
-
-                <td>
-                  <mat-icon [ngClass]="permissions[mod]?.addPer ? 'permission-yes' : 'permission-no'">
-                    {{ permissions[mod]?.addPer ? 'check' : 'close' }}
-                  </mat-icon>
-                </td>
-
-                <!-- EDIT -->
-
-                <td>
-                  <mat-icon [ngClass]="permissions[mod]?.editPer ? 'permission-yes' : 'permission-no'">
-                    {{ permissions[mod]?.editPer ? 'check' : 'close' }}
-                  </mat-icon>
-                </td>
-
-                <!-- DELETE -->
-
-                <td>
-                  <mat-icon [ngClass]="permissions[mod]?.deletePer ? 'permission-yes' : 'permission-no'">
-                    {{ permissions[mod]?.deletePer ? 'check' : 'close' }}
-                  </mat-icon>
-                </td>
-
-                <!-- APPROVE -->
-
-                <td>
-                  <mat-icon [ngClass]="permissions[mod]?.approvePer ? 'permission-yes' : 'permission-no'">
-                    {{ permissions[mod]?.approvePer ? 'check' : 'close' }}
-                  </mat-icon>
-                </td>
-
-                <!-- ADMIN APPROVAL -->
-
-                <td>
-                  <mat-icon [ngClass]="permissions[mod]?.adminApprovePer ? 'permission-yes' : 'permission-no'">
-                    {{ permissions[mod]?.adminApprovePer ? 'check' : 'close' }}
-                  </mat-icon>
-                </td>
-
-                <!-- VIEW -->
-
-                <td>
-                  <mat-icon [ngClass]="permissions[mod]?.viewPer ? 'permission-yes' : 'permission-no'">
-                    {{ permissions[mod]?.viewPer ? 'check' : 'close' }}
-                  </mat-icon>
-                </td>
-
-                <!-- EXPORT -->
-
-                <td>
-                  <mat-icon [ngClass]="permissions[mod]?.exportExcel ? 'permission-yes' : 'permission-no'">
-                    {{ permissions[mod]?.exportExcel ? 'check' : 'close' }}
-                  </mat-icon>
-                </td>
-              </tr>
-            </ng-container>
-          </tbody>
-        </table>
       </div>
     </mat-card-content>
   </mat-card>
@@ -282,12 +125,10 @@
   <!-- =====================================================
        ACTION HISTORY
   ====================================================== -->
-
   <mat-card class="section-card">
     <mat-card-header class="section-header">
       <div class="section-title">
         <mat-icon> history </mat-icon>
-
         <span> ACTION HISTORY </span>
       </div>
     </mat-card-header>
@@ -296,25 +137,19 @@
 
     <mat-card-content class="table-container">
       <!-- NO RECORDS -->
-
       <div *ngIf="!hasTransactionHistory" class="no-records-box">
         <mat-icon> info </mat-icon>
-
         <span> No record(s) found. </span>
       </div>
 
       <!-- HISTORY TABLE -->
-
       <div *ngIf="hasTransactionHistory" class="history-table-wrapper">
         <table class="history-table">
           <thead>
             <tr>
               <th>#</th>
-
               <th>Date & Time</th>
-
               <th>Action</th>
-
               <th>Performed By</th>
             </tr>
           </thead>
@@ -322,19 +157,11 @@
           <tbody>
             <tr *ngFor="let record of transactionhistory; let i = index">
               <td>{{ i + 1 }}</td>
+              <td>{{ record.entryDate }}</td>
               <td>
-                {{ record.entryDate }}
+                <span class="action-badge">{{ record.action }}</span>
               </td>
-
-              <td>
-                <span class="action-badge">
-                  {{ record.action }}
-                </span>
-              </td>
-
-              <td>
-                {{ record.name || 'NA' }}
-              </td>
+              <td>{{ record.name || 'NA' }}</td>
             </tr>
           </tbody>
         </table>
