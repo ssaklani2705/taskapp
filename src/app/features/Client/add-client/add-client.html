@@ -204,14 +204,14 @@
             <!-- Client Name -->
             <div class="col-12 col-sm-6 col-xl-3">
               <label class="form-label user-label">Client Name <span class="required">*</span></label>
-              <input type="text" class="form-control user-input" formControlName="name" maxlength="200" />
+              <input type="text" class="form-control user-input" formControlName="name" maxlength="200" placeholder="Enter client name" />
               <div class="user-error" *ngIf="clientForm.get('name')?.touched && clientForm.get('name')?.invalid">Client Name is required</div>
             </div>
 
             <!-- Client Code -->
             <div class="col-12 col-sm-6 col-xl-3">
               <label class="form-label user-label">Client Code(Tally) <span class="required">*</span></label>
-              <input type="text" class="form-control user-input" formControlName="code" maxlength="50" />
+              <input type="text" class="form-control user-input" formControlName="code" maxlength="50" placeholder="Enter client code (Tally)" />
               <div class="user-error" *ngIf="clientForm.get('code')?.touched && clientForm.get('code')?.invalid">Client Code(Tally) is required</div>
             </div>
 
@@ -226,7 +226,7 @@
             <!-- PAN -->
             <div class="col-12 col-sm-6 col-xl-3">
               <label class="form-label user-label">PAN <span class="required">*</span></label>
-              <input type="text" class="form-control user-input" formControlName="pan" maxlength="10" (input)="convertToUppercase('pan')" />
+              <input type="text" class="form-control user-input" formControlName="pan" maxlength="10" (input)="convertToUppercase('pan')" placeholder="Enter PAN number" />
               <div class="user-error" *ngIf="clientForm.get('pan')?.touched && clientForm.get('pan')?.errors?.['required']">PAN is required</div>
               <div class="user-error" *ngIf="clientForm.get('pan')?.touched && clientForm.get('pan')?.errors?.['pattern']">Enter a valid PAN (e.g. GRBPA4562J)</div>
             </div>
@@ -242,16 +242,17 @@
             <!-- GST Number -->
             <div class="col-12 col-sm-6 col-xl-3">
               <label class="form-label user-label"> GST Number <span class="required" *ngIf="clientForm.get('gstFlag')?.value">*</span> </label>
-              <input type="text" class="form-control user-input" formControlName="gstNo" maxlength="15" (input)="convertToUppercase('gstNo')" />
+              <input type="text" class="form-control user-input" formControlName="gstNo" maxlength="15" (input)="convertToUppercase('gstNo')" placeholder="Enter GST Number" />
+              <div class="user-help-text">Example: 27ABCDE1234F1Z5</div>
               <div class="user-error" *ngIf="clientForm.get('gstNo')?.touched && clientForm.get('gstNo')?.errors?.['required']">GST Number is required when GST Applicable is selected</div>
               <div class="user-error" *ngIf="clientForm.get('gstNo')?.touched && clientForm.get('gstNo')?.errors?.['pattern']">Enter a valid GST Number</div>
             </div>
 
             <div class="col-12 col-sm-6 col-xl-3">
               <label class="form-label user-label">TAN <span class="required">*</span></label>
-              <input type="text" class="form-control user-input" formControlName="tan" maxlength="10" (input)="convertToUppercase('tan')" />
+              <input type="text" class="form-control user-input" formControlName="tan" maxlength="10" (input)="convertToUppercase('tan')" placeholder="Enter TAN number" />
               <div class="user-error" *ngIf="clientForm.get('tan')?.touched && clientForm.get('tan')?.errors?.['required']">TAN is required</div>
-              <div class="user-error" *ngIf="clientForm.get('tan')?.touched && clientForm.get('tan')?.errors?.['pattern']">Enter a valid TAN (e.g. GRBPA4562J)</div>
+              <div class="user-error" *ngIf="clientForm.get('tan')?.touched && clientForm.get('tan')?.errors?.['pattern']">Enter a valid TAN (e.g. GRBP54562J)</div>
             </div>
           </div>
         </div>
@@ -264,20 +265,20 @@
             <!-- Address Line 1 -->
             <div class="col-12 col-sm-6 col-xl-3">
               <label class="form-label user-label">Address Line 1 <span class="required">*</span></label>
-              <input type="text" class="form-control user-input" formControlName="addressLine1" maxlength="250" />
+              <input type="text" class="form-control user-input" formControlName="addressLine1" maxlength="250" placeholder="Enter address line 1" />
               <div class="user-error" *ngIf="clientForm.get('addressLine1')?.touched && clientForm.get('addressLine1')?.invalid">Address Line 1 is required</div>
             </div>
 
             <!-- Address Line 2 -->
             <div class="col-12 col-sm-6 col-xl-3">
               <label class="form-label user-label">Address Line 2</label>
-              <input type="text" class="form-control user-input" formControlName="addressLine2" maxlength="250" />
+              <input type="text" class="form-control user-input" formControlName="addressLine2" maxlength="250" placeholder="Enter address line 2" />
             </div>
 
             <!-- City -->
             <div class="col-12 col-sm-6 col-xl-3">
               <label class="form-label user-label">City <span class="required">*</span></label>
-              <input type="text" class="form-control user-input" formControlName="city" maxlength="100" />
+              <input type="text" class="form-control user-input" formControlName="city" maxlength="100" placeholder="Enter city" />
               <div class="user-error" *ngIf="clientForm.get('city')?.touched && clientForm.get('city')?.invalid">City is required</div>
             </div>
 
@@ -311,14 +312,14 @@
             <!-- Location -->
             <div class="col-12 col-sm-6 col-xl-3">
               <label class="form-label user-label">Location <span class="required">*</span></label>
-              <input type="text" class="form-control user-input" formControlName="location" maxlength="200" />
+              <input type="text" class="form-control user-input" formControlName="location" maxlength="200" placeholder="Enter location" />
               <div class="user-error" *ngIf="clientForm.get('location')?.touched && clientForm.get('location')?.errors?.['required']">Location is required.</div>
             </div>
 
             <!-- Pincode -->
             <div class="col-12 col-sm-6 col-xl-3">
               <label class="form-label user-label">Pincode <span class="required">*</span></label>
-              <input type="text" class="form-control user-input" formControlName="pincode" maxlength="6" (keypress)="allowOnlyNumbers($event)" />
+              <input type="text" class="form-control user-input" formControlName="pincode" maxlength="6" (keypress)="allowOnlyNumbers($event)" placeholder="Enter pincode" />
               <div class="user-error" *ngIf="clientForm.get('pincode')?.touched && clientForm.get('pincode')?.errors?.['required']">Pincode is required</div>
               <div class="user-error" *ngIf="clientForm.get('pincode')?.touched && clientForm.get('pincode')?.errors?.['pattern']">Enter a valid 6-digit Pincode</div>
             </div>
@@ -333,28 +334,50 @@
             <!-- Contact Name -->
             <div class="col-12 col-sm-6 col-xl-3">
               <label class="form-label user-label"> Society Contact Person Name <span class="required">*</span></label>
-              <input type="text" class="form-control user-input" formControlName="contactName" maxlength="200" />
+              <input type="text" class="form-control user-input" formControlName="contactName" maxlength="200" placeholder="Enter contact person name" />
               <div class="user-error" *ngIf="clientForm.get('contactName')?.touched && clientForm.get('contactName')?.errors?.['required']">Contact Name is required</div>
             </div>
 
             <!-- Contact Email -->
             <div class="col-12 col-sm-6 col-xl-3">
               <label class="form-label user-label">Society Contact Person Email <span class="required">*</span></label>
-              <input type="email" class="form-control user-input" formControlName="contactEmail" maxlength="100" />
+              <input type="email" class="form-control user-input" formControlName="contactEmail" maxlength="100" placeholder="Enter contact person email" />
               <div class="user-error" *ngIf="clientForm.get('contactEmail')?.touched && clientForm.get('contactEmail')?.errors?.['required']">Contact Email is required</div>
               <div class="user-error" *ngIf="clientForm.get('contactEmail')?.touched && clientForm.get('contactEmail')?.errors?.['email']">Enter a valid email</div>
             </div>
 
             <div class="col-12 col-sm-6 col-xl-3">
-              <label class="form-label user-label">Society Contact Person Mobile <span class="required">*</span></label>
-              <input type="text" class="form-control user-input" formControlName="contactMobile" maxlength="10" placeholder="Enter mobile number" />
-              <div class="user-error" *ngIf="clientForm.get('contactMobile')?.touched && clientForm.get('contactMobile')?.errors?.['required']">Contact Mobile is required</div>
+              <label class="form-label user-label"> Society Contact Person Mobile <span class="required">*</span> </label>
+
+              <input
+                type="text"
+                class="form-control user-input"
+                formControlName="contactMobile"
+                maxlength="10"
+                minlength="10"
+                pattern="[0-9]{10}"
+                inputmode="numeric"
+                (input)="
+                  clientForm.get('contactMobile')?.setValue(
+                    $any($event.target)
+                      .value.replace(/[^0-9]/g, '')
+                      .slice(0, 10)
+                  )
+                "
+                placeholder="Enter mobile number"
+              />
+              <div class="user-help-text">Only 10 digits are allowed</div>
+
+              <div class="user-error" *ngIf="clientForm.get('contactMobile')?.touched">
+                <div *ngIf="clientForm.get('contactMobile')?.errors?.['required']">Contact Mobile is required</div>
+                <div *ngIf="clientForm.get('contactMobile')?.errors?.['pattern']">Enter a valid 10-digit mobile number</div>
+              </div>
             </div>
 
             <!-- CC Email -->
             <div class="col-12 col-sm-6 col-xl-6">
               <label class="form-label user-label">CC Email</label>
-              <input type="text" class="form-control user-input" formControlName="emails" maxlength="500" placeholder="Enter multiple emails" />
+              <input type="text" class="form-control user-input" formControlName="emails" maxlength="500" placeholder="Enter multiple email addresses" />
               <div class="user-help-text">Emails should be separated by commas (,)</div>
             </div>
           </div>
@@ -386,7 +409,25 @@
                 <!-- Mobile -->
                 <div class="col-12 col-sm-6 col-xl-3">
                   <label class="form-label user-label">Mobile</label>
-                  <input type="text" class="form-control user-input" formControlName="mobile" maxlength="15" placeholder="Enter mobile number" />
+                  <input
+                    type="text"
+                    class="form-control user-input"
+                    formControlName="mobile"
+                    maxlength="10"
+                    minlength="10"
+                    pattern="[0-9]{10}"
+                    inputmode="numeric"
+                    (input)="
+                      member.get('mobile')?.setValue(
+                        $any($event.target)
+                          .value.replace(/[^0-9]/g, '')
+                          .slice(0, 10)
+                      )
+                    "
+                    placeholder="Enter mobile number"
+                  />
+                  <div class="user-help-text">Only 10 digits are allowed</div>
+                  <div class="user-error" *ngIf="member.get('mobile')?.touched && member.get('mobile')?.hasError('pattern')">Enter a valid 10-digit mobile number.</div>
                 </div>
 
                 <!-- Email -->
@@ -397,6 +438,72 @@
                   <div class="user-error" *ngIf="member.get('email')?.touched && member.get('email')?.hasError('email')">Enter a valid email address.</div>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= OTHER DETAILS ================= -->
+        <div class="form-section">
+          <div class="section-title">Other Details</div>
+
+          <div class="row g-3 gx-xl-4">
+            <!-- Outstanding -->
+            <div class="col-12 col-sm-6 col-xl-3">
+              <label class="form-label user-label">Outstanding</label>
+              <input type="number" class="form-control user-input" formControlName="outstanding" min="0" step="0.01" placeholder="Enter outstanding amount" />
+            </div>
+
+            <!-- Society Registration Date -->
+            <div class="col-12 col-sm-6 col-xl-3">
+              <label class="form-label user-label">Society Registration Date <span class="required">*</span></label>
+
+              <div class="input-group user-date-group">
+                <span class="input-group-text user-date-icon" (click)="societyDatePicker.open()">
+                  <i class="fa fa-calendar"></i>
+                </span>
+
+                <input matInput [matDatepicker]="societyDatePicker" class="form-control user-input user-date-input" placeholder="DD-MM-YYYY" formControlName="societyDate" autocomplete="off" />
+
+                <mat-datepicker #societyDatePicker panelClass="user-date-datepicker"> </mat-datepicker>
+              </div>
+
+              <div class="user-error" *ngIf="clientForm.get('societyDate')?.touched && clientForm.get('societyDate')?.hasError('required')">Society Registration Date is required</div>
+            </div>
+
+            <!-- Society Registration Number -->
+            <div class="col-12 col-sm-6 col-xl-3">
+              <label class="form-label user-label">Society Registration No. <span class="required">*</span></label>
+
+              <input type="text" class="form-control user-input" formControlName="registrationNo" maxlength="50" placeholder="Enter society registration number" />
+
+              <div class="user-error" *ngIf="clientForm.get('registrationNo')?.touched && clientForm.get('registrationNo')?.hasError('required')">Society Registration No. is required</div>
+              <div class="user-error" *ngIf="clientForm.get('registrationNo')?.touched && clientForm.get('registrationNo')?.errors?.['maxlength']">
+                Society Registration No. cannot exceed 50 characters.
+              </div>
+            </div>
+
+            <!-- Number of Members -->
+            <div class="col-12 col-sm-6 col-xl-3">
+              <label class="form-label user-label">No. of Members <span class="required">*</span></label>
+
+              <input type="number" class="form-control user-input" formControlName="noOfMembers" min="0" step="1" placeholder="Enter number of members" />
+
+              <div class="user-error" *ngIf="clientForm.get('noOfMembers')?.touched && clientForm.get('noOfMembers')?.hasError('required')">No. of Members is required</div>
+
+              <div class="user-error" *ngIf="clientForm.get('noOfMembers')?.touched && clientForm.get('noOfMembers')?.invalid && !clientForm.get('noOfMembers')?.hasError('required')">
+                Enter a valid non-negative whole number.
+              </div>
+              <div class="user-error" *ngIf="clientForm.get('noOfMembers')?.touched && clientForm.get('noOfMembers')?.invalid">Enter a valid non-negative whole number.</div>
+            </div>
+
+            <!-- Status (edit only) -->
+            <div class="col-12 col-sm-6 col-xl-3" *ngIf="isEditMode">
+              <label class="form-label user-label">Status <span class="required">*</span></label>
+              <select class="form-select user-input" formControlName="status">
+                <option [value]="1">Active</option>
+                <option [value]="2">Inactive</option>
+              </select>
+              <div class="user-error" *ngIf="clientForm.get('status')?.touched && clientForm.get('status')?.invalid">Status is required</div>
             </div>
           </div>
         </div>
@@ -437,7 +544,7 @@
                 <mat-datepicker #coopDatePicker panelClass="user-date-datepicker"> </mat-datepicker>
               </div>
 
-              <div class="user-help-text">Co-op Date must be later than Society Registration Date.</div>
+              <div class="user-help-text">Co-op Date must be greater than Society Registration Date.</div>
 
               <div class="user-error" *ngIf="clientForm.hasError('coopDateAfterSocietyDate') && clientForm.get('coopDate')?.touched">Co-op Date must be later than Society Registration Date.</div>
               <div class="user-error" *ngIf="clientForm.get('coopDate')?.touched && clientForm.get('coopDate')?.hasError('required')">Co-op Date is required</div>
@@ -457,79 +564,13 @@
                 <mat-datepicker #nextElectionPicker panelClass="user-date-datepicker"> </mat-datepicker>
               </div>
 
-              <div class="user-help-text">Next Election Due Date must be later than Last Election Date.</div>
+              <div class="user-help-text">Next Election Due Date must be greater than Last Election Date.</div>
 
               <div class="user-error" *ngIf="clientForm.get('nextElectionDue')?.touched && clientForm.get('nextElectionDue')?.hasError('required')">Next Election Due Date is required</div>
 
               <div class="user-error" *ngIf="clientForm.hasError('nextElectionAfterLastElection') && clientForm.get('nextElectionDue')?.touched">
                 Next Election Due Date must be later than Last Election Date.
               </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ================= OTHER DETAILS ================= -->
-        <div class="form-section">
-          <div class="section-title">Other Details</div>
-
-          <div class="row g-3 gx-xl-4">
-            <!-- Outstanding -->
-            <div class="col-12 col-sm-6 col-xl-3">
-              <label class="form-label user-label">Outstanding</label>
-              <input type="number" class="form-control user-input" formControlName="outstanding" min="0" step="0.01" />
-            </div>
-
-            <!-- Society Registration Date -->
-            <div class="col-12 col-sm-6 col-xl-3">
-              <label class="form-label user-label">Society Registration Date <span class="required">*</span></label>
-
-              <div class="input-group user-date-group">
-                <span class="input-group-text user-date-icon" (click)="societyDatePicker.open()">
-                  <i class="fa fa-calendar"></i>
-                </span>
-
-                <input matInput [matDatepicker]="societyDatePicker" class="form-control user-input user-date-input" placeholder="DD-MM-YYYY" formControlName="societyDate" autocomplete="off" />
-
-                <mat-datepicker #societyDatePicker panelClass="user-date-datepicker"> </mat-datepicker>
-              </div>
-
-              <div class="user-error" *ngIf="clientForm.get('societyDate')?.touched && clientForm.get('societyDate')?.hasError('required')">Society Registration Date is required</div>
-            </div>
-
-            <!-- Society Registration Number -->
-            <div class="col-12 col-sm-6 col-xl-3">
-              <label class="form-label user-label">Society Registration No. <span class="required">*</span></label>
-
-              <input type="text" class="form-control user-input" formControlName="registrationNo" maxlength="50" />
-
-              <div class="user-error" *ngIf="clientForm.get('registrationNo')?.touched && clientForm.get('registrationNo')?.hasError('required')">Society Registration No. is required</div>
-              <div class="user-error" *ngIf="clientForm.get('registrationNo')?.touched && clientForm.get('registrationNo')?.errors?.['maxlength']">
-                Society Registration No. cannot exceed 50 characters.
-              </div>
-            </div>
-
-            <!-- Number of Members -->
-            <div class="col-12 col-sm-6 col-xl-3">
-              <label class="form-label user-label">No. of Members <span class="required">*</span></label>
-
-              <input type="number" class="form-control user-input" formControlName="noOfMembers" min="0" step="1" />
-
-              <div class="user-error" *ngIf="clientForm.get('noOfMembers')?.touched && clientForm.get('noOfMembers')?.hasError('required')">No. of Members is required</div>
-
-              <div class="user-error" *ngIf="clientForm.get('noOfMembers')?.touched && clientForm.get('noOfMembers')?.invalid && !clientForm.get('noOfMembers')?.hasError('required')">
-                Enter a valid non-negative whole number.
-              </div>
-              <div class="user-error" *ngIf="clientForm.get('noOfMembers')?.touched && clientForm.get('noOfMembers')?.invalid">Enter a valid non-negative whole number.</div>
-            </div>
-
-            <!-- Status (edit only) -->
-            <div class="col-12 col-sm-6 col-xl-3" *ngIf="isEditMode">
-              <label class="form-label user-label">Status <span class="required">*</span></label>
-              <select class="form-select user-input" formControlName="status">
-                <option [value]="1">Active</option>
-                <option [value]="2">Inactive</option>
-              </select>
-              <div class="user-error" *ngIf="clientForm.get('status')?.touched && clientForm.get('status')?.invalid">Status is required</div>
             </div>
           </div>
         </div>

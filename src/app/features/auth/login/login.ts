@@ -118,6 +118,10 @@ loadCaptcha() {
           sessionStorage.setItem('isHod',  res.data.isHod);
           sessionStorage.setItem('emailId',  res.data.emailId);
           sessionStorage.setItem(
+  'subordinates',
+  JSON.stringify(res.data.subordinates || { dids: [], tlids: [], eids: [] }),
+);
+          sessionStorage.setItem(
             'categoryIds',
             JSON.stringify(res.data.categoryIds || [])
           );
