@@ -247,7 +247,7 @@ export class AddClient implements OnInit {
         name: ['', [Validators.required, Validators.maxLength(200)]],
         code: ['', [Validators.required, Validators.maxLength(100)]],
         pan: ['', [Validators.required, Validators.pattern(/^[A-Z]{5}[0-9]{4}[A-Z]$/)]],
-        tan: ['', [Validators.required, Validators.pattern(/^[A-Z]{5}[0-9]{4}[A-Z]$/)]],
+        tan: ['', [Validators.required, Validators.pattern(/^[A-Z]{4}[0-9]{5}[A-Z]$/)]],
         status: [1, Validators.required],
         gstFlag: [false],
         gstNo: ['', [Validators.maxLength(15), Validators.pattern(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/)]],
@@ -261,7 +261,7 @@ export class AddClient implements OnInit {
         location: ['', [Validators.required, Validators.maxLength(200)]],
         contactName: ['', [Validators.required, Validators.maxLength(200)]],
         contactEmail: ['', [Validators.required, Validators.email, Validators.maxLength(200)]],
-        contactMobile: ['', [Validators.required, Validators.maxLength(10)]],
+        contactMobile: ['', [Validators.required, Validators.maxLength(10), Validators.pattern(/^[0-9]{10}$/)]],
         emails: [''],
         startDate: [null, Validators.required],
         monthlyCharge: [0, [Validators.min(0)]],
@@ -753,7 +753,8 @@ export class AddClient implements OnInit {
     return this.fb.group({
       name: ['', Validators.maxLength(200)],
       flatNo: ['', Validators.maxLength(50)],
-      mobile: ['', Validators.maxLength(15)],
+      // mobile: ['', Validators.maxLength(15)],
+      mobile: ['', [Validators.maxLength(10), Validators.pattern(/^[0-9]{10}$/)]],
       email: ['', [Validators.email, Validators.maxLength(100)]],
     });
   }

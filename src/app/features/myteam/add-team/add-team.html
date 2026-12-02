@@ -245,7 +245,7 @@
   <label class="form-label user-label">Reporting Person <span class="required">*</span></label>
   <select class="form-select user-input" formControlName="reportingPersonId">
     <option [ngValue]="null">
-      {{ reportingLoading ? 'Loading...' : hasDesignation ? '-- Select Reporting Person --' : 'Select Designation first' }}
+      {{ reportingLoading ? 'Loading...' : hasDesignation ? '-- Select Reporting Person --' : 'Select Reporting Person' }}
     </option>
     <option *ngFor="let p of reportingPersons" [ngValue]="p.userId">{{ p.firstName ?? p.name }}</option>
   </select>

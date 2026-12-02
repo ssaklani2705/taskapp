@@ -142,6 +142,7 @@ export class ViewTeam implements OnInit {
           shiftName: response?.shiftName || '',
           shiftTime: response?.shiftTime || '',
           reportingPersonName: response?.reportingPersonName || '',
+          greatHrEmpId: response?.greatHrEmpId || '',
         };
 
         // ------------------------------------------------

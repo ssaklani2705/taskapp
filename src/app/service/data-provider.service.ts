@@ -1403,11 +1403,41 @@ export class DataProviderService {
     return this.http.post<any>(`${environment.apiBaseUrl}admin/reimbursement/save`, formData);
   }
 
-  getReimbursementList(page: number, size: number, addedBy?: number | null, approvalStatus?: number | null) {
-    let params = new HttpParams().set('page', page).set('size', size);
-    if (addedBy) params = params.set('addedBy', addedBy);
-    if (approvalStatus !== null && approvalStatus !== undefined) params = params.set('approvalStatus', approvalStatus);
-    return this.http.get<any>(`${environment.apiBaseUrl}admin/reimbursement/list`, { params });
+  // getReimbursementList(page: number, size: number, addedBy?: number | null, approvalStatus?: number | null) {
+  //   let params = new HttpParams().set('page', page).set('size', size);
+  //   if (addedBy) params = params.set('addedBy', addedBy);
+  //   if (approvalStatus !== null && approvalStatus !== undefined) params = params.set('approvalStatus', approvalStatus);
+  //   return this.http.get<any>(`${environment.apiBaseUrl}admin/reimbursement/list`, { params });
+  // }
+  // getReimbursementList(p: {
+  //   page: number; size: number; addedBy: number | null;
+  //   remarks: string; dateFrom: string; dateTo: string;
+  //   status: number | null; approvalStatus: number | null;
+  // }) {
+  //   let params = new HttpParams().set('page', p.page).set('size', p.size);
+  //   if (p.addedBy !== null)        params = params.set('addedBy', p.addedBy);
+  //   if (p.remarks)                 params = params.set('remarks', p.remarks);
+  //   if (p.dateFrom)                params = params.set('dateFrom', p.dateFrom);   // yyyy-MM-dd
+  //   if (p.dateTo)                  params = params.set('dateTo', p.dateTo);       // yyyy-MM-dd
+  //   if (p.status !== null)         params = params.set('status', p.status);
+  //   if (p.approvalStatus !== null) params = params.set('approvalStatus', p.approvalStatus);
+  //   return this.http.get<any>(`${environment.apiBaseUrl}admin/reimbursement/list`, { params }); // keep your existing URL
+  // }
+  getReimbursementList(p: { page: number; size: number; addedByIds: number[] | null; remarks: string; dateFrom: string; dateTo: string; status: number | null; approvalStatus: number | null }) {
+    let params = new HttpParams().set('page', p.page).set('size', p.size);
+    if (p.addedByIds && p.addedByIds.length) params = params.set('addedByIds', p.addedByIds.join(','));
+    if (p.remarks) params = params.set('remarks', p.remarks);
+    if (p.dateFrom) params = params.set('dateFrom', p.dateFrom);
+    if (p.dateTo) params = params.set('dateTo', p.dateTo);
+    if (p.status !== null) params = params.set('status', p.status);
+    if (p.approvalStatus !== null) params = params.set('approvalStatus', p.approvalStatus);
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/reimbursement/list`, { params }); // keep your existing URL
+  }
+
+  getReimbursementTeamUsers(ids: number[]) {
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/reimbursement/team-users`, {
+      params: new HttpParams().set('ids', ids.join(',')),
+    });
   }
 
   getReimbursementById(id: number) {
