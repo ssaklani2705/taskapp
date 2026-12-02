@@ -66,7 +66,7 @@ export class RoleAddComponent implements OnInit {
   private createForm(): void {
     this.roleForm = this.fb.group({
       name: ['', [Validators.required, Validators.maxLength(100)]],
-      sequence: ['', [Validators.required, Validators.maxLength(100)]],
+      sequence: ['', [Validators.required, Validators.pattern(/^[0-9]+$/), Validators.maxLength(100)]],
       status: [1],
       isAdmin: [false],
     });
@@ -113,7 +113,7 @@ export class RoleAddComponent implements OnInit {
     }).subscribe({
       next: ({ modules, role }) => {
         const roleData = role?.data;
-
+        //  alert(JSON.stringify(roleData));
         if (!roleData) {
           Swal.fire({ icon: 'error', title: 'Not found', text: 'Role details not found.' });
           this.backToIndexPage();
@@ -142,6 +142,7 @@ export class RoleAddComponent implements OnInit {
         this.roleForm.patchValue(
           {
             name: roleData.name,
+            sequence: roleData.sequence,
             status: roleData.status,
             isAdmin: roleData.admin === 'Y',
           },
@@ -355,6 +356,16 @@ export class RoleAddComponent implements OnInit {
       this.statusIndex = stateData.statusIndex ?? 0;
       this.searchText = stateData.searchText ?? '';
       this.size = stateData.size ?? 10;
+    }
+  }
+
+  onlyNumber(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const cleaned = input.value.replace(/[^0-9]/g, '');
+
+    if (input.value !== cleaned) {
+      input.value = cleaned;
+      this.roleForm.get('sequence')?.setValue(cleaned);
     }
   }
 }

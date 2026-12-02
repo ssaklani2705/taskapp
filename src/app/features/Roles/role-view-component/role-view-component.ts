@@ -18,7 +18,7 @@ import { SESSION_KEYS } from '../../../service/session-storage.keys';
 })
 export class RoleViewComponent implements OnInit {
   roleId = 0;
-  role: { name: string; status: number | null; isAdmin: boolean } = { name: '', status: null, isAdmin: false };
+  role: { name: string; sequence: number | null; status: number | null; isAdmin: boolean } = { name: '', sequence: null, status: null, isAdmin: false };
 
   // filter state, passed back to the index page
   currentPage = 1;
@@ -66,6 +66,7 @@ export class RoleViewComponent implements OnInit {
 
         this.role = {
           name: data.name || 'NA',
+          sequence: data.sequence || '-',
           status: data.status,
           isAdmin: data.admin === 'Y',
         };

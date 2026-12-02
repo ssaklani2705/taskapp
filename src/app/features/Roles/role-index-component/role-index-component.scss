@@ -1828,3 +1828,11 @@ textarea.manager-select::placeholder {
     flex: 0 0 auto;
   }
 }
+
+.permission-yes {
+  color: var(--primary-blue) !important;
+}
+
+.permission-no {
+  color: var(--danger) !important;
+}

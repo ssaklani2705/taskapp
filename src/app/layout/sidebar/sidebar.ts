@@ -190,7 +190,7 @@ export class Sidebar implements OnInit, OnDestroy {
           { moduleId: 14, label: 'Service Master', icon: 'miscellaneous_services', route: '/service-index' },
           { moduleId: 9, label: 'Plan Master', icon: 'event_note', route: '/plan-index' },
           { moduleId: 12, label: 'Holiday Master', icon: 'event', route: '/hodiday-index' },
-          { moduleId: 24, label: 'Reimbursement Master', icon: 'money', route: '/reimbursement-index' }
+          { moduleId: 24, label: 'Reimbursement Master', icon: 'money', route: '/reimbursement-index' },
         ],
       },
 
@@ -200,7 +200,7 @@ export class Sidebar implements OnInit, OnDestroy {
         icon: 'groups',
         expanded: false,
         children: [
-          { moduleId: 23, label: 'Roles', icon: 'people', route: '/role-index' },
+          { moduleId: 23, label: 'Role', icon: 'people', route: '/role-index' },
           { moduleId: 1, label: 'User Management', icon: 'people', route: '/user-management-index' },
           { moduleId: 8, label: 'Client Master', icon: 'business_center', route: '/client-index' },
         ],

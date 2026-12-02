@@ -3,7 +3,7 @@
     <div class="page-header">
       <div class="page-title">
         <mat-icon>person</mat-icon>
-        <span>Roles</span>
+        <span>Role</span>
         <a type="button" class="collapse-btn" (click)="togglePanel()" [attr.aria-expanded]="isPanelVisible" title="Toggle Search Panel">
           @if (isPanelVisible) {
             <i class="fa-solid fa-angle-up"></i>
@@ -77,6 +77,8 @@
               <tr>
                 <th class="serial-column">#</th>
                 <th>Role Name</th>
+                <th>Is Admin</th>
+                <th>Sequence</th>
                 <th>Status</th>
                 <th class="action-column">Action</th>
               </tr>
@@ -94,6 +96,17 @@
                   <div class="title-cell-inner">
                     <span class="title-text">{{ role.name }}</span>
                   </div>
+                </td>
+                <td>
+                  <div class="field-value d-flex align-items-center gap-2">
+                    <mat-icon [ngClass]="role.admin == 'Y' ? 'permission-yes' : 'permission-no'">
+                      {{ role.admin == 'Y' ? 'verified_user' : 'close' }}
+                    </mat-icon>
+                    {{ role.admin == 'Y' ? 'Yes' : 'No' }}
+                  </div>
+                </td>
+                <td class="title-cell">
+                  {{ role.sequence ?? '-' }}
                 </td>
 
                 <td class="status-cell">

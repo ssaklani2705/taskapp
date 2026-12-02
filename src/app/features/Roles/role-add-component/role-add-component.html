@@ -21,7 +21,7 @@
           </div>
           <div class="col-12 col-sm-6 col-xl-3">
             <label class="form-label user-label">Sequence <span class="required">*</span></label>
-            <input type="text" class="form-control user-input" formControlName="sequence" maxlength="50" />
+            <input type="text" class="form-control user-input" formControlName="sequence" maxlength="50" (input)="onlyNumber($event)" />
             <div class="user-error" *ngIf="roleForm.get('sequence')?.touched && roleForm.get('sequence')?.invalid">Sequence is required</div>
           </div>
           <div class="col-12 col-sm-6 col-xl-3" *ngIf="isEditMode">
