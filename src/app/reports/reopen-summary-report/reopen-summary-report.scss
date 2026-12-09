@@ -753,6 +753,14 @@ mat-divider {
     gap: 10px;
   }
 
+  .finance-dropdown {
+    height: 42px;
+  }
+
+  .finance-select {
+    height: 40px;
+  }
+
   .pagination {
     width: 100%;
     flex-wrap: nowrap;
@@ -815,3 +823,64 @@ mat-divider {
     font-size: 12px;
   }
 }
+
+/* ================= FINANCE DROPDOWN ================= */
+
+.finance-dropdown {
+  width: 100%;
+  height: 40px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid #c6d3df;
+  border-radius: 4px;
+  background: var(--white);
+  box-sizing: border-box;
+
+  &:focus-within {
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 2px rgba(47, 111, 163, 0.1);
+  }
+}
+
+.finance-select {
+  width: 100%;
+  height: 38px;
+  padding: 0 36px 0 12px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  outline: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font-family: 'Open Sans', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  box-sizing: border-box;
+
+  &:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  option {
+    color: var(--text);
+    background: var(--white);
+    font-family: 'Open Sans', sans-serif;
+    font-size: 14px;
+  }
+}
+
+.finance-caret {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  width: 21px;
+  height: 21px;
+  transform: translateY(-50%);
+  color: #718096;
+  font-size: 21px;
+  pointer-events: none;
+}
+

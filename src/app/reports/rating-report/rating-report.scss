@@ -1,4 +1,3 @@
-
 :host {
   --navy: #19345a;
   --primary-blue: #2f6fa3;
@@ -18,7 +17,6 @@
   color: var(--text);
 }
 
-/* PAGE */
 .page-container {
   width: 100%;
   min-height: 100%;
@@ -37,7 +35,6 @@
   overflow: hidden;
 }
 
-/* HEADER */
 .page-header {
   min-height: 76px;
   padding: 0 20px;
@@ -47,7 +44,7 @@
 .page-title {
   gap: 10px;
   color: var(--navy);
-  font-family: "Open Sans", sans-serif !important;
+  font-family: 'Open Sans', sans-serif !important;
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.3px;
@@ -75,7 +72,6 @@ mat-divider {
   border-top-color: var(--border) !important;
 }
 
-/* SEARCH */
 .search-section {
   width: 100%;
   padding: 20px;
@@ -90,7 +86,7 @@ mat-divider {
     display: block;
     margin-bottom: 7px;
     color: var(--text-dark);
-    font-family: "Open Sans", sans-serif;
+    font-family: 'Open Sans', sans-serif;
     font-size: 14px;
     font-weight: 700;
   }
@@ -118,7 +114,7 @@ mat-divider {
     box-shadow: none;
     color: var(--text);
     background: var(--white);
-    font-family: "Open Sans", sans-serif;
+    font-family: 'Open Sans', sans-serif;
     font-size: 14px;
 
     &::placeholder {
@@ -157,7 +153,6 @@ mat-divider {
   }
 }
 
-/* ACTION BUTTONS */
 .filter-action {
   padding-top: 2px;
 }
@@ -200,7 +195,9 @@ mat-divider {
   color: #dc3545;
   font-size: 14px;
   font-weight: 500;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 
   &:hover {
     background: #dc3545;
@@ -208,9 +205,6 @@ mat-divider {
   }
 }
 
-
-
-/* TABLE SECTION */
 .table-section {
   width: 100%;
   padding: 0 20px 20px;
@@ -225,12 +219,11 @@ mat-divider {
 
 .record-summary {
   color: var(--text-muted);
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 14px;
   line-height: 20px;
 }
 
-/* PAGINATION */
 .pagination {
   .pagination-btn {
     min-width: 36px;
@@ -240,7 +233,7 @@ mat-divider {
     border-radius: 3px;
     background: var(--white);
     color: var(--text);
-    font-family: "Open Sans", sans-serif;
+    font-family: 'Open Sans', sans-serif;
     font-size: 13px;
     white-space: nowrap;
 
@@ -302,7 +295,7 @@ mat-divider {
   border-collapse: collapse;
   background: var(--white);
   color: var(--text);
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 15px;
 
   thead th {
@@ -391,7 +384,7 @@ mat-divider {
   background: var(--white) !important;
   color: var(--text-muted) !important;
   text-align: center !important;
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 14px;
 
   mat-icon {
@@ -404,7 +397,6 @@ mat-divider {
   }
 }
 
-/* DEPARTMENT DROPDOWN */
 .department-filter {
   position: relative;
   z-index: 5;
@@ -429,7 +421,7 @@ mat-divider {
   outline: none;
   background: var(--white);
   color: var(--text);
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 14px;
   font-weight: 400;
   text-align: left;
@@ -504,7 +496,7 @@ mat-divider {
   gap: 10px;
   border-radius: 3px;
   color: var(--text);
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 13px;
   font-weight: 400 !important;
   line-height: 18px;
@@ -534,7 +526,7 @@ mat-divider {
 .no-departments {
   padding: 14px 10px;
   color: var(--text-muted);
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 13px;
   text-align: center;
 }
@@ -548,7 +540,7 @@ mat-divider {
   border-top: 1px solid var(--border);
   background: var(--white);
   color: #dc3545;
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 12px;
   font-weight: 600;
   text-align: center;
@@ -564,7 +556,6 @@ mat-divider {
   }
 }
 
-/* TABLET */
 @media (max-width: 1100px) {
   .page-container {
     padding: 20px;
@@ -583,7 +574,6 @@ mat-divider {
   }
 }
 
-/* MOBILE */
 @media (max-width: 768px) {
   .page-container {
     padding: 10px;
@@ -677,7 +667,6 @@ mat-divider {
   }
 }
 
-/* SMALL MOBILE */
 @media (max-width: 480px) {
   .page-container {
     padding: 7px;
@@ -731,9 +720,12 @@ mat-divider {
   .access-table {
     min-width: 650px;
   }
+
+  .finance-input-wrapper .finance-select {
+    font-size: 13px;
+  }
 }
 
-/* TOUCH DEVICES */
 @media (hover: none) and (pointer: coarse) {
   .go-button,
   .btn-clear,
@@ -744,8 +736,6 @@ mat-divider {
   }
 }
 
-
-/* Fix Go button width */
 .filter-action {
   display: flex;
   align-items: center;
@@ -768,17 +758,14 @@ mat-divider {
 
 .filter-action .btn-export-excel {
   flex: 0 0 auto !important;
-  // width: auto !important;
   width: 138px !important;
 }
-
 
 @media (max-width: 768px) {
   .access-table {
     table-layout: auto;
-    min-width: 0;            /* width now comes from the content */
+    min-width: 0;
 
-    /* reset the fixed % widths */
     th:nth-child(n),
     td:nth-child(n) {
       width: auto;
@@ -790,19 +777,16 @@ mat-divider {
       white-space: nowrap;
     }
 
-    /* serial number column */
     th:nth-child(1),
     td:nth-child(1) {
       width: 45px;
       min-width: 45px;
     }
 
-    /* long text columns can wrap */
     td.text-left {
       white-space: normal;
     }
 
-    /* Email and Subject need some room before they wrap */
     th:nth-child(3),
     td:nth-child(3),
     th:nth-child(4),
@@ -810,7 +794,6 @@ mat-divider {
       min-width: 180px;
     }
 
-    /* View Mail column */
     th:last-child,
     td:last-child {
       min-width: 90px;
@@ -818,7 +801,6 @@ mat-divider {
     }
   }
 
-  /* label on the left, sort arrows on the right, never touching */
   .access-table .column-header {
     display: flex;
     align-items: center;
@@ -843,7 +825,7 @@ mat-divider {
     flex: 0 0 auto;
   }
 
-   .filter-action {
+  .filter-action {
     display: flex !important;
     flex-wrap: wrap;
     gap: 10px;
@@ -869,5 +851,46 @@ mat-divider {
     flex: 1 1 100% !important;
     width: 100% !important;
     height: 44px !important;
+  }
+}
+
+/* FINANCE DROPDOWN */
+.finance-input-wrapper {
+  position: relative;
+  width: 100%;
+
+  .finance-select {
+    width: 100%;
+    height: 38px;
+    padding: 0 34px 0 12px;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    box-shadow: none;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-color: var(--white);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236d8299' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+    color: var(--text);
+    font-family: 'Open Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    box-sizing: border-box;
+
+    &:focus {
+      border: 0;
+      outline: none;
+      box-shadow: none;
+    }
+
+    option {
+      color: var(--text);
+      background: var(--white);
+      font-size: 14px;
+    }
   }
 }

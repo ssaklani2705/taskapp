@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { Component, HostListener, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -8,6 +8,7 @@ import { MAT_DATE_LOCALE, MatNativeDateModule, DateAdapter } from '@angular/mate
 import { environment } from '../../../../environments/environment';
 import { DataProviderService } from '../../../service/data-provider.service';
 import { MyDateAdapter } from '../../../classes/my-date-adapter';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-reimbursement-index',
@@ -49,6 +50,7 @@ export class ReimbursementIndex implements OnInit {
   maxDate: Date = new Date();
 
   userId: number | null = null;
+  designationId: number | null = null; // add this
   isApprover = false;
 
   // team (from login subordinates)
@@ -84,15 +86,22 @@ export class ReimbursementIndex implements OnInit {
   ) {
     this.maxDate.setHours(0, 0, 0, 0);
   }
-
+  allUsers: { userId: number; name: string }[] = []; // System Admin dropdown
+  isSystemAdmin = false; // add this
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       this.userId = Number(sessionStorage.getItem('userId')) || null;
+      this.designationId = Number(sessionStorage.getItem('designationId')) || null; // add this
       // ADJUST: decide who can approve from your own session values
       this.isApprover = sessionStorage.getItem('loginType') === 'admin';
-
+      this.isSystemAdmin = sessionStorage.getItem('isAdmin') === 'Y';
       const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
-      this.teamIds = [...(sub.dids || []), ...(sub.tlids || []), ...(sub.eids || [])];
+      const dids: number[] = sub.dids || [];
+      const tlids: number[] = sub.tlids || [];
+      const eids: number[] = sub.eids || [];
+
+      this.teamIds = [...dids, ...tlids, ...eids]; // everyone below (used for "All")
+      this.dropdownIds = dids.length ? dids : tlids.length ? tlids : eids; // direct reports only
 
       const saved = sessionStorage.getItem(this.filterKey);
       if (saved) {
@@ -116,6 +125,7 @@ export class ReimbursementIndex implements OnInit {
 
     this.loadTeamUsers();
     this.loadList();
+    this.loadAllUsers();
   }
 
   togglePanel(): void {
@@ -124,7 +134,7 @@ export class ReimbursementIndex implements OnInit {
 
   // ===================== TEAM =====================
   get showAddedBy(): boolean {
-    return this.isApprover || this.teamIds.length > 0;
+    return this.isApprover || this.isSystemAdmin || this.teamIds.length > 0;
   }
 
   get columns() {
@@ -132,14 +142,26 @@ export class ReimbursementIndex implements OnInit {
   }
 
   private loadTeamUsers(): void {
-    if (!this.teamIds.length) {
+    if (!this.dropdownIds.length) {
+      this.teamUsers = [];
       return;
     }
-    this.dataProvider.getReimbursementTeamUsers(this.teamIds).subscribe({
+    this.dataProvider.getReimbursementTeamUsers(this.dropdownIds).subscribe({
       next: (res: any) => {
-        this.teamUsers = (res?.data ?? []).sort((a: any, b: any) => (a.name || '').localeCompare(b.name || ''));
+        const rows: any[] = Array.isArray(res?.data) ? res.data : [];
+        const seen = new Set<number>();
+        this.teamUsers = rows
+          .filter((u) => u?.userId != null && !seen.has(u.userId) && seen.add(u.userId))
+          .map((u) => ({
+            userId: Number(u.userId),
+            name: (u.name || '').trim() || `User ${u.userId}`,
+          }))
+          .sort((a, b) => a.name.localeCompare(b.name));
       },
-      error: (err) => console.error('Failed to load team users', err),
+      error: (err) => {
+        console.error('Failed to load team users', err);
+        this.teamUsers = [];
+      },
     });
   }
 
@@ -149,13 +171,19 @@ export class ReimbursementIndex implements OnInit {
       return [me]; // Self
     }
     if (this.addedByUser > 0) {
-      return [this.addedByUser]; // one team member
+      return [this.addedByUser]; // one person picked
     }
-    // All (-1): approvers see everyone, others see self + team
-    return this.isApprover ? null : [me, ...this.teamIds];
+    // All (-1): approvers and System Admin see everything; others send self + direct reports
+    return this.isApprover || this.isSystemAdmin ? null : [me, ...this.dropdownIds];
   }
 
-  // ===================== LIST =====================
+  private shouldIncludeTeam(): boolean {
+    if (this.isSystemAdmin) {
+      return false;
+    }
+    return this.addedByUser > 0; // expand only when a person is picked in the dropdown
+  }
+
   loadList(): void {
     this.loading = true;
 
@@ -164,6 +192,10 @@ export class ReimbursementIndex implements OnInit {
         page: this.currentPage,
         size: this.recordsPerPage,
         addedByIds: this.buildAddedByIds(),
+        // includeTeam: this.addedByUser > 0, // a person was picked: include everyone under them
+        includeTeam: this.shouldIncludeTeam(),
+        isAdmin: this.isSystemAdmin || this.isApprover ? 'Y' : 'N', // add
+        userId: this.userId,
         remarks: this.remarks,
         dateFrom: this.dateFrom,
         dateTo: this.dateTo,
@@ -325,9 +357,16 @@ export class ReimbursementIndex implements OnInit {
     this.router.navigate(['/edit-reimbursement', row.reimbursementId]);
   }
 
+  // canEdit(row: any): boolean {
+  //   return row.approvalStatus === 0 && (this.isApprover || row.addedBy === this.userId);
+  // }
   canEdit(row: any): boolean {
-    return row.approvalStatus === 0 && (this.isApprover || row.addedBy === this.userId);
-  }
+  return (
+    Number(row.status) !== 3 && // deleted records cannot be edited or deleted
+    Number(row.approvalStatus) === 0 &&
+    (this.isApprover || Number(row.addedBy) === this.userId)
+  );
+}
 
   viewFile(row: any, download = false): void {
     this.dataProvider.getReimbursementFile(row.reimbursementId, download).subscribe({
@@ -347,43 +386,34 @@ export class ReimbursementIndex implements OnInit {
     });
   }
 
-  setApproval(row: any, status: number): void {
-    const text = status === 1 ? 'approve' : 'reject';
-    if (!confirm(`Are you sure you want to ${text} this reimbursement?`)) {
-      return;
-    }
-    this.dataProvider.updateReimbursementApproval(row.reimbursementId, status).subscribe({
-      next: (res: any) => {
-        if (res?.success === false) {
-          alert(res.message || 'Operation failed.');
-          return;
-        }
-        this.loadList();
-      },
-      error: (err) => alert(err?.error?.message || 'Operation failed.'),
-    });
-  }
-
   remove(row: any): void {
-    if (!confirm('Are you sure you want to delete this reimbursement?')) {
-      return;
-    }
-    this.dataProvider.deleteReimbursement(row.reimbursementId).subscribe({
-      next: (res: any) => {
-        if (res?.success === false) {
-          alert(res.message || 'Delete failed.');
-          return;
-        }
-        if (this.list.length === 1 && this.currentPage > 1) {
-          this.currentPage--;
-        }
-        this.loadList();
-      },
-      error: (err) => alert(err?.error?.message || 'Delete failed.'),
+    Swal.fire({
+      title: 'Are you sure?',
+      text: 'Do you want to delete this reimbursement?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, delete',
+      cancelButtonText: 'Cancel',
+    }).then((result) => {
+      if (!result.isConfirmed) {
+        return;
+      }
+      this.dataProvider.deleteReimbursement(row.reimbursementId).subscribe({
+        next: (res: any) => {
+          if (res?.success === false) {
+            Swal.fire('Error', res.message || 'Delete failed.', 'error');
+            return;
+          }
+          if (this.list.length === 1 && this.currentPage > 1) {
+            this.currentPage--;
+          }
+          this.loadList();
+        },
+        error: (err) => Swal.fire('Error', err?.error?.message || 'Delete failed.', 'error'),
+      });
     });
   }
 
-  // ===================== LABELS =====================
   approvalText(s: number): string {
     return s === 1 ? 'Approved' : s === 2 ? 'Rejected' : 'Pending';
   }
@@ -419,4 +449,174 @@ export class ReimbursementIndex implements OnInit {
     const m = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
     return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
   }
+
+  dropdownIds: number[] = []; // direct reports only, used for the dropdown
+
+  private loadAllUsers(): void {
+    if (!this.isSystemAdmin) {
+      return;
+    }
+    this.dataProvider.getallUsers().subscribe({
+      next: (res: any) => {
+        const rows: any[] = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
+        const seen = new Set<number>();
+        this.allUsers = rows
+          .filter((u) => u?.userId != null && !seen.has(u.userId) && seen.add(u.userId))
+          .map((u) => ({
+            userId: Number(u.userId),
+            name: ((u.firstName ?? u.name) || '').trim() || `User ${u.userId}`,
+          }))
+          .sort((a, b) => a.name.localeCompare(b.name));
+      },
+      error: (err) => {
+        console.error('Failed to load users', err);
+        this.allUsers = [];
+      },
+    });
+  }
+
+  // ===================== SEARCHABLE USER DROPDOWN =====================
+userDropdownOpen = false;
+userSearch = '';
+
+// admin sees all users, others see their direct reports
+get userOptions(): { userId: number; name: string }[] {
+  return this.isSystemAdmin ? this.allUsers : this.teamUsers;
+}
+
+get filteredUserOptions(): { userId: number; name: string }[] {
+  const q = this.userSearch.trim().toLowerCase();
+  return q ? this.userOptions.filter((u) => u.name.toLowerCase().includes(q)) : this.userOptions;
+}
+
+get allUsersLabel(): string {
+  return this.isSystemAdmin ? 'All Users' : 'All';
+}
+
+get selectedUserName(): string {
+  if (this.selectedUser === -2) {
+    return 'Self';
+  }
+  return this.userOptions.find((u) => u.userId === this.selectedUser)?.name ?? this.allUsersLabel;
+}
+
+toggleUserDropdown(): void {
+  this.userDropdownOpen = !this.userDropdownOpen;
+  this.userSearch = '';
+}
+
+selectUser(userId: number): void {
+  this.closeUserDropdown();
+  if (userId !== this.selectedUser) {
+    this.selectedUser = userId;
+    this.onSearch();
+  }
+}
+
+// close when clicking outside or pressing Esc
+@HostListener('document:click')
+@HostListener('document:keydown.escape')
+closeUserDropdown(): void {
+  this.userDropdownOpen = false;
+  this.userSearch = '';
+}
+
+  //Approval
+  showApprovalModal = false;
+  selectedRow: any = null;
+  approvalAction = 1; // 1 = approve, 2 = reject
+  approvalRemarks = '';
+  approvalSubmitted = false;
+  isSavingApproval = false;
+
+  // canApprove(row: any): boolean {
+  //   return Number(row.approvalStatus) === 0 && Number(row.addedBy) !== this.userId && row.status !== 3; // not deleted
+  // }
+
+// canApprove(row: any): boolean {
+//   return (
+//     Number(row.approvalStatus) === 0 &&
+//     Number(row.status) !== 3 &&
+//     (Number(this.designationId) === 2 || this.isSystemAdmin)
+//   );
+// }
+
+canApprove(row: any): boolean {
+  if (Number(row.approvalStatus) !== 0 || Number(row.status) === 3) {
+    return false;
+  }
+
+  // Designation 2 and admin can approve any claim, including their own
+  if (Number(this.designationId) === 2 || this.isSystemAdmin) {
+    return true;
+  }
+
+  // Everyone else can approve only claims added by someone else
+  return Number(row.addedBy) !== Number(this.userId);
+}
+  get isUpdate(): boolean {
+    return !!this.selectedRow && this.selectedRow.approvalStatus !== 0;
+  }
+
+  get modalTitle(): string {
+    const action = this.approvalAction === 1 ? 'Approve' : 'Reject';
+    return this.isUpdate ? `Update Decision: ${action} Reimbursement` : `${action} Reimbursement`;
+  }
+
+  openApprovalModal(row: any): void {
+    this.selectedRow = row;
+    this.approvalRemarks = '';
+    this.approvalSubmitted = false;
+    this.showApprovalModal = true;
+  }
+
+  closeApprovalModal(): void {
+    if (this.isSavingApproval) {
+      return;
+    }
+    this.showApprovalModal = false;
+    this.selectedRow = null;
+  }
+
+  submitApproval(action: number): void {
+    if (this.isSavingApproval || !this.selectedRow) {
+      return;
+    }
+    this.approvalAction = action; // 1 = approve, 2 = reject
+    this.approvalSubmitted = true;
+    const remarks = this.approvalRemarks.trim();
+
+    if (action === 2 && !remarks) {
+      return; // remarks required for reject
+    }
+
+    this.isSavingApproval = true;
+    this.dataProvider.updateReimbursementApproval(this.selectedRow.reimbursementId, action, remarks, this.userId).subscribe({
+      next: (res: any) => {
+        this.isSavingApproval = false;
+        if (res?.success === false) {
+          Swal.fire('Error', res.message || 'Operation failed.', 'error');
+          return;
+        }
+        this.showApprovalModal = false;
+        this.selectedRow = null;
+        Swal.fire('Success', res?.message || 'Updated successfully', 'success');
+        this.loadList();
+      },
+      error: (err) => {
+        this.isSavingApproval = false;
+        Swal.fire('Error', err?.error?.message || 'Operation failed.', 'error');
+      },
+    });
+  }
+
+  remarksRow: any = null;
+
+openRemarksModal(row: any): void {
+  this.remarksRow = row;
+}
+
+closeRemarksModal(): void {
+  this.remarksRow = null;
+}
 }

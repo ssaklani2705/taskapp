@@ -63,9 +63,9 @@
                 />
                 <div class="user-error" *ngIf="form.get('amount')?.touched && form.get('amount')?.invalid">
                   <span *ngIf="form.get('amount')?.errors?.['required']">Amount is required</span>
-                  <span *ngIf="form.get('amount')?.errors?.['pattern']">Enter a valid amount (max 2 decimals)</span>
+                  <!-- <span *ngIf="form.get('amount')?.errors?.['pattern']">Enter a valid amount (max 2 decimals)</span> -->
                   <span *ngIf="!form.get('amount')?.errors?.['pattern'] && form.get('amount')?.errors?.['min']">Amount must be greater than 0</span>
-                  <span *ngIf="!form.get('amount')?.errors?.['pattern'] && form.get('amount')?.errors?.['max']">Amount cannot be more than 9999.99</span>
+                  <!-- <span *ngIf="!form.get('amount')?.errors?.['pattern'] && form.get('amount')?.errors?.['max']">Amount cannot be more than 9999.99</span> -->
                 </div>
               </div>
 
@@ -111,14 +111,14 @@
               </div>
 
               <!-- Status (edit only) -->
-<div class="col-12 col-sm-6 col-xl-3" *ngIf="isEditMode">
+<!-- <div class="col-12 col-sm-6 col-xl-3" *ngIf="isEditMode">
   <label class="form-label user-label">Status <span class="required">*</span></label>
   <select class="form-select user-input" formControlName="status">
     <option [ngValue]="1">Active</option>
     <option [ngValue]="2">Inactive</option>
   </select>
   <div class="user-error" *ngIf="form.get('status')?.touched && form.get('status')?.hasError('required')">Status is required</div>
-</div>
+</div> -->
 
               <!-- Remarks -->
               <div class="col-12">

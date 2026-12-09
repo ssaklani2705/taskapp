@@ -28,12 +28,23 @@
                   <i class="fa fa-calendar"></i>
                 </span>
 
-                <input matInput [matDatepicker]="startDatePicker" class="form-control user-input user-date-input" placeholder="DD-MM-YYYY" formControlName="startDate" autocomplete="off" />
+                <input
+                  matInput
+                  [matDatepicker]="startDatePicker"
+                  [min]="clientForm.get('societyDate')?.value"
+                  class="form-control user-input user-date-input"
+                  placeholder="DD-MM-YYYY"
+                  formControlName="startDate"
+                  autocomplete="off"
+                />
 
                 <mat-datepicker #startDatePicker [startAt]="minDate" panelClass="user-date-datepicker"></mat-datepicker>
               </div>
 
               <div class="user-error" *ngIf="clientForm.get('startDate')?.touched && clientForm.get('startDate')?.hasError('required')">Start Date is required</div>
+              <div class="user-error" *ngIf="clientForm.hasError('startDateAfterSocietyDate') && clientForm.get('startDate')?.touched">
+                Start Date cannot be earlier than Society Registration Date.
+              </div>
             </div>
 
             <!-- Plan -->
@@ -62,13 +73,27 @@
 
               <div class="user-error" *ngIf="clientForm.get('planId')?.touched && clientForm.get('planId')?.invalid">Plan is required</div>
             </div>
+
+            <!-- Avail Service -->
+            <div class="col-12 col-sm-12 col-xl-6">
+              <label class="form-label user-label"> Avail Service <span class="required">*</span> </label>
+
+              <div class="avail-service-box">
+                <mat-checkbox formControlName="crmFlag"> CRM </mat-checkbox>
+
+                <mat-checkbox formControlName="accountsFlag"> Accounts </mat-checkbox>
+              </div>
+
+              <div class="user-error" *ngIf="clientForm.hasError('availServiceRequired') && (clientForm.get('crmFlag')?.touched || clientForm.get('accountsFlag')?.touched)">
+                Please select at least one service.
+              </div>
+            </div>
           </div>
         </div>
 
         <!-- ================= CRM & ACCOUNTS TEAM DETAILS ================= -->
-        <div class="form-section manager-section">
+        <!-- <div class="form-section manager-section">
           <div class="row g-3 gx-xl-4">
-            <!-- CRM - TL -->
             <div class="col-12 col-sm-6 col-xl-3">
               <label class="form-label user-label">CRM - TL <span class="required">*</span></label>
 
@@ -97,7 +122,6 @@
               </div>
             </div>
 
-            <!-- CRM - Executive -->
             <div class="col-12 col-sm-6 col-xl-3">
               <label class="form-label user-label">CRM - Executive <span class="required">*</span></label>
 
@@ -131,7 +155,6 @@
               </div>
             </div>
 
-            <!-- Accounts - TL -->
             <div class="col-12 col-sm-6 col-xl-3">
               <label class="form-label user-label">Accounts - TL <span class="required">*</span></label>
 
@@ -160,9 +183,139 @@
               </div>
             </div>
 
-            <!-- Accounts - Executive -->
             <div class="col-12 col-sm-6 col-xl-3">
               <label class="form-label user-label">Accounts - Executive <span class="required">*</span></label>
+
+              <div class="task-category-dropdown" (click)="$event.stopPropagation()">
+                <div class="form-select user-input cat-trigger" [class.cat-placeholder]="!selectedAccountsExecutiveName" (click)="toggleDropdown('accExecutive')">
+                  <span class="cat-trigger-text">
+                    {{ selectedAccountsExecutiveName || 'Select Accounts Executive' }}
+                  </span>
+                </div>
+
+                <div class="cat-panel" *ngIf="openDropdown === 'accExecutive'">
+                  <input type="text" class="form-control cat-search" placeholder="Search Accounts Executive..." [(ngModel)]="dropdownSearch" [ngModelOptions]="{ standalone: true }" />
+
+                  <div class="cat-list">
+                    <div class="cat-item" [class.active]="!clientForm.get('accExecutive')?.value" (click)="selectOption('accExecutive', null)">Select Accounts Executive</div>
+
+                    <div
+                      class="cat-item"
+                      *ngFor="let user of filteredAccountsExecutiveUsers"
+                      [class.active]="user.userId === clientForm.get('accExecutive')?.value"
+                      (click)="selectOption('accExecutive', user.userId)"
+                    >
+                      {{ user.firstName }}
+                    </div>
+
+                    <div class="cat-empty" *ngIf="filteredAccountsExecutiveUsers.length === 0">No results found</div>
+                  </div>
+                </div>
+
+                <div class="user-error" *ngIf="clientForm.get('accExecutive')?.touched && clientForm.get('accExecutive')?.hasError('required')">Accounts - Executive is required</div>
+              </div>
+            </div>
+          </div>
+        </div> -->
+
+        <!-- ================= CRM & ACCOUNTS TEAM DETAILS ================= -->
+        <div class="form-section manager-section">
+          <div class="row g-3 gx-xl-4">
+            <!-- CRM - TL -->
+            <div class="col-12 col-sm-6 col-xl-3" *ngIf="clientForm.get('crmFlag')?.value">
+              <label class="form-label user-label"> CRM - TL <span class="required">*</span> </label>
+
+              <div class="task-category-dropdown" (click)="$event.stopPropagation()">
+                <div class="form-select user-input cat-trigger" [class.cat-placeholder]="!selectedCrmTlName" (click)="toggleDropdown('crmTl')">
+                  <span class="cat-trigger-text">
+                    {{ selectedCrmTlName || 'Select CRM TL' }}
+                  </span>
+                </div>
+
+                <div class="cat-panel" *ngIf="openDropdown === 'crmTl'">
+                  <input type="text" class="form-control cat-search" placeholder="Search CRM TL..." [(ngModel)]="dropdownSearch" [ngModelOptions]="{ standalone: true }" />
+
+                  <div class="cat-list">
+                    <div class="cat-item" [class.active]="!clientForm.get('crmTl')?.value" (click)="selectOption('crmTl', null)">Select CRM TL</div>
+
+                    <div class="cat-item" *ngFor="let user of filteredCrmTlUsers" [class.active]="user.userId === clientForm.get('crmTl')?.value" (click)="selectOption('crmTl', user.userId)">
+                      {{ user.firstName }}
+                    </div>
+
+                    <div class="cat-empty" *ngIf="filteredCrmTlUsers.length === 0">No results found</div>
+                  </div>
+                </div>
+
+                <div class="user-error" *ngIf="clientForm.get('crmTl')?.touched && clientForm.get('crmTl')?.hasError('required')">CRM - TL is required</div>
+              </div>
+            </div>
+
+            <!-- CRM - Executive -->
+            <div class="col-12 col-sm-6 col-xl-3" *ngIf="clientForm.get('crmFlag')?.value">
+              <label class="form-label user-label"> CRM - Executive <span class="required">*</span> </label>
+
+              <div class="task-category-dropdown" (click)="$event.stopPropagation()">
+                <div class="form-select user-input cat-trigger" [class.cat-placeholder]="!selectedCrmExecutiveName" (click)="toggleDropdown('crmExecutive')">
+                  <span class="cat-trigger-text">
+                    {{ selectedCrmExecutiveName || 'Select CRM Executive' }}
+                  </span>
+                </div>
+
+                <div class="cat-panel" *ngIf="openDropdown === 'crmExecutive'">
+                  <input type="text" class="form-control cat-search" placeholder="Search CRM Executive..." [(ngModel)]="dropdownSearch" [ngModelOptions]="{ standalone: true }" />
+
+                  <div class="cat-list">
+                    <div class="cat-item" [class.active]="!clientForm.get('crmExecutive')?.value" (click)="selectOption('crmExecutive', null)">Select CRM Executive</div>
+
+                    <div
+                      class="cat-item"
+                      *ngFor="let user of filteredCrmExecutiveUsers"
+                      [class.active]="user.userId === clientForm.get('crmExecutive')?.value"
+                      (click)="selectOption('crmExecutive', user.userId)"
+                    >
+                      {{ user.firstName }}
+                    </div>
+
+                    <div class="cat-empty" *ngIf="filteredCrmExecutiveUsers.length === 0">No results found</div>
+                  </div>
+                </div>
+
+                <div class="user-error" *ngIf="clientForm.get('crmExecutive')?.touched && clientForm.get('crmExecutive')?.hasError('required')">CRM - Executive is required</div>
+              </div>
+            </div>
+
+            <!-- Accounts - TL -->
+            <div class="col-12 col-sm-6 col-xl-3" *ngIf="clientForm.get('accountsFlag')?.value">
+              <label class="form-label user-label"> Accounts - TL <span class="required">*</span> </label>
+
+              <div class="task-category-dropdown" (click)="$event.stopPropagation()">
+                <div class="form-select user-input cat-trigger" [class.cat-placeholder]="!selectedAccountsTlName" (click)="toggleDropdown('accTl')">
+                  <span class="cat-trigger-text">
+                    {{ selectedAccountsTlName || 'Select Accounts TL' }}
+                  </span>
+                </div>
+
+                <div class="cat-panel" *ngIf="openDropdown === 'accTl'">
+                  <input type="text" class="form-control cat-search" placeholder="Search Accounts TL..." [(ngModel)]="dropdownSearch" [ngModelOptions]="{ standalone: true }" />
+
+                  <div class="cat-list">
+                    <div class="cat-item" [class.active]="!clientForm.get('accTl')?.value" (click)="selectOption('accTl', null)">Select Accounts TL</div>
+
+                    <div class="cat-item" *ngFor="let user of filteredAccountsTlUsers" [class.active]="user.userId === clientForm.get('accTl')?.value" (click)="selectOption('accTl', user.userId)">
+                      {{ user.firstName }}
+                    </div>
+
+                    <div class="cat-empty" *ngIf="filteredAccountsTlUsers.length === 0">No results found</div>
+                  </div>
+                </div>
+
+                <div class="user-error" *ngIf="clientForm.get('accTl')?.touched && clientForm.get('accTl')?.hasError('required')">Accounts - TL is required</div>
+              </div>
+            </div>
+
+            <!-- Accounts - Executive -->
+            <div class="col-12 col-sm-6 col-xl-3" *ngIf="clientForm.get('accountsFlag')?.value">
+              <label class="form-label user-label"> Accounts - Executive <span class="required">*</span> </label>
 
               <div class="task-category-dropdown" (click)="$event.stopPropagation()">
                 <div class="form-select user-input cat-trigger" [class.cat-placeholder]="!selectedAccountsExecutiveName" (click)="toggleDropdown('accExecutive')">
@@ -343,7 +496,7 @@
               <label class="form-label user-label">Society Contact Person Email <span class="required">*</span></label>
               <input type="email" class="form-control user-input" formControlName="contactEmail" maxlength="100" placeholder="Enter contact person email" />
               <div class="user-error" *ngIf="clientForm.get('contactEmail')?.touched && clientForm.get('contactEmail')?.errors?.['required']">Contact Email is required</div>
-              <div class="user-error" *ngIf="clientForm.get('contactEmail')?.touched && clientForm.get('contactEmail')?.errors?.['email']">Enter a valid email</div>
+              <div class="user-error" *ngIf="clientForm.get('contactEmail')?.touched && clientForm.get('contactEmail')?.errors?.['email']">Enter a valid email address (e.g. xyz@gmail.com).</div>
             </div>
 
             <div class="col-12 col-sm-6 col-xl-3">
@@ -379,12 +532,13 @@
               <label class="form-label user-label">CC Email</label>
               <input type="text" class="form-control user-input" formControlName="emails" maxlength="500" placeholder="Enter multiple email addresses" />
               <div class="user-help-text">Emails should be separated by commas (,)</div>
+              <div class="user-error" *ngIf="clientForm.get('emails')?.touched && clientForm.get('emails')?.hasError('email')">Enter valid email addresses separated by commas.</div>
             </div>
           </div>
         </div>
 
         <!-- ================= COMMITTEE MEMBER DETAILS ================= -->
-        <div class="form-section">
+        <!-- <div class="form-section">
           <div class="section-title">Committee Member Details</div>
 
           <div formArrayName="committeeMembers">
@@ -394,19 +548,16 @@
               </div>
 
               <div class="row g-3 gx-xl-4">
-                <!-- Name -->
                 <div class="col-12 col-sm-6 col-xl-3">
                   <label class="form-label user-label">Name</label>
                   <input type="text" class="form-control user-input" formControlName="name" maxlength="200" placeholder="Enter name" />
                 </div>
 
-                <!-- Flat Number -->
                 <div class="col-12 col-sm-6 col-xl-3">
                   <label class="form-label user-label">Flat No</label>
                   <input type="text" class="form-control user-input" formControlName="flatNo" maxlength="50" placeholder="Enter flat number" />
                 </div>
 
-                <!-- Mobile -->
                 <div class="col-12 col-sm-6 col-xl-3">
                   <label class="form-label user-label">Mobile</label>
                   <input
@@ -430,13 +581,75 @@
                   <div class="user-error" *ngIf="member.get('mobile')?.touched && member.get('mobile')?.hasError('pattern')">Enter a valid 10-digit mobile number.</div>
                 </div>
 
-                <!-- Email -->
                 <div class="col-12 col-sm-6 col-xl-3">
                   <label class="form-label user-label">Email ID</label>
                   <input type="email" class="form-control user-input" formControlName="email" maxlength="100" placeholder="Enter email ID" />
 
-                  <div class="user-error" *ngIf="member.get('email')?.touched && member.get('email')?.hasError('email')">Enter a valid email address.</div>
+                  <div class="user-error" *ngIf="member.get('email')?.touched && member.get('email')?.hasError('email')">Enter a valid email address (e.g. xyz@gmail.com).</div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div> -->
+
+        <div class="form-section">
+          <div class="section-title">Committee Member Details</div>
+
+          <div formArrayName="committeeMembers" class="committee-table-wrapper">
+            <!-- TABLE HEADER -->
+            <div class="committee-grid committee-header">
+              <div class="committee-designation-heading">Designation</div>
+              <div>Name</div>
+              <div>Flat No</div>
+              <div>Mobile</div>
+              <div>Email ID</div>
+            </div>
+
+            <!-- COMMITTEE MEMBER ROWS -->
+            <div class="committee-grid committee-row" *ngFor="let member of committeeMembers.controls; let i = index" [formGroupName]="i">
+              <!-- Designation -->
+              <div class="committee-designation">
+                {{ committeeDesignations[i] }}
+              </div>
+
+              <!-- Name -->
+              <div class="committee-field">
+                <input type="text" class="form-control user-input" formControlName="name" maxlength="200" placeholder="Enter name" />
+              </div>
+
+              <!-- Flat Number -->
+              <div class="committee-field">
+                <input type="text" class="form-control user-input" formControlName="flatNo" maxlength="50" placeholder="Enter flat number" />
+              </div>
+
+              <!-- Mobile -->
+              <div class="committee-field">
+                <input
+                  type="text"
+                  class="form-control user-input"
+                  formControlName="mobile"
+                  maxlength="10"
+                  minlength="10"
+                  pattern="[0-9]{10}"
+                  inputmode="numeric"
+                  (input)="
+                    member.get('mobile')?.setValue(
+                      $any($event.target)
+                        .value.replace(/[^0-9]/g, '')
+                        .slice(0, 10)
+                    )
+                  "
+                  placeholder="Enter mobile"
+                />
+
+                <div class="user-error" *ngIf="member.get('mobile')?.touched && member.get('mobile')?.hasError('pattern')">Enter a valid 10-digit mobile number.</div>
+              </div>
+
+              <!-- Email -->
+              <div class="committee-field">
+                <input type="email" class="form-control user-input" formControlName="email" maxlength="100" placeholder="Enter email ID" />
+
+                <div class="user-error" *ngIf="member.get('email')?.touched && member.get('email')?.hasError('email')">Enter a valid email address.</div>
               </div>
             </div>
           </div>
@@ -484,16 +697,20 @@
 
             <!-- Number of Members -->
             <div class="col-12 col-sm-6 col-xl-3">
-              <label class="form-label user-label">No. of Members <span class="required">*</span></label>
+              <label class="form-label user-label"> No. of Members <span class="required">*</span> </label>
 
-              <input type="number" class="form-control user-input" formControlName="noOfMembers" min="0" step="1" placeholder="Enter number of members" />
+              <input
+                type="text"
+                class="form-control user-input"
+                formControlName="noOfMembers"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                maxlength="9"
+                placeholder="Enter number of members"
+                (input)="onNoOfMembersInput($event)"
+              />
 
               <div class="user-error" *ngIf="clientForm.get('noOfMembers')?.touched && clientForm.get('noOfMembers')?.hasError('required')">No. of Members is required</div>
-
-              <div class="user-error" *ngIf="clientForm.get('noOfMembers')?.touched && clientForm.get('noOfMembers')?.invalid && !clientForm.get('noOfMembers')?.hasError('required')">
-                Enter a valid non-negative whole number.
-              </div>
-              <div class="user-error" *ngIf="clientForm.get('noOfMembers')?.touched && clientForm.get('noOfMembers')?.invalid">Enter a valid non-negative whole number.</div>
             </div>
 
             <!-- Status (edit only) -->
@@ -528,6 +745,9 @@
               </div>
 
               <div class="user-error" *ngIf="clientForm.get('lastElection')?.touched && clientForm.get('lastElection')?.hasError('required')">Last Election Date is required</div>
+              <div class="user-error" *ngIf="clientForm.hasError('lastElectionBeforeSocietyDate') && clientForm.get('lastElection')?.touched">
+                Last Election Date cannot be earlier than Society Registration Date.
+              </div>
             </div>
 
             <!-- Co-op Date -->

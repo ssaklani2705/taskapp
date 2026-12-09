@@ -116,8 +116,8 @@
                 <mat-icon>calendar_today</mat-icon>
               </button>
 
-              <!-- <mat-datepicker #fromPicker></mat-datepicker> --> 
-               <mat-datepicker #fromPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
+              <!-- <mat-datepicker #fromPicker></mat-datepicker> -->
+              <mat-datepicker #fromPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
             </div>
           </div>
         </div>
@@ -147,7 +147,27 @@
               </button>
 
               <!-- <mat-datepicker #toPicker></mat-datepicker> -->
-               <mat-datepicker #toPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
+              <mat-datepicker #toPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
+            </div>
+          </div>
+        </div>
+
+        <!-- FINANCE -->
+        <div class="col-12 col-md-6 col-xl-3">
+          <div class="status-wrapper finance-wrapper">
+            <label class="field-label">Finance</label>
+
+            <div class="finance-dropdown">
+              <select class="status-select finance-select" [(ngModel)]="financeType" (ngModelChange)="onFinanceChange($event)">
+                <option [ngValue]="-1">-- Select Finance --</option>
+                <option [ngValue]="1">Finance Year</option>
+                <option [ngValue]="2">Quarter-1</option>
+                <option [ngValue]="3">Quarter-2</option>
+                <option [ngValue]="4">Quarter-3</option>
+                <option [ngValue]="5">Quarter-4</option>
+              </select>
+
+              <span class="cat-caret">&#9662;</span>
             </div>
           </div>
         </div>
@@ -262,7 +282,6 @@
               <tr *ngIf="!isLoading && (!rows || rows.length === 0)">
                 <td colspan="9" class="no-records no-record-center">
                   <div class="no-record-content">
-                    
                     <mat-icon class="align-middle me-1">info_outline</mat-icon>
                     <span class="align-middle">No records found</span>
                   </div>

@@ -643,6 +643,25 @@ mat-divider {
     width: 100%;
   }
 
+  .filter-action {
+    width: 100%;
+    min-height: auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .filter-action .go-button,
+  .filter-action .btn-clear {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+    height: 42px;
+  }
+
+  .filter-action .btn-export-excel {
+    flex: 1 1 100%;
+    height: 42px;
+  }
+
   .filter-action .go-button,
   .filter-action .btn-clear {
     flex: 1 1 calc(50% - 5px) !important; /* two equal halves */
@@ -746,6 +765,14 @@ mat-divider {
       font-size: 12px;
     }
   }
+
+  .finance-dropdown {
+    height: 42px;
+  }
+
+  .finance-select {
+    height: 40px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -784,10 +811,6 @@ mat-divider {
   }
 }
 
-/* =========================================================
-   FINAL OVERRIDE: Go / Clear equal width on mobile
-   Keep this as the LAST block in styles.scss
-   ========================================================= */
 @media (max-width: 768px) {
   .filter-action {
     display: flex !important; /* beats the earlier grid rule */
@@ -815,5 +838,127 @@ mat-divider {
     flex: 1 1 100% !important; /* Export on its own full-width row */
     width: 100% !important;
     height: 44px !important;
+  }
+}
+
+/* ================= FINANCE DROPDOWN ================= */
+
+/* ================= FINANCE DROPDOWN ================= */
+
+.finance-dropdown {
+  width: 100%;
+  height: 40px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid #c6d3df;
+  border-radius: 4px;
+  background: var(--white);
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:focus-within {
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 2px rgba(47, 111, 163, 0.1);
+  }
+
+  mat-icon {
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    width: 21px;
+    height: 21px;
+    transform: translateY(-50%);
+    color: #718096;
+    font-size: 21px;
+    pointer-events: none;
+  }
+}
+
+.finance-select {
+  width: 100%;
+  height: 38px;
+  padding: 0 36px 0 12px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  outline: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font-family: 'Open Sans', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+/* ================= FILTER ACTION BUTTONS ================= */
+
+.filter-action {
+  min-height: 40px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filter-action .go-button,
+.filter-action .btn-clear,
+.filter-action .btn-export-excel {
+  height: 40px;
+  margin: 0;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 4px;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.filter-action .go-button {
+  min-width: 85px;
+  border: 1px solid var(--navy);
+  background: var(--navy);
+  color: var(--white);
+
+  &:hover {
+    background: var(--navy-dark);
+  }
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.filter-action .btn-clear {
+  min-width: 85px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--text);
+
+  &:hover {
+    background: var(--primary-blue-light);
+    border-color: var(--primary-blue);
+  }
+}
+
+.filter-action .btn-export-excel {
+  min-width: 145px;
+  border: 1px solid var(--primary-blue);
+  background: var(--primary-blue);
+  color: var(--white);
+
+  &:hover {
+    background: var(--primary-blue-dark);
   }
 }

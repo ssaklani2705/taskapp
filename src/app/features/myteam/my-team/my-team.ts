@@ -1,4 +1,4 @@
-import { Component, Inject, PLATFORM_ID, OnInit, HostListener } from '@angular/core';
+import { Component, Inject, PLATFORM_ID, OnInit, HostListener, ViewChild, ElementRef } from '@angular/core';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -8,6 +8,7 @@ import Swal from 'sweetalert2';
 import { environment } from '../../../../environments/environment';
 import { SESSION_KEYS } from '../../../service/session-storage.keys';
 import { SessionStorageService } from '../../../service/session-storage.service';
+import * as XLSX from 'xlsx';
 
 interface User {
   userId: number;
@@ -24,6 +25,7 @@ interface User {
   shiftName: any;
   roleName: any;
   serviceName: any;
+  reportingPersonName: any;
 }
 
 @Component({
@@ -37,6 +39,7 @@ export class MyTeam implements OnInit {
   // API RESPONSE
   // =========================================================
   apiResponseUserDetails: any;
+  userId!: number;
 
   // =========================================================
   // USER DATA
@@ -50,6 +53,7 @@ export class MyTeam implements OnInit {
   search: string = '';
   selectedStatus: string = '';
   statusIndex: number = 0;
+  exportExcel: string = 'N';
 
   // =========================================================
   // FILTER VALUES
@@ -74,6 +78,11 @@ export class MyTeam implements OnInit {
   size: number = environment.size;
   totalRecords: number = 0;
   totalPages: number = 1;
+
+  showUploadModal = false;
+  selectedFile: File | null = null;
+  fileError = '';
+  isUploading = false;
 
   // =========================================================
   // SORTING
@@ -107,6 +116,8 @@ export class MyTeam implements OnInit {
   // =========================================================
   filterKey = SESSION_KEYS.USER_MODULE_FILTER;
 
+  
+
   // =========================================================
   // TABLE COLUMNS
   // =========================================================
@@ -120,6 +131,7 @@ export class MyTeam implements OnInit {
     { key: 'departmentName', label: 'Department', sortable: true },
     { key: 'serviceName', label: 'Service', sortable: true },
     { key: 'designationName', label: 'Designation', sortable: true },
+    { key: 'reportingPersonName', label: 'Reporting Person', sortable: true },
     { key: 'weeklyOffNames', label: 'Weekly Off', sortable: true },
     { key: 'status', label: 'Status', sortable: true },
   ];
@@ -141,6 +153,14 @@ export class MyTeam implements OnInit {
   ngOnInit(): void {
     this.sessionService.clearOtherSessions(this.filterKey);
 
+     if (isPlatformBrowser(this.platformId)) {
+      const storedUserId = sessionStorage.getItem('userId');
+
+      if (storedUserId) {
+        this.userId = Number(storedUserId);
+      }
+    }
+
     this.restoreFilterState();
 
     this.loadDepartments();
@@ -148,6 +168,7 @@ export class MyTeam implements OnInit {
     this.loadActiveCompany();
     this.loadRoles();
     this.loadServices();
+    this.loadReportingPersons();
 
     // restored company -> load its shifts so the Shift dropdown is populated
     if (this.selectComapnyId) {
@@ -176,6 +197,8 @@ export class MyTeam implements OnInit {
     }
   }
 
+  
+
   // =========================================================
   // GET USERS
   // =========================================================
@@ -195,6 +218,7 @@ export class MyTeam implements OnInit {
         this.selectedShiftId,
         this.selectedRoleId,
         this.selectedServiceId,
+        this.selectedReportingPersonId,
       )
       .subscribe({
         next: (response: any) => {
@@ -261,9 +285,9 @@ export class MyTeam implements OnInit {
     this.resetAndLoad();
   }
 
-  onDesignationChange(): void {
-    this.resetAndLoad();
-  }
+  // onDesignationChange(): void {
+  //   this.resetAndLoad();
+  // }
 
   onWeeklyOffChange(): void {
     this.resetAndLoad();
@@ -274,10 +298,20 @@ export class MyTeam implements OnInit {
     this.resetAndLoad();
   }
 
+  // onServiceChange(serviceId: number | null): void {
+  //   this.selectedServiceId = serviceId;
+  //   this.resetAndLoad();
+  // }
+
   onServiceChange(serviceId: number | null): void {
-    this.selectedServiceId = serviceId;
-    this.resetAndLoad();
-  }
+  this.selectedServiceId = serviceId;
+
+  // the previously selected reporting person may not belong to this service
+  this.selectedReportingPersonId = null;
+  this.loadReportingPersons();
+
+  this.resetAndLoad();
+}
 
   // =========================================================
   // PAGE NAVIGATION
@@ -441,6 +475,7 @@ export class MyTeam implements OnInit {
       shiftId: this.selectedShiftId,
       roleId: this.selectedRoleId,
       serviceId: this.selectedServiceId,
+      reportingPersonId: this.selectedReportingPersonId,
     };
   }
 
@@ -503,6 +538,7 @@ export class MyTeam implements OnInit {
       this.selectedShiftId = this.toPositiveIdOrNull(filterState.shiftId);
       this.selectedRoleId = this.toPositiveIdOrNull(filterState.roleId);
       this.selectedServiceId = this.toPositiveIdOrNull(filterState.serviceId);
+      this.selectedReportingPersonId = this.toPositiveIdOrNull(filterState.reportingPersonId);
 
       // WEEKLY OFF
       const w = Number(filterState.weeklyOff);
@@ -667,7 +703,8 @@ export class MyTeam implements OnInit {
     this.dataprovider.getActiveRoles().subscribe({
       next: (response: any) => {
         const list = Array.isArray(response) ? response : (response?.data ?? []);
-        this.roleList = [...list].sort((a: any, b: any) => (a.roleName ?? a.name ?? '').localeCompare(b.roleName ?? b.name ?? '', undefined, { sensitivity: 'base' }));
+        // this.roleList = [...list].sort((a: any, b: any) => (a.roleName ?? a.name ?? '').localeCompare(b.roleName ?? b.name ?? '', undefined, { sensitivity: 'base' }));
+        this.roleList = [...list];
       },
       error: (error) => {
         console.error('Error loading roles', error);
@@ -688,6 +725,7 @@ export class MyTeam implements OnInit {
     },
   });
 }
+
 
   // =========================================================
   // CLEAR FILTERS
@@ -711,6 +749,13 @@ export class MyTeam implements OnInit {
 
     this.currentPage = 1;
     this.page = 0;
+
+    this.selectedReportingPersonId = null;
+    this.reportingPersonList = [];
+    this.reportingLoading = false;
+this.reportingOpen = false;
+this.reportingSearch = '';
+this.loadReportingPersons();
 
     this.onSearch();
   }
@@ -743,10 +788,17 @@ export class MyTeam implements OnInit {
     return this.departmentList.find((d) => d.departmentId === this.selectedDepartmentId)?.name ?? '--All Departments--';
   }
 
-  toggleDeptDropdown(): void {
-    this.deptOpen = !this.deptOpen;
-    this.deptSearch = '';
-  }
+ toggleDeptDropdown(): void {
+  this.reportingOpen = false;
+  this.deptOpen = !this.deptOpen;
+  this.deptSearch = '';
+}
+
+@HostListener('document:click')
+closeDropdowns(): void {
+  this.deptOpen = false;
+  this.reportingOpen = false;
+}
 
   selectDepartment(id: number | null): void {
     this.selectedDepartmentId = id;
@@ -755,11 +807,7 @@ export class MyTeam implements OnInit {
     this.onDepartmentChange();
   }
 
-  // Close dropdown when clicking anywhere outside
-  @HostListener('document:click')
-  closeDropdowns(): void {
-    this.deptOpen = false;
-  }
+ 
 
   // ===================== COMPANY / SHIFT =====================
   companies: any[] = [];
@@ -805,6 +853,378 @@ export class MyTeam implements OnInit {
       error: (err) => {
         console.error('Error loading company shifts:', err);
         this.shiftsLoading = false;
+      },
+    });
+  }
+
+  //Reporting person ddl
+reportingPersonList: any[] = [];
+selectedReportingPersonId: number | null = null;
+reportingLoading = false;
+onDesignationChange(designationId: number | null): void {
+  this.selectedDesignationId = designationId;
+
+  // the old reporting person may not be valid for the new designation
+  this.selectedReportingPersonId = null;
+  this.loadReportingPersons();
+
+  this.resetAndLoad();
+}
+
+onReportingPersonChange(reportingPersonId: number | null): void {
+  this.selectedReportingPersonId = reportingPersonId;
+  this.resetAndLoad();
+}
+
+private loadReportingPersons(): void {
+  const designationId = this.selectedDesignationId;
+  const serviceId = this.selectedServiceId;
+  this.reportingPersonList = [];
+  this.reportingLoading = true;
+
+  const request$ = designationId
+    ? this.dataprovider.getReportingPersons(designationId)
+    : this.dataprovider.getAllReportingPersonsForIndex(serviceId);
+
+  request$.subscribe({
+    next: (res: any[]) => {
+      // ignore a late reply if the designation or service has changed since
+      if (designationId !== this.selectedDesignationId || serviceId !== this.selectedServiceId) {
+        return;
+      }
+      this.reportingPersonList = res ?? [];
+      this.reportingLoading = false;
+    },
+    error: (error: any) => {
+      console.error('Error loading reporting persons', error);
+      this.reportingLoading = false;
+    },
+  });
+}
+
+// private loadReportingPersons(): void {
+//   const designationId = this.selectedDesignationId;
+//   this.reportingPersonList = [];
+//   this.reportingLoading = true;
+
+//   const request$ = designationId
+//     ? this.dataprovider.getReportingPersons(designationId)
+//     : this.dataprovider.getAllReportingPersons();
+
+//   request$.subscribe({
+//     next: (res: any[]) => {
+//       // ignore a late reply for a designation that is no longer selected
+//       if (designationId !== this.selectedDesignationId) {
+//         return;
+//       }
+//       this.reportingPersonList = res ?? [];
+//       this.reportingLoading = false;
+//     },
+//     error: (error: any) => {
+//       console.error('Error loading reporting persons', error);
+//       this.reportingLoading = false;
+//     },
+//   });
+// }
+
+reportingOpen = false;
+reportingSearch = '';
+
+get filteredReportingPersons(): any[] {
+  const q = this.reportingSearch.trim().toLowerCase();
+  return q
+    ? this.reportingPersonList.filter((p) => (p.firstName ?? '').toLowerCase().includes(q))
+    : this.reportingPersonList;
+}
+
+get selectedReportingPersonName(): string {
+  return this.reportingPersonList.find((p) => p.userId === this.selectedReportingPersonId)?.firstName
+    ?? '--All Reporting Persons--';
+}
+
+get reportingDisabled(): boolean {
+  return this.reportingLoading || this.reportingPersonList.length === 0;
+}
+
+toggleReportingDropdown(): void {
+  if (this.reportingDisabled) {
+    return;
+  }
+  this.deptOpen = false;
+  this.reportingOpen = !this.reportingOpen;
+  this.reportingSearch = '';
+}
+
+selectReportingPerson(id: number | null): void {
+  this.reportingOpen = false;
+  this.reportingSearch = '';
+  this.onReportingPersonChange(id);
+}
+
+
+
+  exportToExcel(): void {
+    if (this.exportExcel !== 'Y') {
+      return;
+    }
+
+    this.isLoading = true;
+
+    this.dataprovider
+      .getUserManagementDetails(
+        0,
+        999999,
+        this.statusIndex,
+        this.search,
+        this.selectedDepartmentId,
+        this.selectedDesignationId,
+        this.selectedWeeklyOff,
+        this.selectComapnyId,
+        this.selectedShiftId,
+        this.selectedRoleId,
+        this.selectedServiceId,
+        this.selectedReportingPersonId,
+      )
+      .subscribe({
+        next: (response: any) => {
+          this.isLoading = false;
+
+          const allUsers: any[] = response?.data ?? [];
+
+          if (!allUsers.length) {
+            Swal.fire({
+              icon: 'info',
+              title: 'No Data',
+              text: 'No user data available to export.',
+              confirmButtonText: 'OK',
+            });
+            return;
+          }
+
+          const exportData = allUsers.map((user: any, index: number) => {
+            return {
+              'Sr No.': index + 1,
+              'User Name *': user.firstName || '',
+              'User Name (Email) *': user.email || '',
+              'Expiry Date *': user.expiryDate || '',
+              'Mobile Number *': user.mobile || '',
+              'Telephone Number': user.telephone || '',
+              'greytHR - Employee ID': user.greatHrEmpId || '',
+              'Department *': user.departmentName || '',
+              'Role *': user.roleName || '',
+              'Designation *': user.designationName || '',
+              'Service *': user.serviceName || '',
+              'Reporting Person *': user.reportingPersonName || '',
+              'Company *': user.companyName || '',
+              Shift: user.shiftName ? `${user.shiftName} (${user.fromTime || ''} - ${user.toTime || ''})` : '',
+              'Weekly off': user.weeklyOffNames || '',
+              Status: this.getStatusLabel(user.status),
+            };
+          });
+
+          const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(exportData);
+
+          const headers = Object.keys(exportData[0]);
+
+          worksheet['!cols'] = headers.map((header) => {
+            let maxLength = header.length;
+
+            exportData.forEach((row: any) => {
+              const value = row[header];
+
+              if (value !== null && value !== undefined) {
+                maxLength = Math.max(maxLength, String(value).length);
+              }
+            });
+
+            return {
+              wch: Math.min(Math.max(maxLength + 2, 12), 40),
+            };
+          });
+
+          worksheet['!freeze'] = {
+            xSplit: 0,
+            ySplit: 1,
+          };
+
+          const workbook: XLSX.WorkBook = XLSX.utils.book_new();
+
+          XLSX.utils.book_append_sheet(workbook, worksheet, 'Users');
+
+          const date = new Date().toISOString().slice(0, 10);
+
+          const fileName = `Users_All_${date}.xlsx`;
+
+          XLSX.writeFile(workbook, fileName);
+
+          Swal.fire({
+            icon: 'success',
+            title: 'Export Successful',
+            text: `${allUsers.length} user(s) exported successfully.`,
+            confirmButtonText: 'OK',
+          });
+        },
+
+        error: (error: any) => {
+          this.isLoading = false;
+
+          console.error('Failed to fetch user data for export:', error);
+
+          Swal.fire({
+            icon: 'error',
+            title: 'Export Failed',
+            text: 'Unable to export user data. Please try again.',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#d33',
+          });
+        },
+      });
+  }
+
+  openUploadModal(): void {
+    this.selectedFile = null;
+    this.fileError = '';
+    this.isUploading = false;
+    this.showUploadModal = true;
+  }
+
+  closeUploadModal(): void {
+    if (this.isUploading) {
+      return;
+    }
+
+    this.showUploadModal = false;
+    this.selectedFile = null;
+    this.fileError = '';
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+
+    this.fileError = '';
+    this.selectedFile = null;
+
+    if (!input.files || input.files.length === 0) {
+      this.fileError = 'Please select an Excel file.';
+      return;
+    }
+
+    const file = input.files[0];
+
+    const validExtensions = ['xls', 'xlsx'];
+
+    const extension = file.name.split('.').pop()?.toLowerCase();
+
+    if (!extension || !validExtensions.includes(extension)) {
+      this.fileError = 'Invalid file type. Only .xls or .xlsx files are allowed.';
+
+      input.value = '';
+
+      return;
+    }
+
+    this.selectedFile = file;
+  }
+
+  @ViewChild('excelFileInput') excelFileInput!: ElementRef<HTMLInputElement>;
+  removeSelectedFile(): void {
+    this.selectedFile = null;
+    this.fileError = '';
+
+    if (this.excelFileInput) {
+      this.excelFileInput.nativeElement.value = '';
+    }
+  }
+
+  submitUpload(): void {
+    if (!this.selectedFile) {
+      this.fileError = 'Excel file is required';
+      return;
+    }
+
+    const userId = this.userId;
+
+    if (!userId) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Upload Failed',
+        text: 'User information is missing. Please login again.',
+        confirmButtonColor: '#d33',
+      });
+
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', this.selectedFile, this.selectedFile.name);
+    formData.append('userId', String(userId));
+
+    this.isUploading = true;
+    this.fileError = '';
+
+    this.dataprovider.uploadUsersExcel(formData).subscribe({
+      next: (res: any) => {
+        this.isUploading = false;
+
+        console.log('User Excel Upload Response:', res);
+
+        if (!res?.success) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Upload Failed',
+            text: res?.message || 'Something went wrong during user upload.',
+            confirmButtonColor: '#d33',
+          });
+          return;
+        }
+
+        this.showUploadModal = false;
+        this.selectedFile = null;
+
+        if (res.downloadFilePath) {
+          const url = res.downloadFilePath;
+
+          Swal.fire({
+            icon: 'warning',
+            title: 'Partial Upload',
+            html: `
+            <p>${res.message || 'Some users could not be uploaded.'}</p>
+            <p>
+              Failed records have been exported. Please refer to the last column of the downloaded file for the failure reasons.
+            </p>
+            <a href="${url}" target="_blank" rel="noopener noreferrer">
+              Download Failed Records
+            </a>
+          `,
+            confirmButtonText: 'OK',
+          }).then(() => {
+            this.getUserDetails();
+          });
+        } else {
+          Swal.fire({
+            icon: 'success',
+            title: 'Upload Successful',
+            text: res.message || 'Users uploaded successfully!',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#3085d6',
+          }).then(() => {
+            this.getUserDetails();
+          });
+        }
+      },
+
+      error: (error) => {
+        console.error('User Excel Upload Error:', error);
+
+        this.isUploading = false;
+
+        Swal.fire({
+          icon: 'error',
+          title: 'Upload Error',
+          text: error?.error?.message || 'Upload failed. Please check your Excel file and try again.',
+          confirmButtonColor: '#d33',
+          confirmButtonText: 'OK',
+        });
       },
     });
   }

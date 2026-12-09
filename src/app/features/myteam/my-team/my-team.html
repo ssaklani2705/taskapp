@@ -101,14 +101,59 @@
         </div>
 
         <!-- DESIGNATION -->
-        <div class="col-12 col-sm-6 col-lg-3 col-xl-2">
+        <!-- <div class="col-12 col-sm-6 col-lg-3 col-xl-2">
           <select class="form-select" [(ngModel)]="selectedDesignationId" (change)="onDesignationChange()">
             <option [ngValue]="null">--All Designations--</option>
             <option *ngFor="let designation of designationList" [ngValue]="designation.desigmationId">
               {{ designation.name }}
             </option>
           </select>
+        </div> -->
+        <!-- DESIGNATION -->
+<div class="col-12 col-sm-6 col-lg-3 col-xl-2">
+  <select class="form-select" [ngModel]="selectedDesignationId" (ngModelChange)="onDesignationChange($event)">
+    <option [ngValue]="null">--All Designations--</option>
+    <option *ngFor="let designation of designationList" [ngValue]="designation.desigmationId">
+      {{ designation.name }}
+    </option>
+  </select>
+</div>
+
+
+<!-- REPORTING PERSON -->
+<div class="col-12 col-sm-6 col-lg-3 col-xl-3">
+  <div class="task-category-dropdown" (click)="$event.stopPropagation()">
+    <div
+      class="form-select cat-trigger"
+      [class.cat-placeholder]="selectedReportingPersonId === null"
+      [class.cat-disabled]="reportingDisabled"
+      (click)="toggleReportingDropdown()"
+    >
+      <span class="cat-trigger-text">{{ selectedReportingPersonName }}</span>
+    </div>
+
+    <div class="cat-panel" *ngIf="reportingOpen">
+      <input type="text" class="form-control cat-search" placeholder="Search reporting person..." [(ngModel)]="reportingSearch" autofocus />
+
+      <div class="cat-list">
+        <div class="cat-item" [class.active]="selectedReportingPersonId === null" (click)="selectReportingPerson(null)">
+          --All Reporting Persons--
         </div>
+
+        <div
+          class="cat-item"
+          *ngFor="let p of filteredReportingPersons"
+          [class.active]="p.userId === selectedReportingPersonId"
+          (click)="selectReportingPerson(p.userId)"
+        >
+          {{ p.firstName }}
+        </div>
+
+        <div class="cat-empty" *ngIf="filteredReportingPersons.length === 0">No results found</div>
+      </div>
+    </div>
+  </div>
+</div>
 
         <!-- COMPANY -->
         <div class="col-12 col-sm-6 col-lg-3 col-xl-2">
@@ -149,7 +194,37 @@
           </button>
           <button type="button" class="btn btn-clear flex-fill" (click)="clearFilters()">Clear</button>
         </div>
+
+        
+        <!-- Excel actions -->
+        <div class="col-12 col-lg d-flex flex-wrap gap-2">
+          @if (addPer === 'Y' || editPer === 'Y') {
+            <button type="button" class="btn btn-upload-excel d-inline-flex align-items-center justify-content-center gap-2" (click)="openUploadModal()">
+              Upload Excel
+              <i class="fa fa-upload"></i>
+            </button>
+          }
+
+          @if (exportExcel === 'Y') {
+            <button type="button" class="btn btn-export-excel d-inline-flex align-items-center justify-content-center gap-2" (click)="exportToExcel()">
+              Export to Excel
+              <i class="fas fa-file-excel" aria-hidden="true"></i>
+            </button>
+          }
+
+          <a
+            href="https://app.webelement.cc/taskapp/assets/template/Client.xlsx"
+            class="btn btn-download-template d-inline-flex align-items-center justify-content-center gap-2"
+            download="User_Data_Template.xlsx"
+          >
+            Download Template <i class="fa fa-cloud-download" aria-hidden="true"></i>
+          </a>
+        </div>
+
+
       </div>
+
+      
     </div>
 
     <!-- ================= TOP TOOLBAR ================= -->
@@ -196,6 +271,7 @@
             <col class="col-dept" />
             <col class="col-service" />
             <col class="col-desig" />
+            <col class="col-reporting" />
             <col class="col-weekoff" />
             <col class="col-status" />
             <col class="col-action" />
@@ -255,6 +331,8 @@
               <td>{{ user.serviceName || '-' }}</td>
 
               <td>{{ user.designationName || '-' }}</td>
+
+              <td>{{ user.reportingPersonName || '-' }}</td>
 
               <td>{{ user.weeklyOffNames || '-' }}</td>
 
@@ -317,4 +395,82 @@
       </nav>
     </div>
   </div>
+
+    <ng-container *ngIf="showUploadModal">
+    <div class="modal-backdrop show"></div>
+
+    <div class="modal d-block upload-modal" tabindex="-1" role="dialog" (click)="closeUploadModal()">
+      <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Upload User Excel</h5>
+            <button type="button" class="btn-close" aria-label="Close" (click)="closeUploadModal()" [disabled]="isUploading"></button>
+          </div>
+
+          <div class="modal-body">
+            <label for="excelFile" class="form-label fw-semibold"> Select Excel File <span class="required">*</span> </label>
+
+            <input #excelFileInput type="file" id="excelFile" class="form-control excel-file-input" accept=".xls,.xlsx" (change)="onFileSelected($event)" [disabled]="isUploading" />
+
+            <div *ngIf="fileError" class="upload-error">
+              {{ fileError }}
+            </div>
+
+            <div *ngIf="selectedFile && !fileError" class="selected-file">
+              <i class="fa fa-file-excel-o"></i>
+              <span>{{ selectedFile.name }}</span>
+              <button type="button" class="remove-file-btn" (click)="removeSelectedFile()" [disabled]="isUploading">×</button>
+            </div>
+
+            <div class="upload-instructions">
+              <div class="instructions-heading">
+                <i class="fa fa-info-circle"></i>
+                <strong>Excel Upload Instructions</strong>
+              </div>
+
+              <div class="instructions-content">
+                <ol>
+                  <li>
+                    Fields marked with an <span class="required">*</span>
+                    are mandatory.
+                  </li>
+
+                  <li>Only valid <strong>Email IDs</strong> will be accepted.</li>
+
+                  <li>
+                    Date must be entered in
+                    <strong>DD-MM-YYYY</strong> format (e.g. 05-04-2026).
+                  </li>
+
+                  <li>
+                    Mobile number must contain exactly
+                    <strong>10 digits</strong>.
+                  </li>
+
+                  <li><strong>greytHR - Employee ID</strong> must be unique.</li>
+
+                  <li><strong>Expiry Date</strong> must not belong to a past date.</li>
+
+                  <li>
+                    <strong>Reporting Person:</strong>
+                    The email address of the reporting person associated with the selected user must match the email address registered in the User Management module.
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="closeUploadModal()" [disabled]="isUploading">Cancel</button>
+
+            <button type="button" class="btn btn-upload-submit" (click)="submitUpload()" [disabled]="!selectedFile || !!fileError || isUploading">
+              <span *ngIf="!isUploading"> <i class="fa fa-upload"></i> Upload </span>
+
+              <span *ngIf="isUploading"> <i class="fa fa-spinner fa-spin"></i> Uploading... </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
 </div>

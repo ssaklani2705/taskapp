@@ -1,0 +1,193 @@
+<div class="page-content-wrapper">
+  <div class="page-content">
+    <div class="user-management-container">
+      <!-- HEADER -->
+      <div class="page-header">
+        <div class="page-title">
+          <mat-icon>bar_chart</mat-icon>
+          <span>Reimbursement Summary</span>
+          <a type="button" class="collapse-btn" (click)="togglePanel()" [attr.aria-expanded]="isPanelVisible" title="Toggle Search Panel">
+            @if (isPanelVisible) {
+              <i class="fa-solid fa-angle-up"></i>
+            } @else {
+              <i class="fa-solid fa-angle-down"></i>
+            }
+          </a>
+        </div>
+        <!-- <button type="button" class="add-button" (click)="back()"><i class="fa fa-arrow-left"></i> Back to List</button> -->
+      </div>
+
+      <!-- SEARCH PANEL -->
+      <div class="search-panel" *ngIf="isPanelVisible">
+        <div class="search-row">
+          <!-- ADDED BY: level 1 = Self | Directors, level 2 = Self | TLs, level 3 = Self | Executives -->
+                   <!-- ADDED BY: level 1 = Self | Directors, level 2 = Self | TLs, level 3 = Self | Executives -->
+          @if (showAddedBy) {
+            <div class="filter-wrapper">
+              <label class="field-label" for="addedBySelect">Added By</label>
+              <select id="addedBySelect" class="status-select" [(ngModel)]="selAddedBy" (ngModelChange)="onAddedByChange()">
+                <option [ngValue]="-1">All</option>
+                <option [ngValue]="-2">Self</option>
+                @for (u of addedByUsers; track u.userId) {
+                  <option [ngValue]="u.userId">{{ u.name }}</option>
+                }
+              </select>
+            </div>
+          }
+
+          <!-- TL (level 1): only TLs under the selected Director -->
+          @if (showTl) {
+            <div class="filter-wrapper">
+              <label class="field-label" for="tlSelect">TL</label>
+              <select id="tlSelect" class="status-select" [(ngModel)]="selTl" (ngModelChange)="onTlChange()" [disabled]="childDisabled">
+                <option [ngValue]="-1">All TL</option>
+                @for (u of tlUsers; track u.userId) {
+                  <option [ngValue]="u.userId">{{ u.name }}</option>
+                }
+              </select>
+            </div>
+          }
+
+          <!-- EXECUTIVES (level 1 and 2): only executives under the selected TL / Director -->
+          @if (showExec) {
+            <div class="filter-wrapper">
+              <label class="field-label" for="execSelect">Executives</label>
+              <select id="execSelect" class="status-select" [(ngModel)]="selExec" (ngModelChange)="onExecChange()" [disabled]="childDisabled">
+                <option [ngValue]="-1">All Executives</option>
+                @for (u of execUsers; track u.userId) {
+                  <option [ngValue]="u.userId">{{ u.name }}</option>
+                }
+              </select>
+            </div>
+          }
+
+          <!-- DATE FROM -->
+          <div class="filter-wrapper">
+            <label class="field-label">From Date</label>
+            <div class="date-group">
+              <span class="date-icon" (click)="fromPicker.open()"><i class="fa fa-calendar"></i></span>
+              <input class="date-input" (dateChange)="onSearch()" [matDatepicker]="fromPicker" [(ngModel)]="dateFromQuery" [max]="dateToQuery || maxDate" placeholder="DD-MM-YYYY" autocomplete="off" readonly (click)="fromPicker.open()" />
+              <button type="button" class="date-clear" *ngIf="dateFromQuery" (click)="clearDate('from', $event)" title="Clear"><i class="fa fa-times"></i></button>
+              <mat-datepicker #fromPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
+            </div>
+          </div>
+
+          <!-- DATE TO -->
+          <div class="filter-wrapper">
+            <label class="field-label">To Date</label>
+            <div class="date-group">
+              <span class="date-icon" (click)="toPicker.open()"><i class="fa fa-calendar"></i></span>
+              <input class="date-input" (dateChange)="onSearch()" [matDatepicker]="toPicker" [(ngModel)]="dateToQuery" [min]="dateFromQuery" [max]="maxDate" placeholder="DD-MM-YYYY" autocomplete="off" readonly (click)="toPicker.open()" />
+              <button type="button" class="date-clear" *ngIf="dateToQuery" (click)="clearDate('to', $event)" title="Clear"><i class="fa fa-times"></i></button>
+              <mat-datepicker #toPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
+            </div>
+          </div>
+
+                  <div class="header-actions">
+          <!-- <button type="button" class="export-button" (click)="exportToExcel()" [disabled]="loading || rows.length === 0" title="Export all rows to Excel">
+            <i class="fa fa-file-excel"></i> Export to Excel
+          </button> -->
+            <!-- @if (exportExcelPer === 'Y') { -->
+            <button type="button" class="btn btn-export-excel" (click)="exportToExcel()">Export to Excel <i class="fas fa-file-excel ms-1" aria-hidden="true"></i></button>
+          <!-- } -->
+          <!-- <button type="button" class="add-button" (click)="back()"><i class="fa fa-arrow-left"></i> Back to List</button> -->
+        </div>
+
+          <!-- GO + CLEAR -->
+          <div class="filter-action">
+            <button type="button" class="go-button" (click)="onSearch()"><i class="fa fa-search"></i> Go</button>
+            <button type="button" class="btn-clear" (click)="clearFilters()" title="Clear Filters">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOP SUMMARY + PAGINATION -->
+      <div class="table-top-section">
+        <div class="record-summary" role="status" aria-live="polite">{{ recordSummary }}</div>
+
+        <div class="pagination">
+          <button type="button" class="pagination-btn first-btn" (click)="goToFirstPage()" [disabled]="currentPage === 1">« First</button>
+          <button type="button" class="pagination-btn" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹ Prev</button>
+          <button type="button" class="pagination-btn" *ngFor="let p of pages()" (click)="goToPage(p)" [class.active-pagination]="p === currentPage">{{ p }}</button>
+          <button type="button" class="pagination-btn" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next ›</button>
+          <button type="button" class="pagination-btn last-btn" (click)="goToLastPage()" [disabled]="currentPage === totalPages">Last »</button>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="table-container scroll-area" style="--table-min-width: 1100px">
+        <div class="top-scroll" #topScroll (scroll)="tableWrapper.scrollLeft = topScroll.scrollLeft">
+          <div class="top-scroll-inner"></div>
+        </div>
+
+        <div class="table-responsive" #tableWrapper (scroll)="topScroll.scrollLeft = tableWrapper.scrollLeft">
+          <table class="user-table">
+            <thead>
+              <tr>
+                <th class="serial-column">#</th>
+                <th *ngFor="let col of columns" class="sortable-column" [class.amount-col]="col.num" (click)="sortData(col.key)">
+                  <div class="column-header">
+                    <span>{{ col.label }}</span>
+                    <span class="sort-icons">
+                      <span [class.sort-active]="sortColumn === col.key && sortDirection === 'asc'">▲</span>
+                      <span [class.sort-active]="sortColumn === col.key && sortDirection === 'desc'">▼</span>
+                    </span>
+                  </div>
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngIf="loading">
+                <td [attr.colspan]="columns.length + 1" class="no-records">Loading...</td>
+              </tr>
+              <tr *ngIf="!loading && rows.length === 0">
+                <td [attr.colspan]="columns.length + 1" class="no-records">No records found.</td>
+              </tr>
+
+              <tr class="user-row" *ngFor="let row of pagedRows; let i = index">
+                <td class="serial-number">{{ startIndex + i + 1 }}</td>
+                <td *ngFor="let col of columns" [class.amount-col]="col.num">
+                  @if (col.key === 'addedByName') {
+                    <span class="wrap-text">{{ row.addedByName }}</span>
+                  } @else if (isAmountKey(col.key)) {
+                    {{ rowValue(row, col.key) | number: '1.2-2' }}
+                  } @else {
+                    {{ rowValue(row, col.key) }}
+                  }
+                </td>
+              </tr>
+            </tbody>
+
+            <tfoot *ngIf="!loading && rows.length > 0">
+              <tr class="total-row">
+                <td></td>
+                <td *ngFor="let col of columns" [class.amount-col]="col.num">
+                  @if (col.key === 'addedByName') {
+                    Total (all pages)
+                  } @else if (isAmountKey(col.key)) {
+                    {{ totalValue(col.key) | number: '1.2-2' }}
+                  } @else {
+                    {{ totalValue(col.key) }}
+                  }
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- BOTTOM SUMMARY + PAGINATION -->
+      <div class="table-bottom-section">
+        <div class="record-summary" role="status" aria-live="polite">{{ recordSummary }}</div>
+        <div class="pagination">
+          <button type="button" class="pagination-btn first-btn" (click)="goToFirstPage()" [disabled]="currentPage === 1">« First</button>
+          <button type="button" class="pagination-btn" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹ Prev</button>
+          <button type="button" class="pagination-btn" *ngFor="let p of pages()" (click)="goToPage(p)" [class.active-pagination]="p === currentPage">{{ p }}</button>
+          <button type="button" class="pagination-btn" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next ›</button>
+          <button type="button" class="pagination-btn last-btn" (click)="goToLastPage()" [disabled]="currentPage === totalPages">Last »</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

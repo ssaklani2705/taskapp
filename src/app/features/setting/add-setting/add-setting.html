@@ -1,0 +1,133 @@
+<div class="user-page-wrapper">
+  <div class="user-portlet">
+    <!-- HEADER -->
+    <div class="user-portlet-title">
+      <span class="user-page-title">
+        {{ isEditMode ? 'Maximum Monthly Reimbursement Amount' : showForm ? 'Maximum Monthly Reimbursement Amount' : 'Maximum Monthly Reimbursement Amount' }}
+      </span>
+    </div>
+
+    <div class="user-form-body">
+      <div *ngIf="loading" class="info-text">Loading...</div>
+
+      <div *ngIf="loadFailed" class="info-text">
+        Unable to load settings.
+        <button type="button" class="user-reset-btn" (click)="loadList()">Retry</button>
+      </div>
+
+      <!-- FORM -->
+      <form *ngIf="showForm" #settingForm="ngForm" (ngSubmit)="onSubmit(settingForm)" novalidate>
+        <div class="mandatory-message">Fields with <span class="required">*</span> mark are mandatory.</div>
+
+        <div class="user-form-row">
+  <div class="user-form-col">
+    <label class="user-label" for="emailIds">
+      Account Email IDs <span class="required">*</span>
+    </label>
+
+    <textarea
+      class="user-input"
+      id="emailIds"
+      name="emailIds"
+      [(ngModel)]="setting.emailIds"
+      placeholder="Enter email IDs separated by commas"
+      required
+      rows="3"
+      #emailCtrl="ngModel"
+    ></textarea>
+
+    <small class="info-text">
+      Enter multiple Account Email IDs separated by commas.
+    </small>
+
+    <div class="user-error" *ngIf="emailCtrl.invalid && emailCtrl.touched">
+      Account Email IDs are required.
+    </div>
+  </div>
+</div>
+
+        <div class="user-form-row">
+          <div class="user-form-col" *ngFor="let field of amountFields">
+            <label class="user-label" [for]="field.key">{{ field.label }} <span class="required">*</span></label>
+            <input
+              type="number"
+              class="user-input"
+              placeholder="Enter Amount"
+              [id]="field.key"
+              [name]="field.key"
+              [(ngModel)]="setting[field.key]"
+              required
+              min="0"
+              max="999999"
+              step="1"
+              pattern="^[0-9]+$"
+              #amountCtrl="ngModel"
+            />
+            <div class="user-error" *ngIf="amountCtrl.invalid && amountCtrl.touched">
+              <span *ngIf="amountCtrl.errors?.['required']">{{ field.label }} is required</span>
+              <span *ngIf="!amountCtrl.errors?.['required']">Enter a whole number from 0 to 999999</span>
+            </div>
+          </div>
+
+          <!-- <div class="user-form-col" *ngIf="isEditMode">
+            <label class="user-label" for="status">Status <span class="required">*</span></label>
+            <select class="user-input" id="status" name="status" [(ngModel)]="setting.status" required>
+              <option [ngValue]="1">Active</option>
+              <option [ngValue]="2">Inactive</option>
+            </select>
+          </div> -->
+        </div>
+
+        <div class="user-buttons">
+          <button type="button" class="user-reset-btn" (click)="onReset()">Reset</button>
+          <button type="button" class="user-reset-btn" *ngIf="isEditMode" (click)="cancelEdit()">Cancel</button>
+          <button type="submit" class="user-submit-btn" [disabled]="saving">
+            {{ saving ? 'Saving...' : isEditMode ? 'Update' : 'Submit' }}
+          </button>
+        </div>
+      </form>
+
+      <!-- LIST -->
+      <div class="table-wrapper" *ngIf="!loading && !loadFailed">
+        <table class="setting-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th *ngFor="let field of amountFields">{{ field.label }}</th>
+              <th>Account Email ID</th>
+              <!-- <th>Status</th> -->
+              <th *ngIf="!isEditMode">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of list; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td *ngFor="let field of amountFields">{{ row[field.key] ?? 'NA' }}</td>
+              <td class="email-column">
+                {{ row.emailIds || 'NA' }}
+              </td>
+              <!-- <td>
+                <span class="status-pill" [class.inactive]="row.status !== 1">
+                  {{ row.status === 1 ? 'Active' : 'Inactive' }}
+                </span>
+              </td> -->
+              <td class="action-cell" *ngIf="!isEditMode">
+                <button type="button" class="icon-btn" title="Edit" aria-label="Edit" (click)="edit(row)">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <!-- <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete" (click)="remove(row)">
+                  <mat-icon>delete</mat-icon>
+                </button> -->
+              </td>
+            </tr>
+            <tr *ngIf="list.length === 0">
+              <td [attr.colspan]="amountFields.length + (isEditMode ? 2 : 3)">
+  No record found
+</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

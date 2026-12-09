@@ -89,7 +89,7 @@
             </button>
 
             <!-- <mat-datepicker #fromPicker></mat-datepicker> -->
-             <mat-datepicker #fromPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
+            <mat-datepicker #fromPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
           </div>
         </div>
 
@@ -105,9 +105,29 @@
             </button>
 
             <!-- <mat-datepicker #toPicker></mat-datepicker> -->
-             <mat-datepicker #toPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
+            <mat-datepicker #toPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
           </div>
         </div>
+
+        <!-- FINANCE -->
+        <div class="col-12 col-md-6 col-xl-3">
+          <label class="field-label">Finance</label>
+
+          <div class="finance-dropdown">
+            <select class="finance-select" [(ngModel)]="financeType" (ngModelChange)="onFinanceChange($event)">
+              <option [ngValue]="-1">-- Select Finance --</option>
+              <option [ngValue]="1">Finance Year</option>
+              <option [ngValue]="2">Quarter-1</option>
+              <option [ngValue]="3">Quarter-2</option>
+              <option [ngValue]="4">Quarter-3</option>
+              <option [ngValue]="5">Quarter-4</option>
+            </select>
+
+            <mat-icon class="finance-caret">keyboard_arrow_down</mat-icon>
+          </div>
+        </div>
+
+        
       </div>
 
       <!-- ACTION BUTTONS -->

@@ -1,0 +1,508 @@
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MAT_DATE_LOCALE, MatNativeDateModule, DateAdapter } from '@angular/material/core';
+import { environment } from '../../../../environments/environment';
+import { DataProviderService } from '../../../service/data-provider.service';
+import { MyDateAdapter } from '../../../classes/my-date-adapter';
+
+interface NamedUser {
+  userId: number;
+  name: string;
+}
+
+interface SummaryRow {
+  addedBy: number;
+  addedByName: string;
+  totalRequest: number;
+  amount: number;
+  approvedCount: number;
+  pendingCount: number;
+  rejectedCount: number;
+  approvedAmount: number;
+  pendingAmount: number;
+  rejectedAmount: number;
+}
+
+// subordinates.loginType: 1 = CGM & Admin, 2 = Director, 3 = TL, 4 = Executive
+type LoginLevel = 1 | 2 | 3 | 4;
+
+@Component({
+  selector: 'app-reimbursement-summary',
+  standalone: true,
+  imports: [CommonModule, FormsModule, MatIconModule, MatDatepickerModule, MatNativeDateModule],
+  templateUrl: './reimbursement-summary.html',
+  styleUrl: './reimbursement-summary.scss',
+  providers: [
+    { provide: DateAdapter, useClass: MyDateAdapter },
+    { provide: MAT_DATE_LOCALE, useValue: 'en-GB' },
+  ],
+})
+export class ReimbursementSummary implements OnInit {
+  rows: SummaryRow[] = [];
+  loading = false;
+  isPanelVisible = true;
+
+  // pagination (1-based, client side)
+  currentPage = 1;
+  recordsPerPage: number = environment.recordsPerPage;
+
+  // filter form values
+  dateFromQuery: Date | null = null;
+  dateToQuery: Date | null = null;
+  selAddedBy = -1; // -1 All, -2 Self, or user id (Director / TL / Executive, depending on level)
+  selTl = -1; // -1 All, or TL id          (level 1 only)
+  selExec = -1; // -1 All, or Executive id  (level 1 and 2)
+
+  // applied values
+  dateFrom = '';
+  dateTo = '';
+
+  maxDate: Date = new Date();
+
+  userId: number | null = null;
+  isSystemAdmin = false;
+  level: LoginLevel = 4;
+
+  // ids from login subordinates
+  private dids: number[] = [];
+  private tlids: number[] = [];
+  private eids: number[] = [];
+  private teamIds: number[] = []; // everyone below
+  private addedByIds: number[] = []; // direct reports (Added By dropdown)
+
+  // team tree (userId -> user, userId -> direct reports)
+  private usersById = new Map<number, NamedUser>();
+  private childrenOf = new Map<number, number[]>();
+
+  // dropdown lists
+  addedByUsers: NamedUser[] = [];
+  tlUsers: NamedUser[] = [];
+  execUsers: NamedUser[] = [];
+
+  sortColumn = '';
+  sortDirection: 'asc' | 'desc' = 'asc';
+
+  columns = [
+    { key: 'addedByName', label: 'User', num: false },
+    { key: 'totalRequest', label: 'Total Request', num: true },
+    { key: 'amount', label: 'Amount', num: true },
+    { key: 'approvedCount', label: 'Approved Count', num: true },
+    { key: 'pendingCount', label: 'Pending Count', num: true },
+    { key: 'rejectedCount', label: 'Rejected Count', num: true },
+    { key: 'approvedAmount', label: 'Approved Amount', num: true },
+    { key: 'pendingAmount', label: 'Pending Amount', num: true },
+    { key: 'rejectedAmount', label: 'Rejected Amount', num: true },
+  ];
+
+  constructor(
+    private dataProvider: DataProviderService,
+    private router: Router,
+    @Inject(PLATFORM_ID) private platformId: Object,
+  ) {
+    this.maxDate.setHours(0, 0, 0, 0);
+  }
+
+  ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      this.userId = Number(sessionStorage.getItem('userId')) || null;
+      this.isSystemAdmin = sessionStorage.getItem('isAdmin') === 'Y';
+
+      const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
+      this.dids = sub.dids || [];
+      this.tlids = sub.tlids || [];
+      this.eids = sub.eids || [];
+      this.teamIds = [...this.dids, ...this.tlids, ...this.eids];
+
+      const lt = Number(sub.loginType);
+      this.level = (lt >= 1 && lt <= 4 ? lt : 4) as LoginLevel;
+      if (this.isSystemAdmin) {
+        this.level = 1; // Admin is treated as CGM & Admin
+      }
+
+      // Added By dropdown: 1 -> Directors, 2 -> TLs, 3 -> Executives
+      this.addedByIds = this.level === 1 ? this.dids : this.level === 2 ? this.tlids : this.level === 3 ? this.eids : [];
+    }
+
+    this.loadTeamTree();
+    this.loadSummary();
+  }
+
+  togglePanel(): void {
+    this.isPanelVisible = !this.isPanelVisible;
+  }
+
+  // ===================== DROPDOWN VISIBILITY =====================
+  get showAddedBy(): boolean {
+    return this.level <= 3; // CGM & Admin, Director, TL
+  }
+  get showTl(): boolean {
+    return this.level === 1; // CGM & Admin
+  }
+  get showExec(): boolean {
+    return this.level <= 2; // CGM & Admin, Director
+  }
+  // CGM & Admin see every user on "All"
+  get canSeeAll(): boolean {
+    return this.level === 1;
+  }
+  // when "Self" is picked the child dropdowns do not apply
+  get childDisabled(): boolean {
+    return this.selAddedBy === -2;
+  }
+
+  // ===================== TEAM TREE =====================
+  private loadTeamTree(): void {
+    if (!this.teamIds.length) {
+      return;
+    }
+    this.dataProvider.getReimbursementTeamTree(this.teamIds).subscribe({
+      next: (res: any) => {
+        const rows: any[] = Array.isArray(res?.data) ? res.data : [];
+        this.usersById.clear();
+        this.childrenOf.clear();
+
+        rows.forEach((u) => {
+          if (u?.userId == null) {
+            return;
+          }
+          const id = Number(u.userId);
+          this.usersById.set(id, { userId: id, name: (u.name || '').trim() || `User ${id}` });
+          if (u.reportingId != null) {
+            const parent = Number(u.reportingId);
+            const list = this.childrenOf.get(parent) || [];
+            list.push(id);
+            this.childrenOf.set(parent, list);
+          }
+        });
+
+        this.refreshDropdowns();
+      },
+      error: (err) => console.error('Failed to load team tree', err),
+    });
+  }
+
+  // everyone below a user (any depth)
+  private descendants(rootId: number): Set<number> {
+    const out = new Set<number>();
+    let level = [rootId];
+    while (level.length) {
+      const next: number[] = [];
+      for (const id of level) {
+        for (const c of this.childrenOf.get(id) || []) {
+          if (!out.has(c)) {
+            out.add(c);
+            next.push(c);
+          }
+        }
+      }
+      level = next;
+    }
+    return out;
+  }
+
+  private toUsers(ids: number[]): NamedUser[] {
+    return ids
+      .map((id) => this.usersById.get(id))
+      .filter((u): u is NamedUser => !!u)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  // rebuild the TL and Executive lists from the current selections
+  private refreshDropdowns(): void {
+    this.addedByUsers = this.toUsers(this.addedByIds);
+
+    if (this.selAddedBy === -2) {
+      this.tlUsers = [];
+      this.execUsers = [];
+      return;
+    }
+
+    // TL list: only TLs under the selected Director
+    let tlIds = this.tlids;
+    if (this.selAddedBy > 0) {
+      const under = this.descendants(this.selAddedBy);
+      tlIds = this.tlids.filter((id) => under.has(id));
+    }
+    this.tlUsers = this.toUsers(tlIds);
+
+    // Executive list: under the selected TL, else under the selected Director/TL (Added By), else all
+    let execIds = this.eids;
+    const parent = this.selTl > 0 ? this.selTl : this.selAddedBy > 0 ? this.selAddedBy : 0;
+    if (parent > 0) {
+      const under = this.descendants(parent);
+      execIds = this.eids.filter((id) => under.has(id));
+    }
+    this.execUsers = this.toUsers(execIds);
+  }
+
+  // onAddedByChange(): void {
+  //   this.selTl = -1;
+  //   this.selExec = -1;
+  //   this.refreshDropdowns();
+  // }
+
+  // onTlChange(): void {
+  //   this.selExec = -1;
+  //   this.refreshDropdowns();
+  // }
+
+    onAddedByChange(): void {
+    this.selTl = -1;
+    this.selExec = -1;
+    this.refreshDropdowns();
+    this.onSearch();
+  }
+
+  onTlChange(): void {
+    this.selExec = -1;
+    this.refreshDropdowns();
+    this.onSearch();
+  }
+
+  onExecChange(): void {
+    this.onSearch();
+  }
+
+  // ===================== FILTER -> API PARAMS =====================
+  // most specific dropdown wins: Executive > TL > Added By
+  private buildScope(): { ids: number[] | null; includeTeam: boolean } {
+    const me = this.userId as number;
+
+    if (this.showExec && this.selExec > 0) {
+      return { ids: [this.selExec], includeTeam: false };
+    }
+    if (this.showTl && this.selTl > 0) {
+      return { ids: [this.selTl], includeTeam: true }; // TL + executives under TL
+    }
+    if (this.showAddedBy && this.selAddedBy === -2) {
+      return { ids: [me], includeTeam: false }; // Self
+    }
+    if (this.showAddedBy && this.selAddedBy > 0) {
+      return { ids: [this.selAddedBy], includeTeam: true }; // person + everyone under them
+    }
+
+    // All
+    if (this.canSeeAll) {
+      return { ids: null, includeTeam: false }; // CGM & Admin: every user
+    }
+    return { ids: [me, ...this.teamIds], includeTeam: false }; // self + everyone below
+  }
+
+  loadSummary(): void {
+    this.loading = true;
+    const scope = this.buildScope();
+
+    this.dataProvider
+      .getReimbursementSummary({
+        addedByIds: scope.ids,
+        includeTeam: scope.includeTeam,
+        isAdmin: this.canSeeAll ? 'Y' : 'N',
+        dateFrom: this.dateFrom,
+        dateTo: this.dateTo,
+      })
+      .subscribe({
+        next: (res: any) => {
+          this.rows = (Array.isArray(res?.data) ? res.data : []).map((r: any) => ({
+            ...r,
+            addedByName: r.addedByName || `User ${r.addedBy}`,
+          }));
+          this.currentPage = 1;
+          this.sortColumn = '';
+          this.loading = false;
+        },
+        error: (err) => {
+          console.error('Failed to load summary', err);
+          this.rows = [];
+          this.currentPage = 1;
+          this.loading = false;
+        },
+      });
+  }
+
+  onSearch(): void {
+    this.dateFrom = this.dateFromQuery ? this.formatDateForApi(this.dateFromQuery) : '';
+    this.dateTo = this.dateToQuery ? this.formatDateForApi(this.dateToQuery) : '';
+    this.loadSummary();
+  }
+
+  clearFilters(): void {
+    this.dateFromQuery = null;
+    this.dateToQuery = null;
+    this.selAddedBy = -1;
+    this.selTl = -1;
+    this.selExec = -1;
+    this.refreshDropdowns();
+    this.onSearch();
+  }
+
+  clearDate(which: 'from' | 'to', event: Event): void {
+    event.stopPropagation();
+    if (which === 'from') {
+      this.dateFromQuery = null;
+    } else {
+      this.dateToQuery = null;
+    }
+  }
+
+  // ===================== PAGINATION =====================
+  get totalElements(): number {
+    return this.rows.length;
+  }
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.totalElements / this.recordsPerPage));
+  }
+
+  get startIndex(): number {
+    return (this.currentPage - 1) * this.recordsPerPage;
+  }
+
+  get pagedRows(): SummaryRow[] {
+    return this.rows.slice(this.startIndex, this.startIndex + this.recordsPerPage);
+  }
+
+  get recordSummary(): string {
+    const total = this.totalElements;
+    const start = total === 0 ? 0 : this.startIndex + 1;
+    const end = Math.min(this.currentPage * this.recordsPerPage, total);
+    return `Page ${this.currentPage} of ${this.totalPages}, (${start} - ${end} of ${total} record${total > 1 ? 's' : ''})`;
+  }
+
+  pages(): number[] {
+    const delta = 5;
+    const start = Math.max(1, this.currentPage - delta);
+    const end = Math.min(this.totalPages, this.currentPage + delta);
+    const arr: number[] = [];
+    for (let i = start; i <= end; i++) {
+      arr.push(i);
+    }
+    return arr;
+  }
+
+  goToPage(p: number): void {
+    if (p < 1 || p > this.totalPages || p === this.currentPage) {
+      return;
+    }
+    this.currentPage = p;
+  }
+
+  goToFirstPage(): void {
+    this.goToPage(1);
+  }
+
+  goToLastPage(): void {
+    this.goToPage(this.totalPages);
+  }
+
+  // ===================== TOTALS (all pages) =====================
+  get totals(): Omit<SummaryRow, 'addedBy' | 'addedByName'> {
+    const t = {
+      totalRequest: 0,
+      amount: 0,
+      approvedCount: 0,
+      pendingCount: 0,
+      rejectedCount: 0,
+      approvedAmount: 0,
+      pendingAmount: 0,
+      rejectedAmount: 0,
+    };
+    for (const r of this.rows) {
+      t.totalRequest += Number(r.totalRequest);
+      t.amount += Number(r.amount);
+      t.approvedCount += Number(r.approvedCount);
+      t.pendingCount += Number(r.pendingCount);
+      t.rejectedCount += Number(r.rejectedCount);
+      t.approvedAmount += Number(r.approvedAmount);
+      t.pendingAmount += Number(r.pendingAmount);
+      t.rejectedAmount += Number(r.rejectedAmount);
+    }
+    return t;
+  }
+
+  // ===================== SORT (all rows, then back to page 1) =====================
+  sortData(column: string): void {
+    if (this.sortColumn === column) {
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortColumn = column;
+      this.sortDirection = 'asc';
+    }
+    const dir = this.sortDirection === 'asc' ? 1 : -1;
+    this.rows = [...this.rows].sort((a: any, b: any) => {
+      if (column === 'addedByName') {
+        return a[column].toLowerCase().localeCompare(b[column].toLowerCase()) * dir;
+      }
+      return (Number(a[column]) - Number(b[column])) * dir;
+    });
+    this.currentPage = 1;
+  }
+
+  rowValue(row: any, key: string): any {
+    return row[key];
+  }
+
+  totalValue(key: string): any {
+    return (this.totals as any)[key];
+  }
+
+  isAmountKey(key: string): boolean {
+    return key.toLowerCase().endsWith('amount');
+  }
+
+  back(): void {
+    this.router.navigate(['/reimbursement']);
+  }
+
+  private formatDateForApi(date: Date): string {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+    // ===================== EXPORT =====================
+  async exportToExcel(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId) || this.rows.length === 0) {
+      return;
+    }
+
+    const XLSX = await import('xlsx');
+
+    const header = this.columns.map((c) => c.label);
+    const body = this.rows.map((r: any) => this.columns.map((c) => (c.key === 'addedByName' ? r.addedByName : Number(r[c.key]))));
+    const total = this.columns.map((c) => (c.key === 'addedByName' ? 'Total' : Number(this.totalValue(c.key))));
+
+    // add a serial number column in front
+    const aoa: any[][] = [['#', ...header], ...body.map((row, i) => [i + 1, ...row]), ['', ...total]];
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+    // column widths
+    ws['!cols'] = [{ wch: 6 }, ...this.columns.map((c) => ({ wch: c.key === 'addedByName' ? 28 : 18 }))];
+
+    // 2-decimal format on amount columns (data rows + total row)
+    const lastRow = aoa.length - 1;
+    this.columns.forEach((c, idx) => {
+      if (!this.isAmountKey(c.key)) {
+        return;
+      }
+      const col = idx + 1; // +1 for the # column
+      for (let r = 1; r <= lastRow; r++) {
+        const cell = ws[XLSX.utils.encode_cell({ r, c: col })];
+        if (cell) {
+          cell.z = '#,##0.00';
+        }
+      }
+    });
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Reimbursement Summary');
+
+    const stamp = this.formatDateForApi(new Date());
+    XLSX.writeFile(wb, `Reimbursement_Summary_${stamp}.xlsx`);
+  }
+}

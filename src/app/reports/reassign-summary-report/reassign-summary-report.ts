@@ -79,6 +79,8 @@ export class ReassignSummaryReport implements OnInit {
   fromDate: Date | null = null;
   toDate: Date | null = null;
 
+  financeType = -1;
+
   selectedTaskCategory = '';
   selectedClientId = 0;
   selectedUserId = 0;
@@ -89,7 +91,7 @@ export class ReassignSummaryReport implements OnInit {
   exportingExcel = false;
   filteredUsers: AssignedUser[] = [];
 
-    // Permissions
+  // Permissions
   addPer = 'N';
   editPer = 'N';
   deletePer = 'N';
@@ -108,9 +110,7 @@ export class ReassignSummaryReport implements OnInit {
     this.sessionService.clearOtherSessions(this.filterKey);
     const s = this.sessionService.getItem(this.filterKey);
 
-        if (isPlatformBrowser(this.platformId)) {
-      // this.userId = Number(sessionStorage.getItem('userId')) || 0;
-
+    if (isPlatformBrowser(this.platformId)) {
       const storedModules = sessionStorage.getItem('selectedModuleDetail');
       if (storedModules) {
         try {
@@ -146,23 +146,6 @@ export class ReassignSummaryReport implements OnInit {
     this.loadDepartments();
   }
 
-  // getReassignSummaryReport(): void {
-  //   const formattedFromDate = this.fromDate ? (this.datePipe.transform(this.fromDate, 'yyyy-MM-dd') ?? undefined) : undefined;
-
-  //   const formattedToDate = this.toDate ? (this.datePipe.transform(this.toDate, 'yyyy-MM-dd') ?? undefined) : undefined;
-
-  //   this.dataprovider.getOldUserTaskCount(this.page, this.size, formattedFromDate, formattedToDate, this.searchQuery.trim()).subscribe({
-  //     next: (response) => {
-  //       this.apiResponse = response;
-  //       this.rows = response?.content ?? [];
-  //     },
-  //     error: (error) => {
-  //       console.error('Error fetching old user task count:', error);
-  //       this.rows = [];
-  //     },
-  //   });
-  // }
-
   getReassignSummaryReport(): void {
     const formattedFromDate = this.fromDate ? (this.datePipe.transform(this.fromDate, 'yyyy-MM-dd') ?? undefined) : undefined;
 
@@ -181,41 +164,76 @@ export class ReassignSummaryReport implements OnInit {
     });
   }
 
-  // loadDepartments(): void {
-  //   const userId = this.selectedUserId || undefined;
-  //   const username = this.searchQuery.trim();
+  onFinanceChange(type: number): void {
+    this.financeType = Number(type);
 
-  //   this.dataprovider.getReassignSummaryReportDepartments(userId, username).subscribe({
-  //     next: (response: any[]) => {
-  //       this.departments = (response ?? [])
-  //         .map((item: any) => ({
-  //           departmentId: Number(item.departmentId),
-  //           name: item.name,
-  //         }))
-  //         .filter((department: Department) => Number.isInteger(department.departmentId) && department.departmentId > 0)
-  //         .sort((a, b) => a.name.localeCompare(b.name));
+    if (this.financeType === -1) {
+      this.fromDate = null;
+      this.toDate = null;
+    } else {
+      const dates = this.getFromDateToDate(this.financeType);
 
-  //       const availableIds = new Set(this.departments.map((department) => department.departmentId));
+      this.fromDate = dates[0];
+      this.toDate = dates[1];
+    }
 
-  //       const oldSelection = [...this.selectedDepartmentIds];
+    // Reset pagination
+    this.currentPage = 1;
+    this.page = 0;
 
-  //       this.selectedDepartmentIds = oldSelection.filter((id) => availableIds.has(id));
+    // Save updated filters and reload report
+    this.saveFilterState();
+    this.getReassignSummaryReport();
+  }
 
-  //       this.saveFilterState();
+  private getFromDateToDate(type: number): [Date, Date] {
+    const now = new Date();
 
-  //       if (oldSelection.length !== this.selectedDepartmentIds.length) {
-  //         this.currentPage = 1;
-  //         this.page = 0;
-  //         this.getReassignSummaryReport();
-  //       }
-  //     },
-  //     error: (error) => {
-  //       console.error('Error loading departments:', error);
-  //       this.departments = [];
-  //       this.selectedDepartmentIds = [];
-  //     },
-  //   });
-  // }
+    // Determine current financial year's starting year.
+    const financialYearStart = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+
+    let startDate: Date;
+    let endDate: Date;
+
+    switch (type) {
+      // Finance Year: April to March
+      case 1:
+        startDate = new Date(financialYearStart, 3, 1);
+        endDate = new Date(financialYearStart + 1, 2, 31);
+        break;
+
+      // Quarter-1: April to June
+      case 2:
+        startDate = new Date(financialYearStart, 3, 1);
+        endDate = new Date(financialYearStart, 5, 30);
+        break;
+
+      // Quarter-2: July to September
+      case 3:
+        startDate = new Date(financialYearStart, 6, 1);
+        endDate = new Date(financialYearStart, 8, 30);
+        break;
+
+      // Quarter-3: October to December
+      case 4:
+        startDate = new Date(financialYearStart, 9, 1);
+        endDate = new Date(financialYearStart, 11, 31);
+        break;
+
+      // Quarter-4: January to March
+      case 5:
+        startDate = new Date(financialYearStart + 1, 0, 1);
+        endDate = new Date(financialYearStart + 1, 2, 31);
+        break;
+
+      default:
+        startDate = new Date();
+        endDate = new Date();
+        break;
+    }
+
+    return [startDate, endDate];
+  }
 
   loadDepartments(): void {
     this.dataprovider.getReassignSummaryReportDepartments().subscribe({
@@ -373,6 +391,7 @@ export class ReassignSummaryReport implements OnInit {
     this.searchQuery = '';
     this.search = '';
     this.userSearchText = '';
+    this.financeType = -1;
     this.selectedUserId = 0;
 
     this.fromDate = null;

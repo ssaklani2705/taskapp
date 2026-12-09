@@ -28,7 +28,6 @@
             <button type="button" class="search-button" (click)="fromPicker.open()" title="Select date">
               <mat-icon>calendar_today</mat-icon>
             </button>
-            <!-- <mat-datepicker #fromPicker></mat-datepicker> -->
             <mat-datepicker #fromPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
           </div>
         </div>
@@ -42,6 +41,20 @@
             </button>
             <!-- <mat-datepicker #toPicker></mat-datepicker> -->
             <mat-datepicker #toPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
+          </div>
+        </div>
+
+        <div class="search-field">
+          <label>Finance</label>
+          <div class="status-dropdown">
+            <select class="dropdown-btn finance-dropdown" [(ngModel)]="financeType" (ngModelChange)="onFinanceChange($event)">
+              <option [ngValue]="-1">--Select--</option>
+              <option [ngValue]="1">Finance Year</option>
+              <option [ngValue]="2">Quarter-1</option>
+              <option [ngValue]="3">Quarter-2</option>
+              <option [ngValue]="4">Quarter-3</option>
+              <option [ngValue]="5">Quarter-4</option>
+            </select>
           </div>
         </div>
 

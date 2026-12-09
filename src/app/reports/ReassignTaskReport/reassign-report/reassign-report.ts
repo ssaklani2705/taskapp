@@ -75,7 +75,10 @@ export class ReassignReport implements OnInit {
   selectedTaskCategory = '';
   selectedClientId = 0;
   selectedUserId = 0;
-    // Permissions
+
+  financeType = -1;
+
+  // Permissions
   addPer = 'N';
   editPer = 'N';
   deletePer = 'N';
@@ -101,7 +104,7 @@ export class ReassignReport implements OnInit {
     this.selectedTaskCatId = Number(this.selectedTaskCategory) || 0;
     const s = this.sessionService.getItem(this.filterKey);
 
-        if (isPlatformBrowser(this.platformId)) {
+    if (isPlatformBrowser(this.platformId)) {
       // this.userId = Number(sessionStorage.getItem('userId')) || 0;
 
       const storedModules = sessionStorage.getItem('selectedModuleDetail');
@@ -184,6 +187,77 @@ export class ReassignReport implements OnInit {
     this.page = 0;
     this.saveFilterState();
     this.getReassignReport();
+  }
+
+  onFinanceChange(type: number): void {
+    this.financeType = Number(type);
+
+    if (this.financeType === -1) {
+      this.fromDate = null;
+      this.toDate = null;
+    } else {
+      const dates = this.getFromDateToDate(this.financeType);
+
+      this.fromDate = dates[0];
+      this.toDate = dates[1];
+    }
+
+    // Reset pagination
+    this.currentPage = 1;
+    this.page = 0;
+
+    // Save updated filters and reload report
+    this.saveFilterState();
+    this.getReassignReport();
+  }
+
+  private getFromDateToDate(type: number): [Date, Date] {
+    const now = new Date();
+
+    // Determine current financial year's starting year.
+    const financialYearStart = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+
+    let startDate: Date;
+    let endDate: Date;
+
+    switch (type) {
+      // Finance Year: April to March
+      case 1:
+        startDate = new Date(financialYearStart, 3, 1);
+        endDate = new Date(financialYearStart + 1, 2, 31);
+        break;
+
+      // Quarter-1: April to June
+      case 2:
+        startDate = new Date(financialYearStart, 3, 1);
+        endDate = new Date(financialYearStart, 5, 30);
+        break;
+
+      // Quarter-2: July to September
+      case 3:
+        startDate = new Date(financialYearStart, 6, 1);
+        endDate = new Date(financialYearStart, 8, 30);
+        break;
+
+      // Quarter-3: October to December
+      case 4:
+        startDate = new Date(financialYearStart, 9, 1);
+        endDate = new Date(financialYearStart, 11, 31);
+        break;
+
+      // Quarter-4: January to March
+      case 5:
+        startDate = new Date(financialYearStart + 1, 0, 1);
+        endDate = new Date(financialYearStart + 1, 2, 31);
+        break;
+
+      default:
+        startDate = new Date();
+        endDate = new Date();
+        break;
+    }
+
+    return [startDate, endDate];
   }
 
   goToPage(pageNumber: number): void {
@@ -376,6 +450,9 @@ export class ReassignReport implements OnInit {
 
     this.filteredUsers = [];
     this.showUserDropdown = false;
+
+    this.financeType = -1;
+
     // paging
     this.currentPage = 1;
     this.page = 0;

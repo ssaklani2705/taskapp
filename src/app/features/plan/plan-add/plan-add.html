@@ -139,7 +139,7 @@
               [(ngModel)]="plan.description"
               name="description"
               required
-              minlength="5"
+              
               maxlength="250"
               rows="4"
               #descriptionCtrl="ngModel"
@@ -147,7 +147,7 @@
 
             <div class="user-error" *ngIf="descriptionCtrl.invalid && descriptionCtrl.touched">
               <span *ngIf="descriptionCtrl.errors?.['required']">Description is required</span>
-              <span *ngIf="descriptionCtrl.errors?.['minlength']">Minimum 5 characters required</span>
+              <!-- <span *ngIf="descriptionCtrl.errors?.['minlength']">Minimum 5 characters required</span> -->
             </div>
           </div>
         </div>

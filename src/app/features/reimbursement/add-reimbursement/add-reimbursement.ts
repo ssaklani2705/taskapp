@@ -10,6 +10,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MAT_DATE_LOCALE, MatNativeDateModule, DateAdapter } from '@angular/material/core';
 import { DataProviderService } from '../../../service/data-provider.service';
 import { MyDateAdapter } from '../../../classes/my-date-adapter';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-reimbursement-add',
@@ -66,15 +67,41 @@ export class ReimbursementAdd implements OnInit {
   private createForm(): void {
     this.form = this.fb.group({
       date: [new Date(), Validators.required],
-      amount: ['', [Validators.required, Validators.pattern(/^\d{1,4}(\.\d{1,2})?$/), Validators.min(0.01), Validators.max(9999.99)]],
+      // amount: ['', [Validators.required, Validators.pattern(/^\d{1,4}(\.\d{1,2})?$/), Validators.min(0.01), Validators.max(9999.99)]],
+      amount: ['', [
+  Validators.required,
+  Validators.min(0.01),
+  // Validators.max(9999.99)
+]],
       remarks: ['', Validators.maxLength(500)],
       status: [1, Validators.required],   // <-- add
     });
   }
 
+  private readSubordinates() {
+  const fallback = { loginType: 4, dids: [] as number[], tlids: [] as number[], eids: [] as number[] };
+  try {
+    const raw = sessionStorage.getItem('subordinates');
+    const parsed = raw ? JSON.parse(raw) : null;
+    return {
+      loginType: parsed?.loginType ?? fallback.loginType,
+      dids: parsed?.dids ?? [],
+      tlids: parsed?.tlids ?? [],
+      eids: parsed?.eids ?? [],
+    };
+  } catch {
+    return fallback;
+  }
+}
+teamIds: number[] = [];
+loginType = 4;
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       this.addedBy = sessionStorage.getItem('userId');
+     const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
+         this.loginType = Number(sub.loginType ?? 4);
+
+    this.teamIds = [...(sub.dids || []), ...(sub.tlids || []), ...(sub.eids || [])];
     }
 
     // edit-reimbursement/:reimbursementId  -> update mode
@@ -179,63 +206,161 @@ export class ReimbursementAdd implements OnInit {
   }
 
   // ===================== SUBMIT (ADD + UPDATE) =====================
-  onSubmit(): void {
-    if (this.isSubmitting) {
-      return;
-    }
+//   onSubmit(): void {
+//     if (this.isSubmitting) {
+//       return;
+//     }
 
-    this.form.markAllAsTouched();
+//     this.form.markAllAsTouched();
 
-    // file is mandatory only when adding; on update it is optional (keeps the current file)
-    this.fileError = '';
-    if (!this.isEditMode && !this.selectedFile) {
-      this.fileError = 'Attachment (pdf or image) is required';
-    }
+//     // file is mandatory only when adding; on update it is optional (keeps the current file)
+//     this.fileError = '';
+//     if (!this.isEditMode && !this.selectedFile) {
+//       this.fileError = 'Attachment (pdf or image) is required';
+//     }
 
-    if (this.form.invalid || this.fileError) {
-      return;
-    }
+//     if (this.form.invalid || this.fileError) {
+//       return;
+//     }
 
-    this.isSubmitting = true;
+//     this.isSubmitting = true;
 
-    const v = this.form.value;
-    const formData = new FormData();
+//     const v = this.form.value;
+//     const formData = new FormData();
 
-    if (this.isEditMode) {
-      formData.append('reimbursementId', String(this.reimbursementId)); // presence = update
-    }
-    formData.append('amount', String(v.amount).trim());
-    formData.append('date', this.formatDateForApi(v.date));
-    formData.append('remarks', (v.remarks || '').trim());
-    formData.append('addedBy', String(this.addedBy));
 
-    if (this.selectedFile) {
-      formData.append('file', this.selectedFile);
-    }
+//     if (this.isEditMode) {
+//       formData.append('reimbursementId', String(this.reimbursementId)); // presence = update
+//     }
+//     formData.append('amount', String(v.amount).trim());
+//     formData.append('date', this.formatDateForApi(v.date));
+//     formData.append('remarks', (v.remarks || '').trim());
+//     formData.append('addedBy', String(this.addedBy));
+//     formData.append('loginType', String(this.loginType));
 
-    if (this.isEditMode) {
-      formData.append('status', String(v.status));   // <-- add: edit only
-    }
+//     // Send loginType to backend
+//   // formData.append('loginType', String(loginType));
 
-    this.dataProvider.saveReimbursement(formData).subscribe({
-      next: (res: any) => {
-        this.isSubmitting = false;
+//     if (this.selectedFile) {
+//       formData.append('file', this.selectedFile);
+//     }
 
-        if (res?.success === false) {
-          alert(res.message || 'Operation failed.');
-          return;
-        }
+//     if (this.isEditMode) {
+//       formData.append('status', String(v.status));   // <-- add: edit only
+//     }
 
-        alert(this.isEditMode ? 'Reimbursement updated successfully!' : 'Reimbursement saved successfully!');
-        this.backToIndexPage();
-      },
-      error: (err) => {
-        this.isSubmitting = false;
-        console.error('Save reimbursement error:', err);
-        alert(err?.error?.message || (this.isEditMode ? 'Failed to update reimbursement.' : 'Failed to save reimbursement.'));
-      },
-    });
+//     // this.dataProvider.saveReimbursement(formData).subscribe({
+//     //   next: (res: any) => {
+//     //     this.isSubmitting = false;
+
+//     //     if (res?.success === false) {
+//     //       alert(res.message || 'Operation failed.');
+//     //       return;
+//     //     }
+
+//     //     alert(this.isEditMode ? 'Reimbursement updated successfully!' : 'Reimbursement saved successfully!');
+//     //     this.backToIndexPage();
+//     //   },
+//     //   error: (err) => {
+//     //     this.isSubmitting = false;
+//     //     console.error('Save reimbursement error:', err);
+//     //     alert(err?.error?.message || (this.isEditMode ? 'Failed to update reimbursement.' : 'Failed to save reimbursement.'));
+//     //   },
+//     // });
+//   this.dataProvider.saveReimbursement(formData).subscribe({
+//   next: (res: any) => {
+//     this.isSubmitting = false;
+
+//     if (res?.success === false) {
+//       Swal.fire('Error', res.message || 'Operation failed.', 'error');
+//       return;
+//     }
+
+//     Swal.fire(
+//       'Success',
+//       res?.message || (this.isEditMode ? 'Reimbursement updated successfully!' : 'Reimbursement saved successfully!'),
+//       'success',
+//     );
+//     this.backToIndexPage();
+//   },
+//   error: (err) => {
+//     this.isSubmitting = false;
+//     console.error('Save reimbursement error:', err);
+//     Swal.fire(
+//       'Error',
+//       err?.error?.message || (this.isEditMode ? 'Failed to update reimbursement.' : 'Failed to save reimbursement.'),
+//       'error',
+//     );
+//   },
+// });
+//   }
+
+onSubmit(): void {
+  if (this.isSubmitting) {
+    return;
   }
+
+  this.form.markAllAsTouched();
+
+  // file is mandatory only when adding; on update it is optional (keeps the current file)
+  this.fileError = '';
+  if (!this.isEditMode && !this.selectedFile) {
+    this.fileError = 'Attachment (pdf or image) is required';
+  }
+
+  if (this.form.invalid || this.fileError) {
+    return;
+  }
+
+  this.isSubmitting = true;
+
+  const v = this.form.value;
+  const formData = new FormData();
+
+  if (this.isEditMode) {
+    formData.append('reimbursementId', String(this.reimbursementId)); // presence = update
+  }
+  formData.append('amount', String(v.amount).trim());
+  formData.append('date', this.formatDateForApi(v.date));
+  formData.append('remarks', (v.remarks || '').trim());
+  formData.append('addedBy', String(this.addedBy));
+  formData.append('loginType', String(this.loginType));
+
+  if (this.selectedFile) {
+    formData.append('file', this.selectedFile);
+  }
+
+  if (this.isEditMode) {
+    formData.append('status', String(v.status)); // edit only
+  }
+
+  this.dataProvider.saveReimbursement(formData).subscribe({
+    next: (res: any) => {
+      this.isSubmitting = false;
+
+      if (res?.success === false) {
+        Swal.fire('Error', res.message || 'Operation failed.', 'error');
+        return;
+      }
+
+      Swal.fire(
+        'Success',
+        res?.message || (this.isEditMode ? 'Reimbursement updated successfully!' : 'Reimbursement saved successfully!'),
+        'success',
+      );
+      this.backToIndexPage();
+    },
+    error: (err) => {
+      this.isSubmitting = false;
+      console.error('Save reimbursement error:', err);
+      Swal.fire(
+        'Error',
+        err?.error?.message || (this.isEditMode ? 'Failed to update reimbursement.' : 'Failed to save reimbursement.'),
+        'error',
+      );
+    },
+  });
+}
 
   // ===================== RESET / NAVIGATION =====================
   onReset(): void {

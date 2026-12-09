@@ -95,6 +95,9 @@ interface Client {
   userId: number;
   regdate: string;
   moddate: string;
+
+  crmFlag: number | string;
+  accountsFlag: number | string;
 }
 
 @Component({
@@ -154,6 +157,9 @@ export class ClientIndex {
 
   selectedGstFlag: string = '';
   selectedTaxFlag: string = '';
+
+  // selectedCrmFlag: string = '';
+  // SelectedAccountsFlag: string = '';
 
   gstFlag: number | null = null;
   taxFlag: number | null = null;
@@ -779,7 +785,7 @@ export class ClientIndex {
             <p>${res.message || 'Some clients could not be uploaded.'}</p>
 
             <p>
-              Failed records have been exported.
+              Failed records have been exported. Please refer to the last column of the downloaded file for the failure reasons.
             </p>
 
             <a
@@ -867,51 +873,118 @@ export class ClientIndex {
           }
 
           const exportData = allClients.map((client: any, index: number) => {
+            // const row: any = {
+            //   'Sr. No.': index + 1,
+
+            //   // 'Client ID': client.clientId ?? '',
+            //   'Client Name': client.name || '',
+            //   'Client Code(Tally)': client.code || '',
+
+            //   PAN: client.pan || '',
+            //   TAN: client.tan || '',
+
+            //   'GST Applicable': Number(client.gstFlag) === 1 ? 'Yes' : 'No',
+            //   'GST Number': client.gstNo || '',
+            //   'TDS Applicable': Number(client.taxFlag) === 1 ? 'Yes' : 'No',
+
+            //   State: client.stateName || '',
+
+            //   'Address Line 1': client.addressLine1 || '',
+            //   'Address Line 2': client.addressLine2 || '',
+            //   City: client.city || '',
+            //   Pincode: client.pincode || '',
+            //   Location: client.location || '',
+
+            //   'Contact Name': client.contactName || '',
+            //   'Contact Email': client.contactEmail || '',
+
+            //   'Start Date': client.startDate || '',
+            //   Outstanding: client.outstanding ?? '',
+
+            //   'Plan Name': client.planName || '',
+
+            //   'Last Election Date': client.lastElection || '',
+            //   'Co-op Date': client.coopDate || '',
+            //   'Next Election Due Date': client.nextElectionDue || '',
+            //   'Society Registration Date': client.societyDate || '',
+            //   'Society Registration No.': client.registrationNo || '',
+            //   'No. of Members': client.noOfMembers ?? '',
+
+            //   CRM: Number(client.crmFlag) === 1 ? 'Yes' : 'No',
+            //   'CRM - TL': client.crmTlName || '',
+            //   'CRM - Executive': client.crmExecutiveName || '',
+            //   Accounts: Number(client.accountsFlag) === 1 ? 'Yes' : 'No',
+            //   'Accounts - TL': client.accTlName || '',
+            //   'Accounts - Executive': client.accExecutiveName || '',
+            // };
+
+            // // Committee Member Details
+            // for (let i = 1; i <= 19; i++) {
+            //   let designation = '';
+
+            //   if (i === 1) {
+            //     designation = 'Chairman';
+            //   } else if (i === 2) {
+            //     designation = 'Secretary';
+            //   } else if (i === 3) {
+            //     designation = 'Treasurer';
+            //   } else {
+            //     designation = `Committee Member - ${i - 3}`;
+            //   }
+
+            //   row[`${designation} - Name`] = client[`contactName${i}`] || '';
+
+            //   row[`${designation} - Flat No`] = client[`contactFlat${i}`] || '';
+
+            //   row[`${designation} - Mobile`] = client[`contactMobile${i}`] || '';
+
+            //   row[`${designation} - Email Id`] = client[`contactEmail${i}`] || '';
+            // }
+
+            // row['CC Email'] = client.emails || '';
+            // row['Status'] = this.getStatusLabel(client.status);
+
             const row: any = {
+              // 1. Basic Details
               'Sr. No.': index + 1,
+              'Plan*': client.planName || '',
+              'Start Date (DD-MM-YYYY)*': client.startDate || '',
 
-              // 'Client ID': client.clientId ?? '',
-              'Client Name': client.name || '',
-              'Client Code': client.code || '',
+              // 2. Available Services
+              'CRM Applicable (Yes/No)*': Number(client.crmFlag) === 1 ? 'Yes' : 'No',
+              'Accounts Applicable (Yes/No)*': Number(client.accountsFlag) === 1 ? 'Yes' : 'No',
 
-              PAN: client.pan || '',
-              TAN: client.tan || '',
-
-              'GST Applicable': Number(client.gstFlag) === 1 ? 'Yes' : 'No',
-              'GST Number': client.gstNo || '',
-              'TDS Applicable': Number(client.taxFlag) === 1 ? 'Yes' : 'No',
-
-              State: client.stateName || '',
-
-              'Address Line 1': client.addressLine1 || '',
-              'Address Line 2': client.addressLine2 || '',
-              City: client.city || '',
-              Pincode: client.pincode || '',
-              Location: client.location || '',
-
-              'Contact Name': client.contactName || '',
-              'Contact Email': client.contactEmail || '',
-
-              'Start Date': client.startDate || '',
-              'Monthly Charge': client.monthlyCharge ?? '',
-              Outstanding: client.outstanding ?? '',
-
-              'Plan Name': client.planName || '',
-
-              'Last Election Date': client.lastElection || '',
-              'Co-op Date': client.coopDate || '',
-              'Next Election Due Date': client.nextElectionDue || '',
-              'Society Registration Date': client.societyDate || '',
-              'Society Registration No.': client.registrationNo || '',
-              'No. of Members': client.noOfMembers ?? '',
-
+              // 3. CRM & Accounts Team Details
               'CRM - TL': client.crmTlName || '',
               'CRM - Executive': client.crmExecutiveName || '',
               'Accounts - TL': client.accTlName || '',
-              'Accounts - Executive': client.accExecutiveName || '',
+              'Accounts Executive': client.accExecutiveName || '',
+
+              // 4. Client Details
+              'Client Name*': client.name || '',
+              'Client Code (Tally)*': client.code || '',
+              'TDS Applicable (Yes/No)*': Number(client.taxFlag) === 1 ? 'Yes' : 'No',
+              'PAN*': client.pan || '',
+              'GST Applicable (Yes/No)*': Number(client.gstFlag) === 1 ? 'Yes' : 'No',
+              'GST Number': client.gstNo || '',
+              'TAN*': client.tan || '',
+
+              // 5. Address Details
+              'Address Line 1*': client.addressLine1 || '',
+              'Address Line 2': client.addressLine2 || '',
+              'City*': client.city || '',
+              'State*': client.stateName || '',
+              'Location*': client.location || '',
+              'Pincode*': client.pincode || '',
+
+              // 6. Contact Details
+              'Society Contact Person Name': client.contactName || '',
+              'Society Contact Person Email': client.contactEmail || '',
+              'Society Contact Person Mobile': client.contactMobile || '',
+              'CC Email': client.emails || '',
             };
 
-            // Committee Member Details
+            // 7. Chairman, Secretary, Treasurer and Committee Members
             for (let i = 1; i <= 19; i++) {
               let designation = '';
 
@@ -922,19 +995,25 @@ export class ClientIndex {
               } else if (i === 3) {
                 designation = 'Treasurer';
               } else {
-                designation = `Committee Member - ${i - 3}`;
+                designation = `Committee Member ${i - 3}`;
               }
 
               row[`${designation} - Name`] = client[`contactName${i}`] || '';
-
               row[`${designation} - Flat No`] = client[`contactFlat${i}`] || '';
-
               row[`${designation} - Mobile`] = client[`contactMobile${i}`] || '';
-
-              row[`${designation} - Email Id`] = client[`contactEmail${i}`] || '';
+              row[`${designation} - Email ID`] = client[`contactEmail${i}`] || '';
             }
 
-            row['CC Email'] = client.emails || '';
+            // 8. Society Election Details
+            row['Last Election Date (DD-MM-YYYY)'] = client.lastElection || '';
+            row['Co-op Date (DD-MM-YYYY)'] = client.coopDate || '';
+            row['Next Election Due Date (DD-MM-YYYY)'] = client.nextElectionDue || '';
+
+            // 9. Other Details
+            row['Outstanding'] = client.outstanding ?? '';
+            row['Society Registration Date (DD-MM-YYYY)'] = client.societyDate || '';
+            row['Society Registration No.'] = client.registrationNo || '';
+            row['No. of Members'] = client.noOfMembers ?? '';
             row['Status'] = this.getStatusLabel(client.status);
 
             return row;
@@ -1119,7 +1198,7 @@ export class ClientIndex {
     },
     {
       key: 'code',
-      label: 'Code',
+      label: 'Client Code(Tally)',
       sortable: true,
     },
     {
@@ -1185,6 +1264,16 @@ export class ClientIndex {
     {
       key: 'taxFlag',
       label: 'TDS Applicable',
+      sortable: true,
+    },
+    {
+      key: 'crmFlag',
+      label: 'CRM',
+      sortable: true,
+    },
+    {
+      key: 'accountsFlag',
+      label: 'Accounts',
       sortable: true,
     },
     {

@@ -190,10 +190,10 @@ export class Sidebar implements OnInit, OnDestroy {
           { moduleId: 14, label: 'Service Master', icon: 'miscellaneous_services', route: '/service-index' },
           { moduleId: 9, label: 'Plan Master', icon: 'event_note', route: '/plan-index' },
           { moduleId: 12, label: 'Holiday Master', icon: 'event', route: '/hodiday-index' },
-          { moduleId: 24, label: 'Reimbursement Master', icon: 'money', route: '/reimbursement-index' },
+          { moduleId: 25, label: 'Setting Master', icon: 'settings', route: '/setting-master' }
         ],
       },
-
+ 
       // MANAGEMENT MENU
       {
         label: 'Management',
@@ -202,19 +202,20 @@ export class Sidebar implements OnInit, OnDestroy {
         children: [
           { moduleId: 23, label: 'Role', icon: 'people', route: '/role-index' },
           { moduleId: 1, label: 'User Management', icon: 'people', route: '/user-management-index' },
-          { moduleId: 8, label: 'Client Master', icon: 'business_center', route: '/client-index' },
+          { moduleId: 8, label: 'Client Management', icon: 'business_center', route: '/client-index' },
         ],
       },
 
       // TASK MANAGEMENT MENU
       {
-        label: 'Task Management',
+        label: 'Activity',
         icon: 'task_alt',
         expanded: false,
         children: [
           { moduleId: 10, label: 'Tasks', icon: 'assignment', route: '/task-index' },
-          { moduleId: 11, label: 'Recurring Master', icon: 'repeat', route: '/recurring-index' },
+          { moduleId: 11, label: 'Recurring Task', icon: 'repeat', route: '/recurring-index' },
           { moduleId: 15, label: 'Generic Recurring', icon: 'autorenew', route: '/generic-recurring-index' },
+          { moduleId: 24, label: 'Reimbursement', icon: 'money', route: '/reimbursement-index' },
         ],
       },
 
@@ -230,6 +231,7 @@ export class Sidebar implements OnInit, OnDestroy {
           { moduleId: 19, label: 'Reassign Summary Report', icon: 'manage_accounts', route: '/reassign-summary-report' },
           { moduleId: 21, label: 'Reopen Report', icon: 'refresh', route: '/reopen-report' },
           { moduleId: 22, label: 'Reopen Summary Report', icon: 'history', route: '/reopen-summary-report' },
+          { moduleId: 26, label: 'Reimbursement Summary', icon: 'money', route: '/reimbursement-summary' }
         ],
       },
 
@@ -429,7 +431,7 @@ export class Sidebar implements OnInit, OnDestroy {
         routes: ['/state-index', '/add-state', '/edit-state', '/view-state'],
       },
       {
-        label: 'Client Master',
+        label: 'Client Management',
         moduleId: 8,
         routes: ['/client-index', '/add-client', '/edit-client', '/view-client'],
       },

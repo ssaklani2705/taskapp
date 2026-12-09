@@ -1,4 +1,3 @@
-
 :host {
   display: block;
   width: 100%;
@@ -18,8 +17,6 @@
   --table-hover: #f8fbfd;
   --danger: #d9534f;
 }
-
-/* ================= PAGE ================= */
 
 .page-container {
   width: 100%;
@@ -41,8 +38,6 @@
   overflow: visible;
 }
 
-/* ================= HEADER ================= */
-
 .page-header {
   min-height: 76px;
   padding: 0 24px;
@@ -61,7 +56,7 @@
   align-items: center;
   gap: 10px;
   color: var(--navy);
-  font-family: "Open Sans", sans-serif !important;
+  font-family: 'Open Sans', sans-serif !important;
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.3px;
@@ -96,8 +91,6 @@ mat-divider {
   border-top-color: var(--border) !important;
 }
 
-/* ================= SEARCH PANEL ================= */
-
 .search-panel {
   width: 100%;
   padding: 20px 24px;
@@ -122,14 +115,12 @@ mat-divider {
 .field-label,
 .field-label-date {
   display: block;
-  // margin-bottom: 7px;
+
   color: var(--navy);
-  font-family: "Open Sans", sans-serif !important;
+  font-family: 'Open Sans', sans-serif !important;
   font-size: 14px;
   font-weight: 700;
 }
-
-/* ================= TASK NAME SEARCH ================= */
 
 .search-wrapper {
   width: 100%;
@@ -137,7 +128,7 @@ mat-divider {
 }
 
 .search-box {
- width: 100%;
+  width: 100%;
   height: 40px;
   display: flex;
   flex-wrap: nowrap !important;
@@ -154,7 +145,7 @@ mat-divider {
 }
 
 .search-input {
-   width: 100%;
+  width: 100%;
   min-width: 0;
   height: 38px;
   padding: 0 12px;
@@ -197,8 +188,6 @@ mat-divider {
   }
 }
 
-/* ================= CLIENT / USER SEARCH ================= */
-
 .client-dropdown-container {
   position: relative;
   width: 100%;
@@ -214,10 +203,12 @@ mat-divider {
   outline: none;
   background: var(--white);
   color: var(--text);
-  font-family: "Open Sans", sans-serif !important;
+  font-family: 'Open Sans', sans-serif !important;
   font-size: 14px;
   box-sizing: border-box;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 
   &::placeholder {
     color: #8296aa;
@@ -259,7 +250,7 @@ mat-divider {
 .client-dropdown-item {
   padding: 10px 14px;
   color: var(--text);
-  font-family: "Open Sans", sans-serif !important;
+  font-family: 'Open Sans', sans-serif !important;
   font-size: 13px;
   cursor: pointer;
   transition: background 0.2s;
@@ -304,8 +295,6 @@ mat-divider {
   }
 }
 
-/* ================= TASK CATEGORY DROPDOWN ================= */
-
 .status-wrapper {
   width: 100%;
   min-width: 0;
@@ -320,7 +309,7 @@ mat-divider {
   border-radius: 4px;
   background: var(--white);
   color: var(--text);
-  font-family: "Open Sans", sans-serif !important;
+  font-family: 'Open Sans', sans-serif !important;
   font-size: 13px;
   outline: none;
   cursor: pointer;
@@ -371,7 +360,7 @@ mat-divider {
     box-shadow: 0 5px 15px rgba(25, 52, 90, 0.12);
     z-index: 9999;
     box-sizing: border-box;
-    font-family: "Open Sans", sans-serif !important;
+    font-family: 'Open Sans', sans-serif !important;
   }
 
   .cat-search {
@@ -384,7 +373,7 @@ mat-divider {
     border-radius: 4px;
     background: var(--white);
     color: var(--text);
-    font-family: "Open Sans", sans-serif !important;
+    font-family: 'Open Sans', sans-serif !important;
     font-size: 13px;
     outline: none;
     box-sizing: border-box;
@@ -419,7 +408,7 @@ mat-divider {
     padding: 6px 10px;
     background: var(--table-header);
     color: var(--navy);
-    font-family: "Open Sans", sans-serif !important;
+    font-family: 'Open Sans', sans-serif !important;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.3px;
@@ -430,7 +419,7 @@ mat-divider {
   .cat-item {
     padding: 8px 10px 8px 18px;
     color: var(--text);
-    font-family: "Open Sans", sans-serif !important;
+    font-family: 'Open Sans', sans-serif !important;
     font-size: 13px;
     font-weight: 400;
     line-height: 1.35;
@@ -463,8 +452,6 @@ mat-divider {
     text-align: center;
   }
 }
-
-/* ================= DATE FILTERS ================= */
 
 .date-filter-wrapper {
   width: 100%;
@@ -502,7 +489,7 @@ mat-divider {
   outline: none;
   background: transparent !important;
   color: #333;
-  font-family: "Open Sans", sans-serif !important;
+  font-family: 'Open Sans', sans-serif !important;
   font-size: 14px;
   box-sizing: border-box;
   cursor: pointer;
@@ -540,8 +527,6 @@ mat-divider {
   }
 }
 
-/* ================= DEPARTMENT DROPDOWN ================= */
-
 .status-dropdown {
   position: relative;
   width: 100%;
@@ -560,7 +545,7 @@ mat-divider {
   border-radius: 4px;
   background: var(--white);
   color: var(--text);
-  font-family: "Open Sans", sans-serif !important;
+  font-family: 'Open Sans', sans-serif !important;
   font-size: 13px;
   text-align: left;
   cursor: pointer;
@@ -583,7 +568,6 @@ mat-divider {
   }
 }
 
-/* Custom dropdown: override Bootstrap dropdown-menu display */
 .status-dropdown .dropdown-menu {
   display: block;
   position: absolute;
@@ -636,13 +620,6 @@ mat-divider {
   text-align: center;
 }
 
-/* ================= ACTION BUTTONS ================= */
-
-
-
-
-/* ================= TABLE SECTION ================= */
-
 .table-section {
   width: 100%;
   padding: 0 20px 20px;
@@ -660,7 +637,7 @@ mat-divider {
 
 .record-summary {
   color: var(--text-muted);
-  font-family: "Open Sans", sans-serif !important;
+  font-family: 'Open Sans', sans-serif !important;
   font-size: 13px;
   line-height: 1.4;
 }
@@ -669,8 +646,6 @@ mat-divider {
   margin-top: 15px;
   border-top: 1px solid var(--border);
 }
-
-/* ================= PAGINATION ================= */
 
 .pagination {
   display: flex;
@@ -688,10 +663,13 @@ mat-divider {
   border-radius: 3px;
   background: var(--white);
   color: var(--text);
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 13px;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
 
   &:hover:not(:disabled):not(.active-pagination) {
     background: var(--primary-blue-light);
@@ -713,8 +691,6 @@ mat-divider {
     font-weight: 700;
   }
 }
-
-/* ================= TABLE ================= */
 
 .table-wrapper {
   width: 100%;
@@ -747,7 +723,7 @@ mat-divider {
   border-collapse: collapse;
   background: var(--white);
   color: var(--text);
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 15px;
 
   th,
@@ -809,9 +785,13 @@ mat-divider {
   }
 
   th:nth-child(6),
-  td:nth-child(6) { min-width: 130px; }                   // Previous User
+  td:nth-child(6) {
+    min-width: 130px;
+  }
   th:nth-child(7),
-  td:nth-child(7) { min-width: 130px; }                   // New User
+  td:nth-child(7) {
+    min-width: 130px;
+  }
 }
 
 .text-left {
@@ -841,8 +821,6 @@ mat-divider {
     font-size: 20px;
   }
 }
-
-/* ================= RESPONSIVE ================= */
 
 @media (max-width: 1200px) {
   .page-container {
@@ -877,8 +855,7 @@ mat-divider {
 }
 
 @media (max-width: 767.98px) {
-
-    .filter-action .go-button,
+  .filter-action .go-button,
   .filter-action .btn-clear {
     width: 76px !important;
     min-width: 76px !important;
@@ -886,7 +863,7 @@ mat-divider {
     flex-basis: 76px !important;
   }
 
-    .filter-action {
+  .filter-action {
     display: flex !important;
     flex-wrap: wrap;
     gap: 10px;
@@ -895,7 +872,7 @@ mat-divider {
 
   .filter-action .go-button,
   .filter-action .btn-clear {
-    flex: 1 1 calc(50% - 5px) !important;   /* two equal halves */
+    flex: 1 1 calc(50% - 5px) !important; /* two equal halves */
     width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
@@ -908,7 +885,7 @@ mat-divider {
   }
 
   .filter-action .btn-export-excel {
-    flex: 1 1 100% !important;   /* Export on its own row below */
+    flex: 1 1 100% !important; /* Export on its own row below */
     width: 100% !important;
     height: 44px;
   }
@@ -1075,14 +1052,9 @@ mat-divider {
   }
 }
 
-
-/* =========================================================
-   FINAL OVERRIDE: Go / Clear equal width on mobile
-   Keep this as the LAST block in styles.scss
-   ========================================================= */
 @media (max-width: 768px) {
   .filter-action {
-    display: flex !important;      /* beats the earlier grid rule */
+    display: flex !important; /* beats the earlier grid rule */
     flex-wrap: wrap;
     gap: 10px;
     width: 100%;
@@ -1090,7 +1062,7 @@ mat-divider {
 
   .filter-action .btn.go-button,
   .filter-action .btn.btn-clear {
-    flex: 1 1 calc(50% - 5px) !important;   /* two equal halves */
+    flex: 1 1 calc(50% - 5px) !important; /* two equal halves */
     width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
@@ -1104,8 +1076,15 @@ mat-divider {
   }
 
   .filter-action .btn.btn-export-excel {
-    flex: 1 1 100% !important;     /* Export on its own full-width row */
+    flex: 1 1 100% !important; /* Export on its own full-width row */
     width: 100% !important;
     height: 44px !important;
   }
+}
+
+.finance-select {
+  height: 40px;
+  padding: 0 11px;
+  appearance: auto;
+  cursor: pointer;
 }

@@ -19,6 +19,26 @@ export interface DashboardMetricDTO {
   taskStatusIds: number[];
 }
 
+export interface ElectionDue {
+  clientId: number;
+  societyName: string;
+  electionDueDate: string;
+}
+
+export interface ClientSummary {
+  totalClients: number;
+  totalMembers: number;
+  totalOutstanding: number;
+  electionMonth: string;
+  elections: ElectionDue[];
+  outstandingList: ClientOutstanding[];
+}
+export interface ClientOutstanding {
+  clientId: number;
+  societyName: string;
+  outstanding: number;
+}
+
 interface ApiTask {
   taskId: number;
 
@@ -178,10 +198,13 @@ export class EmployeeDashboard implements OnInit {
   isAdmin: any;
   userId: any;
   designationName: any;
+  designationId: number | null = 0;
   isHod = '';
   ngOnInit(): void {
     this.username = sessionStorage.getItem('username') || 'Society 123';
     this.designationName = sessionStorage.getItem('designationName')?.trim() || '-';
+ this.designationId = Number(sessionStorage.getItem('designationId')) || null; // add this
+
 
     this.isAdmin = sessionStorage.getItem('isAdmin');
 
@@ -192,6 +215,7 @@ export class EmployeeDashboard implements OnInit {
 
     this.getDashboardClients();
     this.loadDashboard();
+    this.loadClientSummary();
   }
 
 
@@ -630,4 +654,58 @@ export class EmployeeDashboard implements OnInit {
         : [];
     this.saveTaskFilterAndNavigate(taskStatusIds, taskType, fromDate, toDate);
   }
+
+  //New Changes for Client Summary
+readonly clientSummary = signal<ClientSummary | null>(null);
+readonly showElectionModal = signal(false);
+
+// private canViewSummary(): boolean {
+//   const designation = String(this.designationName || '').trim().toUpperCase();
+//   return this.isAdmin === 'Y' || ['CGM', 'DIRECTOR'].includes(designation);
+// }
+
+// designationId = 0;
+
+// 1 = System Admin, 2 = CGM, 3 = Director
+private readonly summaryDesignationIds: number[] = [1, 2, 3];
+
+private canViewSummary(): boolean {
+  return this.designationId !== null
+    && this.summaryDesignationIds.includes(this.designationId);
+}
+
+loadClientSummary(): void {
+  if (!this.canViewSummary()) {
+    return;
+  }
+  this.dataProviderService.getClientSummary(Number(this.userId)).subscribe({
+    next: (res: ClientSummary) => this.clientSummary.set(res),
+    error: (error) => console.error('Error loading client summary:', error),
+  });
+}
+
+openElectionModal(): void {
+  if (this.clientSummary()?.elections.length) {
+    this.showElectionModal.set(true);
+  }
+}
+
+@HostListener('document:keydown.escape')
+closeElectionModal(): void {
+  this.showElectionModal.set(false);
+}
+
+readonly showOutstandingModal = signal(false);
+
+openOutstandingModal(): void {
+  if (this.clientSummary()?.outstandingList.length) {
+    this.showOutstandingModal.set(true);
+  }
+}
+
+@HostListener('document:keydown.escape')
+closeOutstandingModal(): void {
+  this.showOutstandingModal.set(false);
+}
+
 }

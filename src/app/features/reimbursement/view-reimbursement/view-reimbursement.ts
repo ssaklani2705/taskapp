@@ -27,6 +27,7 @@ export class ReimbursementView implements OnInit, OnDestroy {
   previewUrl: SafeUrl | null = null;
   private objectUrl: string | null = null;
   previewLoading = false;
+  transactionHistory: any[] = [];
 
   constructor(
     private dataProvider: DataProviderService,
@@ -71,6 +72,7 @@ export class ReimbursementView implements OnInit, OnDestroy {
         }
 
         this.reimbursement = res.data;
+        this.transactionHistory = res.data.transactionHistory ?? [];
 
         if (this.reimbursement.fileName && this.isImage(this.reimbursement.fileName)) {
           this.loadPreview();
@@ -156,23 +158,23 @@ export class ReimbursementView implements OnInit, OnDestroy {
     this.router.navigate(['/edit-reimbursement', this.reimbursementId]);
   }
 
-  setApproval(status: number): void {
-    const text = status === 1 ? 'approve' : 'reject';
-    if (!confirm(`Are you sure you want to ${text} this reimbursement?`)) {
-      return;
-    }
+  // setApproval(status: number): void {
+  //   const text = status === 1 ? 'approve' : 'reject';
+  //   if (!confirm(`Are you sure you want to ${text} this reimbursement?`)) {
+  //     return;
+  //   }
 
-    this.dataProvider.updateReimbursementApproval(this.reimbursementId, status).subscribe({
-      next: (res: any) => {
-        if (res?.success === false) {
-          alert(res.message || 'Operation failed.');
-          return;
-        }
-        this.loadReimbursement(); // refresh status and buttons
-      },
-      error: (err) => alert(err?.error?.message || 'Operation failed.'),
-    });
-  }
+  //   this.dataProvider.updateReimbursementApproval(this.reimbursementId, status).subscribe({
+  //     next: (res: any) => {
+  //       if (res?.success === false) {
+  //         alert(res.message || 'Operation failed.');
+  //         return;
+  //       }
+  //       this.loadReimbursement(); // refresh status and buttons
+  //     },
+  //     error: (err) => alert(err?.error?.message || 'Operation failed.'),
+  //   });
+  // }
 
   backToIndexPage(): void {
     this.router.navigate(['/reimbursement-index']);

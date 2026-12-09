@@ -1,13 +1,21 @@
+
 <div class="page-content-wrapper">
   <div class="page-content">
     <div class="user-management-container">
+
       <!-- HEADER -->
       <div class="page-header">
         <div class="page-title">
           <mat-icon>receipt_long</mat-icon>
           <span>Reimbursement</span>
 
-          <a type="button" class="collapse-btn" (click)="togglePanel()" [attr.aria-expanded]="isPanelVisible" title="Toggle Search Panel">
+          <a
+            type="button"
+            class="collapse-btn"
+            (click)="togglePanel()"
+            [attr.aria-expanded]="isPanelVisible"
+            title="Toggle Search Panel"
+          >
             @if (isPanelVisible) {
               <i class="fa-solid fa-angle-up"></i>
             } @else {
@@ -25,23 +33,49 @@
       <!-- SEARCH PANEL -->
       <div class="search-panel" *ngIf="isPanelVisible">
         <div class="search-row">
+
           <!-- REMARKS -->
           <div class="search-wrapper">
             <label class="field-label" for="remarksSearch">Remarks</label>
+
             <div class="search-box">
-              <input id="remarksSearch" type="text" class="search-input" placeholder="Search by Remarks" [(ngModel)]="remarksQuery" (keyup.enter)="onSearch()" />
-              <button type="button" class="search-btn" (click)="onSearch()" title="Search">
+              <input
+                id="remarksSearch"
+                type="text"
+                class="search-input"
+                placeholder="Search by Remarks"
+                [(ngModel)]="remarksQuery"
+                (keyup.enter)="onSearch()"
+              />
+
+              <button
+                type="button"
+                class="search-btn"
+                (click)="onSearch()"
+                title="Search"
+              >
                 <i class="fa fa-search"></i>
               </button>
             </div>
           </div>
 
           <!-- DATE FROM -->
-          <div class="filter-wrapper">
-            <label class="field-label">From Date</label>
+          <div class="filter-wrapper date-filter-wrapper">
+            <label class="field-label" for="fromDateInput">From Date</label>
+
             <div class="date-group">
-              <span class="date-icon" (click)="fromPicker.open()"><i class="fa fa-calendar"></i></span>
+              <button
+                type="button"
+                class="date-icon"
+                (click)="fromPicker.open()"
+                aria-label="Open From Date calendar"
+              >
+                <i class="fa fa-calendar"></i>
+              </button>
+
               <input
+                id="fromDateInput"
+                type="text"
                 class="date-input"
                 [matDatepicker]="fromPicker"
                 [(ngModel)]="dateFromQuery"
@@ -51,19 +85,44 @@
                 readonly
                 (click)="fromPicker.open()"
               />
-              <button type="button" class="date-clear" *ngIf="dateFromQuery" (click)="clearDate('from', $event)" title="Clear">
-                <i class="fa fa-times"></i>
-              </button>
-              <mat-datepicker #fromPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
+
+              @if (dateFromQuery) {
+                <button
+                  type="button"
+                  class="date-clear"
+                  (click)="clearDate('from', $event)"
+                  title="Clear From Date"
+                  aria-label="Clear From Date"
+                >
+                  <i class="fa fa-times"></i>
+                </button>
+              }
+
+              <mat-datepicker
+                #fromPicker
+                panelClass="user-date-datepicker"
+                startView="month"
+              ></mat-datepicker>
             </div>
           </div>
 
           <!-- DATE TO -->
-          <div class="filter-wrapper">
-            <label class="field-label">To Date</label>
+          <div class="filter-wrapper date-filter-wrapper">
+            <label class="field-label" for="toDateInput">To Date</label>
+
             <div class="date-group">
-              <span class="date-icon" (click)="toPicker.open()"><i class="fa fa-calendar"></i></span>
+              <button
+                type="button"
+                class="date-icon"
+                (click)="toPicker.open()"
+                aria-label="Open To Date calendar"
+              >
+                <i class="fa fa-calendar"></i>
+              </button>
+
               <input
+                id="toDateInput"
+                type="text"
                 class="date-input"
                 [matDatepicker]="toPicker"
                 [(ngModel)]="dateToQuery"
@@ -74,27 +133,55 @@
                 readonly
                 (click)="toPicker.open()"
               />
-              <button type="button" class="date-clear" *ngIf="dateToQuery" (click)="clearDate('to', $event)" title="Clear">
-                <i class="fa fa-times"></i>
-              </button>
-              <mat-datepicker #toPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
+
+              @if (dateToQuery) {
+                <button
+                  type="button"
+                  class="date-clear"
+                  (click)="clearDate('to', $event)"
+                  title="Clear To Date"
+                  aria-label="Clear To Date"
+                >
+                  <i class="fa fa-times"></i>
+                </button>
+              }
+
+              <mat-datepicker
+                #toPicker
+                panelClass="user-date-datepicker"
+                startView="month"
+              ></mat-datepicker>
             </div>
           </div>
 
           <!-- STATUS -->
           <div class="filter-wrapper">
             <label class="field-label" for="statusSelect">Status</label>
-            <select id="statusSelect" class="status-select" [(ngModel)]="selectedStatus" (change)="onSearch()">
+
+            <select
+              id="statusSelect"
+              class="status-select"
+              [(ngModel)]="selectedStatus"
+              (change)="onSearch()"
+            >
               <option value="">-- All Status --</option>
               <option value="1">Active</option>
-              <option value="2">Inactive</option>
+              <option value="3">Deleted</option>
             </select>
           </div>
 
           <!-- APPROVAL STATUS -->
           <div class="filter-wrapper">
-            <label class="field-label" for="approvalSelect">Approval Status</label>
-            <select id="approvalSelect" class="status-select" [(ngModel)]="selectedApproval" (change)="onSearch()">
+            <label class="field-label" for="approvalSelect">
+              Approval Status
+            </label>
+
+            <select
+              id="approvalSelect"
+              class="status-select"
+              [(ngModel)]="selectedApproval"
+              (change)="onSearch()"
+            >
               <option value="">-- All --</option>
               <option value="0">Pending</option>
               <option value="1">Approved</option>
@@ -102,60 +189,207 @@
             </select>
           </div>
 
-          <!-- ADDED BY (only when the user has a team) -->
-          @if (teamIds.length > 0) {
+          <!-- ADDED BY / USER SEARCHABLE DROPDOWN -->
+          @if (isSystemAdmin || dropdownIds.length > 0) {
             <div class="filter-wrapper">
-              <label class="field-label" for="userSelect">Added By</label>
-              <select id="userSelect" class="status-select" [(ngModel)]="selectedUser" (change)="onSearch()">
-                <option [ngValue]="-1">All</option>
-                <option [ngValue]="-2">Self</option>
-                @for (u of teamUsers; track u.userId) {
-                  <option [ngValue]="u.userId">{{ u.name || 'User ' + u.userId }}</option>
+              <label class="field-label">
+                {{ isSystemAdmin ? 'User' : 'Added By' }}
+              </label>
+
+              <div
+                class="task-category-dropdown"
+                (click)="$event.stopPropagation()"
+              >
+                <button
+                  type="button"
+                  class="cat-trigger"
+                  (click)="toggleUserDropdown()"
+                >
+                  <span class="cat-trigger-text">
+                    {{ selectedUserName }}
+                  </span>
+                  <span class="cat-arrow">▾</span>
+                </button>
+
+                @if (userDropdownOpen) {
+                  <div class="cat-panel">
+                    <input
+                      type="text"
+                      class="cat-search"
+                      placeholder="Search user..."
+                      [(ngModel)]="userSearch"
+                      autocomplete="off"
+                      autofocus
+                    />
+
+                    <div class="cat-list">
+                      <div
+                        class="cat-item"
+                        [class.active]="selectedUser === -1"
+                        (click)="selectUser(-1)"
+                      >
+                        {{ allUsersLabel }}
+                      </div>
+
+                      @if (!isSystemAdmin) {
+                        <div
+                          class="cat-item"
+                          [class.active]="selectedUser === -2"
+                          (click)="selectUser(-2)"
+                        >
+                          Self
+                        </div>
+                      }
+
+                      @for (u of filteredUserOptions; track u.userId) {
+                        <div
+                          class="cat-item"
+                          [class.active]="selectedUser === u.userId"
+                          (click)="selectUser(u.userId)"
+                        >
+                          {{ u.name }}
+                        </div>
+                      } @empty {
+                        <div class="cat-empty">No results found</div>
+                      }
+                    </div>
+                  </div>
                 }
-              </select>
+              </div>
             </div>
           }
 
           <!-- GO + CLEAR -->
           <div class="filter-action">
-            <button type="button" class="go-button" (click)="onSearch()"><i class="fa fa-search"></i> Go</button>
-            <button type="button" class="btn-clear" (click)="clearFilters()" title="Clear Filters">Clear</button>
+            <button
+              type="button"
+              class="go-button"
+              (click)="onSearch()"
+            >
+              <i class="fa fa-search"></i>
+              Go
+            </button>
+
+            <button
+              type="button"
+              class="btn-clear"
+              (click)="clearFilters()"
+              title="Clear Filters"
+            >
+              Clear
+            </button>
           </div>
+
         </div>
       </div>
 
       <!-- TOP SUMMARY + PAGINATION -->
       <div class="table-top-section">
-        <div class="record-summary" role="status" aria-live="polite">{{ recordSummary }}</div>
+        <div class="record-summary" role="status" aria-live="polite">
+          {{ recordSummary }}
+        </div>
 
         <div class="pagination">
-          <button type="button" class="pagination-btn first-btn" (click)="goToFirstPage()" [disabled]="currentPage === 1">« First</button>
-          <button type="button" class="pagination-btn" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹ Prev</button>
-          <button type="button" class="pagination-btn" *ngFor="let p of pages()" (click)="goToPage(p)" [class.active-pagination]="p === currentPage">{{ p }}</button>
-          <button type="button" class="pagination-btn" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next ›</button>
-          <button type="button" class="pagination-btn last-btn" (click)="goToLastPage()" [disabled]="currentPage === totalPages">Last »</button>
+          <button
+            type="button"
+            class="pagination-btn first-btn"
+            (click)="goToFirstPage()"
+            [disabled]="currentPage === 1"
+          >
+            « First
+          </button>
+
+          <button
+            type="button"
+            class="pagination-btn"
+            (click)="goToPage(currentPage - 1)"
+            [disabled]="currentPage === 1"
+          >
+            ‹ Prev
+          </button>
+
+          <button
+            type="button"
+            class="pagination-btn"
+            *ngFor="let p of pages()"
+            (click)="goToPage(p)"
+            [class.active-pagination]="p === currentPage"
+          >
+            {{ p }}
+          </button>
+
+          <button
+            type="button"
+            class="pagination-btn"
+            (click)="goToPage(currentPage + 1)"
+            [disabled]="currentPage === totalPages"
+          >
+            Next ›
+          </button>
+
+          <button
+            type="button"
+            class="pagination-btn last-btn"
+            (click)="goToLastPage()"
+            [disabled]="currentPage === totalPages"
+          >
+            Last »
+          </button>
         </div>
       </div>
 
       <!-- TABLE -->
       <div class="table-container scroll-area" style="--table-min-width: 1000px">
-        <div class="top-scroll" #topScroll (scroll)="tableWrapper.scrollLeft = topScroll.scrollLeft">
+
+        <div
+          class="top-scroll"
+          #topScroll
+          (scroll)="tableWrapper.scrollLeft = topScroll.scrollLeft"
+        >
           <div class="top-scroll-inner"></div>
         </div>
 
-        <div class="table-responsive" #tableWrapper (scroll)="topScroll.scrollLeft = tableWrapper.scrollLeft">
+        <div
+          class="table-responsive"
+          #tableWrapper
+          (scroll)="topScroll.scrollLeft = tableWrapper.scrollLeft"
+        >
           <table class="user-table">
+
             <thead>
               <tr>
                 <th class="serial-column">#</th>
 
-                <th *ngFor="let col of columns" [class.sortable-column]="col.sortable" [class.amount-col]="col.key === 'amount'" (click)="col.sortable && sortData(col.key)">
+                <th
+                  *ngFor="let col of columns"
+                  [class.sortable-column]="col.sortable"
+                  [class.amount-col]="
+                    col.key.toLowerCase() === 'amount' ||
+                    col.label.toLowerCase().includes('amount')
+                  "
+                  (click)="col.sortable && sortData(col.key)"
+                >
                   <div class="column-header">
                     <span>{{ col.label }}</span>
 
                     <span *ngIf="col.sortable" class="sort-icons">
-                      <span [class.sort-active]="sortColumn === col.key && sortDirection === 'asc'">▲</span>
-                      <span [class.sort-active]="sortColumn === col.key && sortDirection === 'desc'">▼</span>
+                      <span
+                        [class.sort-active]="
+                          sortColumn === col.key &&
+                          sortDirection === 'asc'
+                        "
+                      >
+                        ▲
+                      </span>
+
+                      <span
+                        [class.sort-active]="
+                          sortColumn === col.key &&
+                          sortDirection === 'desc'
+                        "
+                      >
+                        ▼
+                      </span>
                     </span>
                   </div>
                 </th>
@@ -165,67 +399,368 @@
             </thead>
 
             <tbody>
+
+              <!-- LOADING -->
               <tr *ngIf="loading">
-                <td [attr.colspan]="columns.length + 2" class="no-records">Loading...</td>
+                <td
+                  [attr.colspan]="columns.length + 2"
+                  class="no-records"
+                >
+                  Loading...
+                </td>
               </tr>
 
+              <!-- NO RECORDS -->
               <tr *ngIf="!loading && list.length === 0">
-                <td [attr.colspan]="columns.length + 2" class="no-records">No records found.</td>
+                <td
+                  [attr.colspan]="columns.length + 2"
+                  class="no-records"
+                >
+                  No records found.
+                </td>
               </tr>
 
-              <tr class="user-row" *ngFor="let row of list; let i = index">
-                <td class="serial-number">{{ startIndex + i + 1 }}</td>
-                <td>{{ row.date | date: 'dd-MM-yyyy' }}</td>
-                <td class="amount-col">{{ row.amount | number: '1.2-2' }}</td>
-                <td><span class="wrap-text">{{ row.remarks || '-' }}</span></td>
+              <!-- DATA ROWS -->
+              <tr
+                class="user-row"
+                *ngFor="let row of list; let i = index"
+              >
+                <td class="serial-number">
+                  {{ startIndex + i + 1 }}
+                </td>
+
+                <td>
+                  {{ row.date | date: 'dd-MM-yyyy' }}
+                </td>
+
+                <!-- AMOUNT: RIGHT ALIGNED -->
+                <td class="amount-col">
+                  {{ row.amount | number: '1.2-2' }}
+                </td>
+
+                <td>
+                  <span class="wrap-text">
+                    {{ row.remarks || '-' }}
+                  </span>
+                </td>
 
                 @if (showAddedBy) {
-                  <td><span class="wrap-text">{{ row.addedByName || '-' }}</span></td>
+                  <td>
+                    <span class="wrap-text">
+                      {{ row.addedByName || '-' }}
+                    </span>
+                  </td>
                 }
 
+                <!-- STATUS -->
                 <td>
-                  <span class="status-badge" [ngClass]="statusClass(row.status)">{{ statusText(row.status) }}</span>
+                  <span
+                    class="status-badge"
+                    [ngClass]="statusClass(row.status)"
+                  >
+                    {{ statusText(row.status) }}
+                  </span>
                 </td>
 
+                <!-- APPROVAL STATUS -->
                 <td>
-                  <span class="status-badge" [ngClass]="approvalClass(row.approvalStatus)">{{ approvalText(row.approvalStatus) }}</span>
+                  @if (canApprove(row)) {
+                    <button
+                      type="button"
+                      class="status-badge pending-dark"
+                      title="Click to approve or reject"
+                      (click)="openApprovalModal(row)"
+                    >
+                      Pending
+                      <i class="fa fa-pen-to-square ms-1"></i>
+                    </button>
+                  } @else if (row.approvalStatus === 0) {
+                    <span class="status-badge pending-light">
+                      Pending
+                    </span>
+                  } @else {
+                    <span
+                      class="status-badge"
+                      [ngClass]="approvalClass(row.approvalStatus)"
+                    >
+                      {{ approvalText(row.approvalStatus) }}
+                    </span>
+
+                    @if (row.approvalRemarks) {
+                      <button
+                        type="button"
+                        class="remarks-icon"
+                        [class.rejected]="row.approvalStatus === 2"
+                        title="View remarks"
+                        aria-label="View remarks"
+                        (click)="openRemarksModal(row)"
+                      >
+                        <i class="fa fa-comment-dots"></i>
+                      </button>
+                    }
+                  }
                 </td>
 
+                <!-- ACTIONS -->
                 <td>
                   <div class="action-buttons">
-                    <a class="action-btn view-btn" title="View" (click)="view(row)"><i class="fa fa-eye"></i></a>
+
+                    <a
+                      class="action-btn view-btn"
+                      title="View"
+                      (click)="view(row)"
+                    >
+                      <i class="fa fa-eye"></i>
+                    </a>
 
                     @if (canEdit(row)) {
-                      <a class="action-btn edit-btn" title="Edit" (click)="edit(row)"><i class="fa fa-pencil"></i></a>
-                    }
-
-                    @if (isApprover && row.approvalStatus === 0) {
-                      <a class="action-btn edit-btn" title="Approve" (click)="setApproval(row, 1)"><i class="fa fa-check-circle"></i></a>
-                      <a class="action-btn delete-btn" title="Reject" (click)="setApproval(row, 2)"><i class="fa fa-times-circle"></i></a>
+                      <a
+                        class="action-btn edit-btn"
+                        title="Edit"
+                        (click)="edit(row)"
+                      >
+                        <i class="fa fa-pencil"></i>
+                      </a>
                     }
 
                     @if (canEdit(row)) {
-                      <a class="action-btn delete-btn" title="Delete" (click)="remove(row)"><i class="fa fa-trash"></i></a>
+                      <a
+                        class="action-btn delete-btn"
+                        title="Delete"
+                        (click)="remove(row)"
+                      >
+                        <i class="fa fa-trash"></i>
+                      </a>
                     }
+
                   </div>
                 </td>
+
               </tr>
             </tbody>
+
           </table>
         </div>
       </div>
 
       <!-- BOTTOM SUMMARY + PAGINATION -->
       <div class="table-bottom-section">
-        <div class="record-summary" role="status" aria-live="polite">{{ recordSummary }}</div>
+        <div class="record-summary" role="status" aria-live="polite">
+          {{ recordSummary }}
+        </div>
+
         <div class="pagination">
-          <button type="button" class="pagination-btn first-btn" (click)="goToFirstPage()" [disabled]="currentPage === 1">« First</button>
-          <button type="button" class="pagination-btn" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹ Prev</button>
-          <button type="button" class="pagination-btn" *ngFor="let p of pages()" (click)="goToPage(p)" [class.active-pagination]="p === currentPage">{{ p }}</button>
-          <button type="button" class="pagination-btn" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next ›</button>
-          <button type="button" class="pagination-btn last-btn" (click)="goToLastPage()" [disabled]="currentPage === totalPages">Last »</button>
+          <button
+            type="button"
+            class="pagination-btn first-btn"
+            (click)="goToFirstPage()"
+            [disabled]="currentPage === 1"
+          >
+            « First
+          </button>
+
+          <button
+            type="button"
+            class="pagination-btn"
+            (click)="goToPage(currentPage - 1)"
+            [disabled]="currentPage === 1"
+          >
+            ‹ Prev
+          </button>
+
+          <button
+            type="button"
+            class="pagination-btn"
+            *ngFor="let p of pages()"
+            (click)="goToPage(p)"
+            [class.active-pagination]="p === currentPage"
+          >
+            {{ p }}
+          </button>
+
+          <button
+            type="button"
+            class="pagination-btn"
+            (click)="goToPage(currentPage + 1)"
+            [disabled]="currentPage === totalPages"
+          >
+            Next ›
+          </button>
+
+          <button
+            type="button"
+            class="pagination-btn last-btn"
+            (click)="goToLastPage()"
+            [disabled]="currentPage === totalPages"
+          >
+            Last »
+          </button>
         </div>
       </div>
+
     </div>
   </div>
 </div>
+
+<!-- APPROVAL / REJECTION MODAL -->
+@if (showApprovalModal) {
+  <div class="modal-backdrop fade show"></div>
+
+  <div
+    class="modal fade show d-block"
+    tabindex="-1"
+    (click)="closeApprovalModal()"
+  >
+    <div
+      class="modal-dialog modal-dialog-centered"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title mb-0">
+              Approve / Reject Reimbursement
+            </h5>
+
+            <small class="text-muted">
+              Amount: {{ selectedRow?.amount | number: '1.2-2' }}
+            </small>
+          </div>
+
+          <button
+            type="button"
+            class="btn-close"
+            aria-label="Close"
+            (click)="closeApprovalModal()"
+          ></button>
+        </div>
+
+        <div class="modal-body">
+          <label class="form-label fw-semibold">Remarks</label>
+
+          <textarea
+            class="form-control"
+            rows="4"
+            maxlength="500"
+            [(ngModel)]="approvalRemarks"
+            name="approvalRemarks"
+            placeholder="Enter remarks (required to reject)"
+          ></textarea>
+
+          @if (
+            approvalSubmitted &&
+            approvalAction === 2 &&
+            !approvalRemarks.trim()
+          ) {
+            <div class="text-danger small mt-1">
+              Remarks are required to reject.
+            </div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            (click)="closeApprovalModal()"
+            [disabled]="isSavingApproval"
+          >
+            Close
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-success"
+            (click)="submitApproval(1)"
+            [disabled]="isSavingApproval"
+          >
+            {{
+              isSavingApproval && approvalAction === 1
+                ? 'Saving...'
+                : 'Approve'
+            }}
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-danger"
+            (click)="submitApproval(2)"
+            [disabled]="isSavingApproval"
+          >
+            {{
+              isSavingApproval && approvalAction === 2
+                ? 'Saving...'
+                : 'Reject'
+            }}
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+}
+
+<!-- APPROVAL / REJECTION REMARKS MODAL -->
+@if (remarksRow) {
+  <div class="modal-backdrop fade show"></div>
+
+  <div
+    class="modal fade show d-block"
+    tabindex="-1"
+    (click)="closeRemarksModal()"
+  >
+    <div
+      class="modal-dialog modal-dialog-centered"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title mb-0">
+              {{
+                remarksRow.approvalStatus === 2
+                  ? 'Rejection'
+                  : 'Approval'
+              }}
+              Remarks
+            </h5>
+
+            <small class="text-muted">
+              Amount:
+              {{ remarksRow.amount | number: '1.2-2' }}
+            </small>
+          </div>
+
+          <button
+            type="button"
+            class="btn-close"
+            aria-label="Close"
+            (click)="closeRemarksModal()"
+          ></button>
+        </div>
+
+        <div class="modal-body">
+          <div
+            class="remarks-box"
+            [class.rejected]="remarksRow.approvalStatus === 2"
+          >
+            {{ remarksRow.approvalRemarks }}
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            (click)="closeRemarksModal()"
+          >
+            Close
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+}

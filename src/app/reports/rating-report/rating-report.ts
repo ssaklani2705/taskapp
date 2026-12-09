@@ -71,6 +71,8 @@ export class RatingReport implements OnInit {
   size: number = environment.size;
   recordsPerPage: number = environment.recordsPerPage;
 
+  financeType = -1;
+
   apiResponse: any = {};
   accessLogs: UserAccessLog[] = [];
 
@@ -80,7 +82,7 @@ export class RatingReport implements OnInit {
 
   filterKey = SESSION_KEYS.RATING_REPORT_FILTER;
 
-    // Permissions
+  // Permissions
   addPer = 'N';
   editPer = 'N';
   deletePer = 'N';
@@ -99,9 +101,7 @@ export class RatingReport implements OnInit {
 
     const filterState = this.sessionService.getItem(this.filterKey);
 
-        if (isPlatformBrowser(this.platformId)) {
-      // this.userId = Number(sessionStorage.getItem('userId')) || 0;
-
+    if (isPlatformBrowser(this.platformId)) {
       const storedModules = sessionStorage.getItem('selectedModuleDetail');
       if (storedModules) {
         try {
@@ -118,34 +118,15 @@ export class RatingReport implements OnInit {
       }
     }
 
-    // if (filterState) {
-    //   this.currentPage = filterState.currentPage ?? 1;
-    //   this.page = filterState.page ?? this.currentPage - 1;
-    //   this.size = filterState.size ?? environment.size;
-    //   this.recordsPerPage = this.size;
-
-    //   this.search = filterState.searchText ?? '';
-    //   this.searchQuery = this.search;
-
-    //   this.fromDate = filterState.fromDate ? moment(filterState.fromDate, 'YYYY-MM-DD', true) : null;
-
-    //   this.toDate = filterState.toDate ? moment(filterState.toDate, 'YYYY-MM-DD', true) : null;
-    // }
-
     if (filterState) {
       this.currentPage = filterState.currentPage ?? 1;
       this.page = filterState.page ?? this.currentPage - 1;
       this.size = filterState.size ?? environment.size;
       this.recordsPerPage = this.size;
-
       this.search = filterState.searchText ?? '';
       this.searchQuery = this.search;
-
       this.fromDate = filterState.fromDate ? moment(filterState.fromDate, 'YYYY-MM-DD', true) : null;
-
       this.toDate = filterState.toDate ? moment(filterState.toDate, 'YYYY-MM-DD', true) : null;
-
-      // this.selectedDepartmentIds = Array.isArray(filterState.departmentIds) ? filterState.departmentIds.map(Number) : [];
       this.selectedDepartmentIds = Array.isArray(filterState.departmentIds) ? filterState.departmentIds.map((id: unknown) => Number(id)).filter((id: number) => Number.isInteger(id) && id > 0) : [];
     }
 
@@ -153,8 +134,8 @@ export class RatingReport implements OnInit {
     this.loadDepartments();
   }
 
-   isPanelVisible = true;
- togglePanel() {
+  isPanelVisible = true;
+  togglePanel() {
     this.isPanelVisible = !this.isPanelVisible;
   }
 
@@ -165,26 +146,6 @@ export class RatingReport implements OnInit {
 
     return date.format('YYYY-MM-DD');
   }
-
-  // getRatingDetails(): void {
-  //   const fromDate = this.formatDate(this.fromDate);
-  //   const toDate = this.formatDate(this.toDate);
-
-  //   this.reportService.getTaskRatingSummary(fromDate, toDate, this.search, this.page, this.size).subscribe({
-  //     next: (response) => {
-  //       this.apiResponse = response;
-  //       this.accessLogs = response?.content ?? [];
-
-  //       this.currentPage = this.page + 1;
-  //       this.recordsPerPage = this.size;
-  //     },
-  //     error: (error) => {
-  //       console.error('Error fetching task rating summary:', error);
-  //       this.apiResponse = {};
-  //       this.accessLogs = [];
-  //     },
-  //   });
-  // }
 
   getRatingDetails(): void {
     const fromDate = this.formatDate(this.fromDate);
@@ -216,19 +177,87 @@ export class RatingReport implements OnInit {
     this.loadDepartments();
   }
 
-  clearFilters(): void {
-    this.fromDate = null;
-    this.toDate = null;
-    this.searchQuery = '';
-    this.search = '';
-    this.selectedDepartmentIds = [];
-    this.showDepartmentDropdown = false;
+  onFinanceChange(type: number): void {
+    this.financeType = Number(type);
+
+    if (this.financeType === -1) {
+      this.fromDate = null;
+      this.toDate = null;
+    } else {
+      const dates = this.getFromDateToDate(this.financeType);
+
+      this.fromDate = dates[0];
+      this.toDate = dates[1];
+    }
 
     this.currentPage = 1;
     this.page = 0;
 
+    this.saveFilterState();
+    this.getRatingDetails();
+  }
 
-    
+  private getFromDateToDate(type: number): [Moment, Moment] {
+    const now = moment();
+
+    // Determine the current financial year's starting year.
+    const financialYearStart = now.month() >= 3 ? now.year() : now.year() - 1;
+
+    let startDate: Moment;
+    let endDate: Moment;
+
+    switch (type) {
+      // Finance Year: April to March
+      case 1:
+        startDate = moment([financialYearStart, 3, 1]);
+        endDate = moment([financialYearStart + 1, 2, 31]);
+        break;
+
+      // Quarter-1: April to June
+      case 2:
+        startDate = moment([financialYearStart, 3, 1]);
+        endDate = moment([financialYearStart, 5, 30]);
+        break;
+
+      // Quarter-2: July to September
+      case 3:
+        startDate = moment([financialYearStart, 6, 1]);
+        endDate = moment([financialYearStart, 8, 30]);
+        break;
+
+      // Quarter-3: October to December
+      case 4:
+        startDate = moment([financialYearStart, 9, 1]);
+        endDate = moment([financialYearStart, 11, 31]);
+        break;
+
+      // Quarter-4: January to March
+      case 5:
+        startDate = moment([financialYearStart + 1, 0, 1]);
+        endDate = moment([financialYearStart + 1, 2, 31]);
+        break;
+
+      default:
+        startDate = moment().startOf('day');
+        endDate = moment().endOf('day');
+        break;
+    }
+
+    return [startDate, endDate];
+  }
+
+  clearFilters(): void {
+    this.fromDate = null;
+    this.toDate = null;
+    this.financeType = -1;
+
+    this.searchQuery = '';
+    this.search = '';
+    this.selectedDepartmentIds = [];
+    this.showDepartmentDropdown = false;
+    this.currentPage = 1;
+    this.page = 0;
+
     this.saveFilterState();
     this.getRatingDetails();
     this.loadDepartments();
@@ -450,7 +479,7 @@ export class RatingReport implements OnInit {
     }
   }
 
-   sortColumn: string = '';
+  sortColumn: string = '';
   sortDirection: 'asc' | 'desc' = 'asc';
 
   columns: {
@@ -477,7 +506,7 @@ export class RatingReport implements OnInit {
       key: 'avgRating',
       label: 'Average Rating',
       sortable: true,
-    }
+    },
   ];
 
   sortData(column: string): void {

@@ -241,7 +241,7 @@
       </div>
 
       <!-- Table -->
-      <div class="scroll-area" style="--table-min-width: 2450px">
+      <div class="scroll-area" style="--table-min-width: 2650px">
         <div class="top-scroll" #topScroll (scroll)="tableWrapper.scrollLeft = topScroll.scrollLeft">
           <div class="top-scroll-inner"></div>
         </div>
@@ -332,6 +332,18 @@
                   </span>
                 </td>
 
+                <td>
+                  <span [ngClass]="+client.crmFlag === 1 ? 'flag-yes' : 'flag-no'">
+                    {{ +client.crmFlag === 1 ? '✔️' : '❌' }}
+                  </span>
+                </td>
+
+                <td>
+                  <span [ngClass]="+client.accountsFlag === 1 ? 'flag-yes' : 'flag-no'">
+                    {{ +client.accountsFlag === 1 ? '✔️' : '❌' }}
+                  </span>
+                </td>
+
                 <!-- Status -->
                 <td>
                   <span class="status-badge" [ngClass]="getStatusClass(client.status)">
@@ -364,7 +376,7 @@
               </tr>
 
               <tr *ngIf="!clients || clients.length === 0">
-                <td colspan="18" class="no-records text-center text-muted py-4">
+                <td colspan="20" class="no-records text-center text-muted py-4">
                   <div class="d-inline-flex align-items-center gap-2">
                     <mat-icon>info_outline</mat-icon>
                     <span>No records found</span>
@@ -428,13 +440,38 @@
               <button type="button" class="remove-file-btn" (click)="removeSelectedFile()" [disabled]="isUploading">×</button>
             </div>
 
-            <div class="upload-info">
+            <div class="upload-instructions">
+              <div class="instructions-heading">
+                <i class="fa fa-info-circle"></i>
+                <strong>Excel Upload Instructions</strong>
+              </div>
+
+              <div class="instructions-content">
+                <ol>
+                  <li>Fields marked with an <span class="required">*</span> are mandatory.</li>
+                  <li><strong>Client Code (Tally)</strong> must be unique for each client record.</li>
+                  <li><strong>Plan Name</strong> must match one of the plans available in the Plan Master.</li>
+                  <li><strong>State Name</strong> must exactly match the name available in the master. Refer to the <strong>Master Sheet</strong> for State Names.</li>
+                  <li>The email address of the responsible person associated with the selected service must match the email address registered in the User Management Module.</li>
+                  <li>Only valid <strong>PAN, GST No., and TAN</strong> will be accepted.</li>
+                  <li>All dates must be entered in <strong>DD-MM-YYYY</strong> format (e.g. 05-04-2026).</li>
+                  <li>Only valid email addresses will be accepted.</li>
+                  <li>Mobile numbers must contain exactly <strong>10 digits</strong>.</li>
+                  <li><strong>Start Date</strong> must be on or after the <strong>Society Registration Date</strong>.</li>
+                  <li>All Election Dates and <strong>Co-op Date</strong> must be later than the <strong>Society Registration Date</strong>.</li>
+                  <li><strong>Next Election Due Date</strong> must be later than the <strong>Last Election Date</strong>.</li>
+                  <li>Multiple email addresses can be entered in the <strong>CC Email</strong> field, separated by commas.</li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- <div class="upload-info">
               <i class="fa fa-info-circle"></i>
               <div>
                 <strong>Excel Upload</strong>
                 <p>Upload a client Excel file in the required format. Invalid or duplicate records will be reported separately.</p>
               </div>
-            </div>
+            </div> -->
           </div>
 
           <div class="modal-footer">

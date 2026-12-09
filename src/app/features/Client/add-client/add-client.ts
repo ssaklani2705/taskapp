@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, HostListener, Inject, OnInit, PLATFORM_ID, ViewEncapsulation } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AbstractControl, FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -107,10 +107,9 @@ export class AddClient implements OnInit {
 
     this.loadStates();
     this.loadPlan();
+
     this.loadCrmTlUsers();
-    this.loadCrmExecutiveUsers();
     this.loadAccountsTlUsers();
-    this.loadAccountsExecutiveUsers();
 
     const id = this.route.snapshot.paramMap.get('clientId');
 
@@ -221,6 +220,9 @@ export class AddClient implements OnInit {
       crmExecutive: null,
       accTl: null,
       accExecutive: null,
+
+      crmFlag: false,
+      accountsFlag: false,
     });
 
     this.committeeMembers.reset(
@@ -260,9 +262,9 @@ export class AddClient implements OnInit {
         pincode: ['', [Validators.required, Validators.pattern(/^[0-9]{6}$/)]],
         location: ['', [Validators.required, Validators.maxLength(200)]],
         contactName: ['', [Validators.required, Validators.maxLength(200)]],
-        contactEmail: ['', [Validators.required, Validators.email, Validators.maxLength(200)]],
+        contactEmail: ['', [Validators.required, this.strictEmailValidator(), Validators.maxLength(200)]],
         contactMobile: ['', [Validators.required, Validators.maxLength(10), Validators.pattern(/^[0-9]{10}$/)]],
-        emails: [''],
+        emails: ['', [this.multipleEmailValidator(), Validators.maxLength(500)]],
         startDate: [null, Validators.required],
         monthlyCharge: [0, [Validators.min(0)]],
         outstanding: [0, [Validators.min(0)]],
@@ -274,17 +276,20 @@ export class AddClient implements OnInit {
 
         societyDate: [null, Validators.required],
         registrationNo: ['', [Validators.required, Validators.maxLength(50)]],
-        noOfMembers: [null, [Validators.required, Validators.min(0), Validators.pattern(/^\d+$/)]],
+        noOfMembers: ['', [Validators.required, Validators.pattern(/^[0-9]+$/), Validators.maxLength(9)]],
 
         committeeMembers: this.createCommitteeMemberArray(),
 
-        crmTl: [null, Validators.required],
-        crmExecutive: [null, Validators.required],
-        accTl: [null, Validators.required],
-        accExecutive: [null, Validators.required],
+        crmFlag: [false],
+        accountsFlag: [false],
+
+        crmTl: [null],
+        crmExecutive: [null],
+        accTl: [null],
+        accExecutive: [null],
       },
       {
-        validators: [this.coopDateValidator, this.nextElectionValidator],
+        validators: [this.coopDateValidator, this.nextElectionValidator, this.startDateValidator, this.availServiceValidator, this.lastElectionAfterSocietyDateValidator],
       },
     );
 
@@ -298,6 +303,74 @@ export class AddClient implements OnInit {
       }
 
       gstNoControl?.updateValueAndValidity();
+    });
+
+    this.clientForm.get('crmFlag')?.valueChanges.subscribe((checked: boolean) => {
+      const crmTlControl = this.clientForm.get('crmTl');
+      const crmExecutiveControl = this.clientForm.get('crmExecutive');
+
+      if (checked) {
+        crmTlControl?.setValidators([Validators.required]);
+        crmExecutiveControl?.setValidators([Validators.required]);
+      } else {
+        crmTlControl?.clearValidators();
+        crmExecutiveControl?.clearValidators();
+
+        crmTlControl?.setValue(null);
+        crmExecutiveControl?.setValue(null);
+
+        crmTlControl?.markAsUntouched();
+        crmExecutiveControl?.markAsUntouched();
+      }
+
+      crmTlControl?.updateValueAndValidity();
+      crmExecutiveControl?.updateValueAndValidity();
+
+      this.clientForm.updateValueAndValidity();
+    });
+
+    this.clientForm.get('accountsFlag')?.valueChanges.subscribe((checked: boolean) => {
+      const accTlControl = this.clientForm.get('accTl');
+      const accExecutiveControl = this.clientForm.get('accExecutive');
+
+      if (checked) {
+        accTlControl?.setValidators([Validators.required]);
+        accExecutiveControl?.setValidators([Validators.required]);
+      } else {
+        accTlControl?.clearValidators();
+        accExecutiveControl?.clearValidators();
+
+        accTlControl?.setValue(null);
+        accExecutiveControl?.setValue(null);
+
+        accTlControl?.markAsUntouched();
+        accExecutiveControl?.markAsUntouched();
+      }
+
+      accTlControl?.updateValueAndValidity();
+      accExecutiveControl?.updateValueAndValidity();
+
+      this.clientForm.updateValueAndValidity();
+    });
+
+    this.clientForm.get('crmTl')?.valueChanges.subscribe((crmTlId: number | null) => {
+      this.clientForm.get('crmExecutive')?.setValue(null);
+
+      this.crmExecutiveUsers = [];
+
+      if (crmTlId) {
+        this.loadCrmExecutiveUsers(Number(crmTlId));
+      }
+    });
+
+    this.clientForm.get('accTl')?.valueChanges.subscribe((accountsTlId: number | null) => {
+      this.clientForm.get('accExecutive')?.setValue(null);
+
+      this.accountsExecutiveUsers = [];
+
+      if (accountsTlId) {
+        this.loadAccountsExecutiveUsers(Number(accountsTlId));
+      }
     });
   }
 
@@ -373,13 +446,15 @@ export class AddClient implements OnInit {
       registrationNo: formValues.registrationNo?.trim() || '',
       noOfMembers: formValues.noOfMembers !== null && formValues.noOfMembers !== '' ? Number(formValues.noOfMembers) : null,
 
-      crmTl: formValues.crmTl ? Number(formValues.crmTl) : null,
-      crmExecutive: formValues.crmExecutive ? Number(formValues.crmExecutive) : null,
-      accTl: formValues.accTl ? Number(formValues.accTl) : null,
-      accExecutive: formValues.accExecutive ? Number(formValues.accExecutive) : null,
+      crmFlag: Number(formValues.crmFlag ? 1 : 0),
+      accountsFlag: Number(formValues.accountsFlag ? 1 : 0),
+
+      crmTl: formValues.crmFlag && formValues.crmTl ? Number(formValues.crmTl) : null,
+      crmExecutive: formValues.crmFlag && formValues.crmExecutive ? Number(formValues.crmExecutive) : null,
+      accTl: formValues.accountsFlag && formValues.accTl ? Number(formValues.accTl) : null,
+      accExecutive: formValues.accountsFlag && formValues.accExecutive ? Number(formValues.accExecutive) : null,
     };
 
-    // Committee Member Details
     formValues.committeeMembers.forEach((member: any, index: number) => {
       const suffix = index + 1;
 
@@ -462,6 +537,54 @@ export class AddClient implements OnInit {
     });
   }
 
+  // loadCrmTlUsers(): void {
+  //   this.dataProvider.getCrmTlUsers().subscribe({
+  //     next: (response: any) => {
+  //       this.crmTlUsers = [...(response?.data || response || [])].sort((a, b) => (a.firstName ?? '').localeCompare(b.firstName ?? '', undefined, { sensitivity: 'base' }));
+  //     },
+  //     error: (error) => {
+  //       console.error('Error loading CRM TL users:', error);
+  //       this.crmTlUsers = [];
+  //     },
+  //   });
+  // }
+
+  // loadCrmExecutiveUsers(): void {
+  //   this.dataProvider.getCrmExecutiveUsers().subscribe({
+  //     next: (response: any) => {
+  //       this.crmExecutiveUsers = [...(response?.data || response || [])].sort((a, b) => (a.firstName ?? '').localeCompare(b.firstName ?? '', undefined, { sensitivity: 'base' }));
+  //     },
+  //     error: (error) => {
+  //       console.error('Error loading CRM Executive users:', error);
+  //       this.crmExecutiveUsers = [];
+  //     },
+  //   });
+  // }
+
+  // loadAccountsTlUsers(): void {
+  //   this.dataProvider.getAccountsTlUsers().subscribe({
+  //     next: (response: any) => {
+  //       this.accountsTlUsers = [...(response?.data || response || [])].sort((a, b) => (a.firstName ?? '').localeCompare(b.firstName ?? '', undefined, { sensitivity: 'base' }));
+  //     },
+  //     error: (error) => {
+  //       console.error('Error loading Accounts TL users:', error);
+  //       this.accountsTlUsers = [];
+  //     },
+  //   });
+  // }
+
+  // loadAccountsExecutiveUsers(): void {
+  //   this.dataProvider.getAccountsExecutiveUsers().subscribe({
+  //     next: (response: any) => {
+  //       this.accountsExecutiveUsers = [...(response?.data || response || [])].sort((a, b) => (a.firstName ?? '').localeCompare(b.firstName ?? '', undefined, { sensitivity: 'base' }));
+  //     },
+  //     error: (error) => {
+  //       console.error('Error loading Accounts Executive users:', error);
+  //       this.accountsExecutiveUsers = [];
+  //     },
+  //   });
+  // }
+
   loadCrmTlUsers(): void {
     this.dataProvider.getCrmTlUsers().subscribe({
       next: (response: any) => {
@@ -470,18 +593,6 @@ export class AddClient implements OnInit {
       error: (error) => {
         console.error('Error loading CRM TL users:', error);
         this.crmTlUsers = [];
-      },
-    });
-  }
-
-  loadCrmExecutiveUsers(): void {
-    this.dataProvider.getCrmExecutiveUsers().subscribe({
-      next: (response: any) => {
-        this.crmExecutiveUsers = [...(response?.data || response || [])].sort((a, b) => (a.firstName ?? '').localeCompare(b.firstName ?? '', undefined, { sensitivity: 'base' }));
-      },
-      error: (error) => {
-        console.error('Error loading CRM Executive users:', error);
-        this.crmExecutiveUsers = [];
       },
     });
   }
@@ -498,14 +609,36 @@ export class AddClient implements OnInit {
     });
   }
 
-  loadAccountsExecutiveUsers(): void {
-    this.dataProvider.getAccountsExecutiveUsers().subscribe({
+  loadAccountsExecutiveUsers(accountsTlId: number): void {
+    if (!accountsTlId) {
+      this.accountsExecutiveUsers = [];
+      return;
+    }
+
+    this.dataProvider.getAccountsExecutiveUsers(accountsTlId).subscribe({
       next: (response: any) => {
         this.accountsExecutiveUsers = [...(response?.data || response || [])].sort((a, b) => (a.firstName ?? '').localeCompare(b.firstName ?? '', undefined, { sensitivity: 'base' }));
       },
       error: (error) => {
         console.error('Error loading Accounts Executive users:', error);
         this.accountsExecutiveUsers = [];
+      },
+    });
+  }
+
+  loadCrmExecutiveUsers(crmTlId: number): void {
+    if (!crmTlId) {
+      this.crmExecutiveUsers = [];
+      return;
+    }
+
+    this.dataProvider.getCrmExecutiveUsers(crmTlId).subscribe({
+      next: (response: any) => {
+        this.crmExecutiveUsers = [...(response?.data || response || [])].sort((a, b) => (a.firstName ?? '').localeCompare(b.firstName ?? '', undefined, { sensitivity: 'base' }));
+      },
+      error: (error) => {
+        console.error('Error loading CRM Executive users:', error);
+        this.crmExecutiveUsers = [];
       },
     });
   }
@@ -583,15 +716,16 @@ export class AddClient implements OnInit {
 
           userId: client.userId ?? 0,
 
-          // Society Election Details
           lastElection: this.parseDate(client.lastElection),
           coopDate: this.parseDate(client.coopDate),
           nextElectionDue: this.parseDate(client.nextElectionDue),
 
-          // Other Details
           societyDate: this.parseDate(client.societyDate),
           registrationNo: client.registrationNo ?? '',
           noOfMembers: client.noOfMembers ?? null,
+
+          crmFlag: Number(client.crmFlag) === 1,
+          accountsFlag: Number(client.accountsFlag) === 1,
 
           crmTl: client.crmTl ?? null,
           crmExecutive: client.crmExecutive ?? null,
@@ -599,7 +733,6 @@ export class AddClient implements OnInit {
           accExecutive: client.accExecutive ?? null,
         });
 
-        // Load Committee Member Details
         this.committeeMembers.patchValue(
           this.committeeDesignations.map((_, index) => {
             const suffix = index + 1;
@@ -707,7 +840,6 @@ export class AddClient implements OnInit {
     }
   }
 
-  // Co-op Date must be later than Society Registration Date
   private coopDateValidator = (form: AbstractControl): ValidationErrors | null => {
     const societyDate = form.get('societyDate')?.value;
     const coopDate = form.get('coopDate')?.value;
@@ -725,7 +857,6 @@ export class AddClient implements OnInit {
     return coop > registration ? null : { coopDateAfterSocietyDate: true };
   };
 
-  // Next Election Due Date must be later than Last Election Date
   private nextElectionValidator = (form: AbstractControl): ValidationErrors | null => {
     const lastElection = form.get('lastElection')?.value;
     const nextElection = form.get('nextElectionDue')?.value;
@@ -743,19 +874,70 @@ export class AddClient implements OnInit {
     return next > last ? null : { nextElectionAfterLastElection: true };
   };
 
+  private availServiceValidator = (form: AbstractControl): ValidationErrors | null => {
+    const crmFlag = form.get('crmFlag')?.value;
+    const accountsFlag = form.get('accountsFlag')?.value;
+
+    return crmFlag || accountsFlag ? null : { availServiceRequired: true };
+  };
+
+  private startDateValidator = (form: AbstractControl): ValidationErrors | null => {
+    const startDate = form.get('startDate')?.value;
+    const societyDate = form.get('societyDate')?.value;
+
+    if (!startDate || !societyDate) {
+      return null;
+    }
+
+    const start = new Date(startDate);
+    const society = new Date(societyDate);
+
+    start.setHours(0, 0, 0, 0);
+    society.setHours(0, 0, 0, 0);
+
+    return start >= society ? null : { startDateAfterSocietyDate: true };
+  };
+
+  private lastElectionAfterSocietyDateValidator: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
+    const societyDate = group.get('societyDate')?.value;
+    const lastElection = group.get('lastElection')?.value;
+
+    if (!societyDate || !lastElection) {
+      return null;
+    }
+
+    const society = new Date(societyDate);
+    const election = new Date(lastElection);
+
+    society.setHours(0, 0, 0, 0);
+    election.setHours(0, 0, 0, 0);
+
+    return election < society ? { lastElectionBeforeSocietyDate: true } : null;
+  };
+
   committeeDesignations: string[] = ['Chairman', 'Secretary', 'Treasurer', ...Array.from({ length: 16 }, (_, i) => `Committee Member - ${i + 1}`)];
 
   get committeeMembers(): FormArray {
     return this.clientForm.get('committeeMembers') as FormArray;
   }
 
+  onNoOfMembersInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+
+    const value = input.value.replace(/[^0-9]/g, '');
+
+    input.value = value;
+
+    this.clientForm.get('noOfMembers')?.setValue(value);
+  }
+
   private createCommitteeMemberGroup(): FormGroup {
     return this.fb.group({
       name: ['', Validators.maxLength(200)],
       flatNo: ['', Validators.maxLength(50)],
-      // mobile: ['', Validators.maxLength(15)],
+
       mobile: ['', [Validators.maxLength(10), Validators.pattern(/^[0-9]{10}$/)]],
-      email: ['', [Validators.email, Validators.maxLength(100)]],
+      email: ['', [this.strictEmailValidator(), Validators.maxLength(100)]],
     });
   }
 
@@ -798,4 +980,72 @@ export class AddClient implements OnInit {
   get filteredAccountsExecutiveUsers(): any[] {
     return this.filterBy(this.accountsExecutiveUsers, this.dropdownSearch, 'firstName');
   }
+
+  // private strictEmailValidator(): ValidatorFn {
+  //   return (control: AbstractControl): ValidationErrors | null => {
+  //     const value = String(control.value ?? '').trim();
+
+  //     if (!value) {
+  //       return null;
+  //     }
+
+  //     const emailRegex =
+  //       /^[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
+
+  //     return emailRegex.test(value) ? null : { email: true };
+  //   };
+  // }
+
+  // private multipleEmailValidator(): ValidatorFn {
+  //   return (control: AbstractControl): ValidationErrors | null => {
+  //     const value = String(control.value ?? '').trim();
+
+  //     if (!value) {
+  //       return null;
+  //     }
+
+  //     const emails = value.split(',').map((email) => email.trim());
+
+  //     if (emails.some((email) => !email || !this.strictEmailValidator()(new FormControl(email)))) {
+  //       return { email: true };
+  //     }
+
+  //     return null;
+  //   };
+  // }
+
+  private strictEmailValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = String(control.value ?? '').trim();
+
+    if (!value) {
+      return null;
+    }
+
+    const emailRegex =
+      /^[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
+
+    return emailRegex.test(value) ? null : { email: true };
+  };
+}
+
+  private multipleEmailValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = String(control.value ?? '').trim();
+
+    if (!value) {
+      return null;
+    }
+
+    const emails = value.split(',').map((email) => email.trim());
+
+    const emailValidator = this.strictEmailValidator();
+
+    const hasInvalidEmail = emails.some((email) => {
+      return !email || emailValidator(new FormControl(email)) !== null;
+    });
+
+    return hasInvalidEmail ? { email: true } : null;
+  };
+}
 }

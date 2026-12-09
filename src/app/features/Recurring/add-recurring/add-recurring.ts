@@ -437,6 +437,11 @@ private toApiTime(value: string | null | undefined): string | null {
       } else {
         dateControl?.enable({ emitEvent: false });
       }
+    }else if (type === 5) {
+      dayControl?.setValue(null);
+      dateControl?.setValue(null);
+      monthControl?.setValue(null);
+      this.dates = [];
     }
     dayControl?.updateValueAndValidity();
     dateControl?.updateValueAndValidity();

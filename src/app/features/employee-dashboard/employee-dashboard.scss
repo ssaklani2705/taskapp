@@ -1693,3 +1693,95 @@
     cursor: default;
   }
 }
+
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 18px 25px 0;
+
+  .stat-card { cursor: default; }
+  .stat-card.clickable { cursor: pointer; }
+  .stat-label { white-space: normal; }
+
+  .summary-clients {
+    background: #e8f4ff !important;
+    border: 1px solid #d1e7fb !important;
+    .stat-icon { background: #cfe5fc; color: #3986cb; }
+  }
+
+  .summary-members {
+    background: #e3f5ec !important;
+    border: 1px solid #c8ebd9 !important;
+    .stat-icon { background: #cdeedd; color: #29976a; }
+  }
+
+  .summary-outstanding {
+    background: #ffedf1 !important;
+    border: 1px solid #f7d7df !important;
+    .stat-icon { background: #ffd3dd; color: #d52f50; }
+    .stat-value { font-size: 22px; }
+  }
+
+  .summary-election {
+    background: #fff1d0 !important;
+    border: 1px solid #f2e0a8 !important;
+    .stat-icon { background: #fbe5aa; color: #bd8108; }
+  }
+}
+
+@media (max-width: 1400px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 850px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+    padding: 15px 18px 0;
+  }
+}
+
+.modal-backdrop-custom {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 30, 50, 0.45);
+}
+
+.election-modal {
+  width: 100%;
+  max-width: 640px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.election-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid #dbe5ef;
+
+  h2 { margin: 0; font-size: 17px; color: var(--heading); }
+  button { border: 0; background: none; font-size: 24px; cursor: pointer; }
+}
+
+.election-modal-body {
+  overflow: auto;
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 18px; text-align: left; border-bottom: 1px solid #edf1f5; }
+  th { position: sticky; top: 0; background: #f4f8fb; color: var(--heading); }
+  .amount { text-align: right; white-space: nowrap; }
+}

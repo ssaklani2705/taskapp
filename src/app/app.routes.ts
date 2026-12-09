@@ -124,7 +124,7 @@ export const routes: Routes = [
         ],
       },
 
-      // 8 - Client Master
+      // 8 - Client Management
       {
         path: '',
         canActivate: [moduleGuard],
@@ -226,6 +226,13 @@ export const routes: Routes = [
         data: { moduleId: 19 },
         loadComponent: () => import('./reports/reassign-summary-report/reassign-summary-report').then((m) => m.ReassignSummaryReport),
       },
+
+      {
+        path: 'reimbursement-summary',
+        canActivate: [moduleGuard],
+        data: { moduleId: 26 },
+        loadComponent: () => import('./reports/reimbursement/reimbursement-summary/reimbursement-summary').then((m) => m.ReimbursementSummary),
+      },
       {
         path: 'transaction-report',
         canActivate: [moduleGuard],
@@ -295,7 +302,15 @@ export const routes: Routes = [
         ],
       },
 
-      
+      {
+  path: '',
+  canActivate: [moduleGuard],
+  data: { moduleId: 25, loginTypes: ['other'] }, // ADJUST: moduleId and loginTypes
+  children: [
+    { path: 'setting-master', loadComponent: () => import('./features/setting/add-setting/add-setting').then((m) => m.AddSettingComponent) },
+  ],
+},
+
 
       {
         path: '',

@@ -79,7 +79,6 @@ export class ReopenReport implements OnInit {
   recordsPerPage: number = environment.recordsPerPage;
 
   totalItems = 0;
-  // totalPages = 0;
 
   isLoading = false;
   isPanelVisible = true;
@@ -88,6 +87,7 @@ export class ReopenReport implements OnInit {
 
   fromDate: Date | null = null;
   toDate: Date | null = null;
+  financeType: number = -1;
 
   // Permissions
   addPer = 'N';
@@ -171,14 +171,12 @@ export class ReopenReport implements OnInit {
           this.rows = response.data || [];
 
           this.totalItems = response.totalItems ?? 0;
-          // this.totalPages = response.totalPages ?? 0;
 
           this.currentPage = this.page + 1;
           this.recordsPerPage = this.size;
         } else {
           this.rows = [];
           this.totalItems = 0;
-          // this.totalPages = 0;
         }
       },
 
@@ -189,9 +187,79 @@ export class ReopenReport implements OnInit {
 
         this.rows = [];
         this.totalItems = 0;
-        // this.totalPages = 0;
       },
     });
+  }
+
+  onFinanceChange(type: number): void {
+    this.financeType = Number(type);
+
+    if (this.financeType === -1) {
+      this.fromDate = null;
+      this.toDate = null;
+    } else {
+      const dates = this.getFromDateToDate(this.financeType);
+
+      this.fromDate = dates[0];
+      this.toDate = dates[1];
+    }
+
+    // Reset pagination
+    this.currentPage = 1;
+    this.page = 0;
+
+    // Save updated filters and reload report
+    this.saveFilterState();
+    this.getReOpenReport();
+  }
+
+  private getFromDateToDate(type: number): [Date, Date] {
+    const now = new Date();
+
+    // Determine current financial year's starting year.
+    const financialYearStart = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+
+    let startDate: Date;
+    let endDate: Date;
+
+    switch (type) {
+      // Finance Year: April to March
+      case 1:
+        startDate = new Date(financialYearStart, 3, 1);
+        endDate = new Date(financialYearStart + 1, 2, 31);
+        break;
+
+      // Quarter-1: April to June
+      case 2:
+        startDate = new Date(financialYearStart, 3, 1);
+        endDate = new Date(financialYearStart, 5, 30);
+        break;
+
+      // Quarter-2: July to September
+      case 3:
+        startDate = new Date(financialYearStart, 6, 1);
+        endDate = new Date(financialYearStart, 8, 30);
+        break;
+
+      // Quarter-3: October to December
+      case 4:
+        startDate = new Date(financialYearStart, 9, 1);
+        endDate = new Date(financialYearStart, 11, 31);
+        break;
+
+      // Quarter-4: January to March
+      case 5:
+        startDate = new Date(financialYearStart + 1, 0, 1);
+        endDate = new Date(financialYearStart + 1, 2, 31);
+        break;
+
+      default:
+        startDate = new Date();
+        endDate = new Date();
+        break;
+    }
+
+    return [startDate, endDate];
   }
 
   loadAssignedToUsers(): void {
@@ -199,7 +267,6 @@ export class ReopenReport implements OnInit {
       next: (response: any[]) => {
         this.assignedToUsers = response || [];
 
-        // Restore selected user label
         if (this.selectedAssignedTo) {
           const selected = this.assignedToUsers.find((user) => user.userId === this.selectedAssignedTo);
 
@@ -378,10 +445,6 @@ export class ReopenReport implements OnInit {
     return arr;
   }
 
-  // get totalRecords(): number {
-  //   return this.reopenHistory?.totalElements || 0;
-  // }
-
   get totalRecords(): number {
     return this.totalItems;
   }
@@ -509,7 +572,7 @@ export class ReopenReport implements OnInit {
 
     this.fromDate = null;
     this.toDate = null;
-
+    this.financeType = -1;
     this.selectedAssignedTo = 0;
     this.selectedReopenBy = 0;
 
@@ -597,7 +660,6 @@ export class ReopenReport implements OnInit {
     const stamp = this.datePipe.transform(new Date(), 'dd-MM-yyyy_HHmm');
 
     link.href = url;
-    // link.download = `Reopen_Report_${stamp}.csv`;
     link.download = `Reopen_Report.csv`;
 
     document.body.appendChild(link);
@@ -611,13 +673,11 @@ export class ReopenReport implements OnInit {
   closeDropdowns(event: MouseEvent): void {
     const target = event.target as HTMLElement;
 
-    // Close Assigned To dropdown
     if (!target.closest('.assigned-to-dropdown')) {
       this.showAssignedToDropdown = false;
       this.assignedToSearchText = '';
     }
 
-    // Close Re-Opened By dropdown
     if (!target.closest('.reopen-by-dropdown')) {
       this.showReopenByDropdown = false;
       this.reopenBySearchText = '';

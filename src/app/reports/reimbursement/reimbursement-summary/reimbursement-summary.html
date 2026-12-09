@@ -1,0 +1,579 @@
+
+<div class="page-content-wrapper">
+  <div class="page-content">
+    <div class="user-management-container">
+
+      <!-- HEADER -->
+      <div class="page-header">
+        <div class="page-title">
+          <mat-icon>bar_chart</mat-icon>
+          <span>Reimbursement Summary</span>
+
+          <a
+            type="button"
+            class="collapse-btn"
+            (click)="togglePanel()"
+            [attr.aria-expanded]="isPanelVisible"
+            title="Toggle Search Panel"
+          >
+            @if (isPanelVisible) {
+              <i class="fa-solid fa-angle-up"></i>
+            } @else {
+              <i class="fa-solid fa-angle-down"></i>
+            }
+          </a>
+        </div>
+      </div>
+
+      <!-- SEARCH PANEL -->
+      <div class="search-panel" *ngIf="isPanelVisible">
+        <div class="search-row">
+
+          <!-- ADDED BY -->
+          @if (showAddedBy) {
+            <div class="filter-wrapper">
+              <label class="field-label">Added By</label>
+
+              <div
+                class="task-category-dropdown"
+                (click)="$event.stopPropagation()"
+              >
+                <button
+                  type="button"
+                  class="cat-trigger"
+                  (click)="toggleDropdown('addedBy')"
+                >
+                  <span class="cat-trigger-text">
+                    {{ selectedName(addedByUsers, selAddedBy, 'All') }}
+                  </span>
+                  <span>▾</span>
+                </button>
+
+                @if (openDropdown === 'addedBy') {
+                  <div class="cat-panel">
+                    <input
+                      type="text"
+                      class="cat-search"
+                      placeholder="Search..."
+                      [(ngModel)]="dropdownSearch"
+                      autocomplete="off"
+                      autofocus
+                    />
+
+                    <div class="cat-list">
+                      <div
+                        class="cat-item"
+                        [class.active]="selAddedBy === -1"
+                        (click)="selectAddedBy(-1)"
+                      >
+                        All
+                      </div>
+
+                      <div
+                        class="cat-item"
+                        [class.active]="selAddedBy === -2"
+                        (click)="selectAddedBy(-2)"
+                      >
+                        Self
+                      </div>
+
+                      @for (u of filterUsers(addedByUsers); track u.userId) {
+                        <div
+                          class="cat-item"
+                          [class.active]="selAddedBy === u.userId"
+                          (click)="selectAddedBy(u.userId)"
+                        >
+                          {{ u.name }}
+                        </div>
+                      } @empty {
+                        <div class="cat-empty">No results found</div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- TL -->
+          @if (showTl) {
+            <div class="filter-wrapper">
+              <label class="field-label">TL</label>
+
+              <div
+                class="task-category-dropdown"
+                (click)="$event.stopPropagation()"
+              >
+                <button
+                  type="button"
+                  class="cat-trigger"
+                  [disabled]="childDisabled"
+                  (click)="toggleDropdown('tl')"
+                >
+                  <span class="cat-trigger-text">
+                    {{ selectedName(tlUsers, selTl, 'All TL') }}
+                  </span>
+                  <span>▾</span>
+                </button>
+
+                @if (openDropdown === 'tl' && !childDisabled) {
+                  <div class="cat-panel">
+                    <input
+                      type="text"
+                      class="cat-search"
+                      placeholder="Search TL..."
+                      [(ngModel)]="dropdownSearch"
+                      autocomplete="off"
+                      autofocus
+                    />
+
+                    <div class="cat-list">
+                      <div
+                        class="cat-item"
+                        [class.active]="selTl === -1"
+                        (click)="selectTl(-1)"
+                      >
+                        All TL
+                      </div>
+
+                      @for (u of filterUsers(tlUsers); track u.userId) {
+                        <div
+                          class="cat-item"
+                          [class.active]="selTl === u.userId"
+                          (click)="selectTl(u.userId)"
+                        >
+                          {{ u.name }}
+                        </div>
+                      } @empty {
+                        <div class="cat-empty">No results found</div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- EXECUTIVES -->
+          @if (showExec) {
+            <div class="filter-wrapper">
+              <label class="field-label">Executives</label>
+
+              <div
+                class="task-category-dropdown"
+                (click)="$event.stopPropagation()"
+              >
+                <button
+                  type="button"
+                  class="cat-trigger"
+                  [disabled]="childDisabled"
+                  (click)="toggleDropdown('exec')"
+                >
+                  <span class="cat-trigger-text">
+                    {{ selectedName(execUsers, selExec, 'All Executives') }}
+                  </span>
+                  <span>▾</span>
+                </button>
+
+                @if (openDropdown === 'exec' && !childDisabled) {
+                  <div class="cat-panel">
+                    <input
+                      type="text"
+                      class="cat-search"
+                      placeholder="Search executive..."
+                      [(ngModel)]="dropdownSearch"
+                      autocomplete="off"
+                      autofocus
+                    />
+
+                    <div class="cat-list">
+                      <div
+                        class="cat-item"
+                        [class.active]="selExec === -1"
+                        (click)="selectExec(-1)"
+                      >
+                        All Executives
+                      </div>
+
+                      @for (u of filterUsers(execUsers); track u.userId) {
+                        <div
+                          class="cat-item"
+                          [class.active]="selExec === u.userId"
+                          (click)="selectExec(u.userId)"
+                        >
+                          {{ u.name }}
+                        </div>
+                      } @empty {
+                        <div class="cat-empty">No results found</div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- FROM DATE -->
+          <div class="filter-wrapper">
+            <label class="field-label">From Date</label>
+
+            <div class="date-group">
+              <span class="date-icon" (click)="fromPicker.open()">
+                <i class="fa fa-calendar"></i>
+              </span>
+
+              <input
+                class="date-input"
+                (dateChange)="onSearch()"
+                [matDatepicker]="fromPicker"
+                [(ngModel)]="dateFromQuery"
+                [max]="dateToQuery || maxDate"
+                placeholder="DD-MM-YYYY"
+                autocomplete="off"
+                readonly
+                (click)="fromPicker.open()"
+              />
+
+              <button
+                type="button"
+                class="date-clear"
+                *ngIf="dateFromQuery"
+                (click)="clearDate('from', $event)"
+                title="Clear"
+              >
+                <i class="fa fa-times"></i>
+              </button>
+
+              <mat-datepicker
+                #fromPicker
+                panelClass="user-date-datepicker"
+                startView="month"
+              ></mat-datepicker>
+            </div>
+          </div>
+
+          <!-- TO DATE -->
+          <div class="filter-wrapper">
+            <label class="field-label">To Date</label>
+
+            <div class="date-group">
+              <span class="date-icon" (click)="toPicker.open()">
+                <i class="fa fa-calendar"></i>
+              </span>
+
+              <input
+                class="date-input"
+                (dateChange)="onSearch()"
+                [matDatepicker]="toPicker"
+                [(ngModel)]="dateToQuery"
+                [min]="dateFromQuery"
+                [max]="maxDate"
+                placeholder="DD-MM-YYYY"
+                autocomplete="off"
+                readonly
+                (click)="toPicker.open()"
+              />
+
+              <button
+                type="button"
+                class="date-clear"
+                *ngIf="dateToQuery"
+                (click)="clearDate('to', $event)"
+                title="Clear"
+              >
+                <i class="fa fa-times"></i>
+              </button>
+
+              <mat-datepicker
+                #toPicker
+                panelClass="user-date-datepicker"
+                startView="month"
+              ></mat-datepicker>
+            </div>
+          </div>
+
+          <!-- EXPORT -->
+          <div class="header-actions">
+            <button
+              type="button"
+              class="btn btn-export-excel"
+              (click)="exportToExcel()"
+            >
+              <i class="fas fa-file-excel"></i>
+              Export to Excel
+            </button>
+          </div>
+
+          <!-- GO + CLEAR -->
+          <div class="filter-action">
+            <button
+              type="button"
+              class="go-button"
+              (click)="onSearch()"
+            >
+              <i class="fa fa-search"></i>
+              Go
+            </button>
+
+            <button
+              type="button"
+              class="btn-clear"
+              (click)="clearFilters()"
+              title="Clear Filters"
+            >
+              Clear
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TOP SUMMARY + PAGINATION -->
+      <div class="table-top-section">
+        <div class="record-summary" role="status" aria-live="polite">
+          {{ recordSummary }}
+        </div>
+
+        <div class="pagination">
+          <button
+            type="button"
+            class="pagination-btn first-btn"
+            (click)="goToFirstPage()"
+            [disabled]="currentPage === 1"
+          >
+            « First
+          </button>
+
+          <button
+            type="button"
+            class="pagination-btn"
+            (click)="goToPage(currentPage - 1)"
+            [disabled]="currentPage === 1"
+          >
+            ‹ Prev
+          </button>
+
+          <button
+            type="button"
+            class="pagination-btn"
+            *ngFor="let p of pages()"
+            (click)="goToPage(p)"
+            [class.active-pagination]="p === currentPage"
+          >
+            {{ p }}
+          </button>
+
+          <button
+            type="button"
+            class="pagination-btn"
+            (click)="goToPage(currentPage + 1)"
+            [disabled]="currentPage === totalPages"
+          >
+            Next ›
+          </button>
+
+          <button
+            type="button"
+            class="pagination-btn last-btn"
+            (click)="goToLastPage()"
+            [disabled]="currentPage === totalPages"
+          >
+            Last »
+          </button>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div
+        class="table-container scroll-area"
+        style="--table-min-width: 1100px"
+      >
+        <div
+          class="top-scroll"
+          #topScroll
+          (scroll)="tableWrapper.scrollLeft = topScroll.scrollLeft"
+        >
+          <div class="top-scroll-inner"></div>
+        </div>
+
+        <div
+          class="table-responsive"
+          #tableWrapper
+          (scroll)="topScroll.scrollLeft = tableWrapper.scrollLeft"
+        >
+          <table class="user-table">
+
+            <!-- TABLE HEADER -->
+            <thead>
+              <tr>
+                <th class="serial-column">#</th>
+
+                <th
+                  *ngFor="let col of columns"
+                  class="sortable-column"
+                  [class.amount-col]="isAmountKey(col.key)"
+                  [class.count-col]="isCountKey(col.key)"
+                  [class.total-col]="isTotalKey(col.key)"
+                  (click)="sortData(col.key)"
+                >
+                  <div class="column-header">
+                    <span>{{ col.label }}</span>
+
+                    <span class="sort-icons">
+                      <span
+                        [class.sort-active]="
+                          sortColumn === col.key &&
+                          sortDirection === 'asc'
+                        "
+                      >
+                        ▲
+                      </span>
+
+                      <span
+                        [class.sort-active]="
+                          sortColumn === col.key &&
+                          sortDirection === 'desc'
+                        "
+                      >
+                        ▼
+                      </span>
+                    </span>
+                  </div>
+                </th>
+              </tr>
+            </thead>
+
+            <!-- TABLE BODY -->
+            <tbody>
+              <tr *ngIf="loading">
+                <td
+                  [attr.colspan]="columns.length + 1"
+                  class="no-records"
+                >
+                  Loading...
+                </td>
+              </tr>
+
+              <tr *ngIf="!loading && rows.length === 0">
+                <td
+                  [attr.colspan]="columns.length + 1"
+                  class="no-records"
+                >
+                  No records found.
+                </td>
+              </tr>
+
+              <tr
+                class="user-row"
+                *ngFor="let row of pagedRows; let i = index"
+              >
+                <td class="serial-number">
+                  {{ startIndex + i + 1 }}
+                </td>
+
+                <td
+                  *ngFor="let col of columns"
+                  [class.amount-col]="isAmountKey(col.key)"
+                  [class.count-col]="isCountKey(col.key)"
+                  [class.total-col]="isTotalKey(col.key)"
+                >
+                  @if (col.key === 'addedByName') {
+                    <span class="wrap-text">
+                      {{ row.addedByName }}
+                    </span>
+                  } @else if (isAmountKey(col.key)) {
+                    {{ rowValue(row, col.key) | number: '1.2-2' }}
+                  } @else {
+                    {{ rowValue(row, col.key) }}
+                  }
+                </td>
+              </tr>
+            </tbody>
+
+            <!-- TOTAL FOOTER -->
+            <tfoot *ngIf="!loading && rows.length > 0">
+              <tr class="total-row">
+                <td></td>
+
+                <td
+                  *ngFor="let col of columns"
+                  [class.amount-col]="isAmountKey(col.key)"
+                  [class.count-col]="isCountKey(col.key)"
+                  [class.total-col]="isTotalKey(col.key)"
+                  [class.total-label-cell]="col.key === 'addedByName'"
+                >
+                  @if (col.key === 'addedByName') {
+                    <span class="total-label">
+                      Total (all pages)
+                    </span>
+                  } @else if (isAmountKey(col.key)) {
+                    {{ totalValue(col.key) | number: '1.2-2' }}
+                  } @else {
+                    {{ totalValue(col.key) }}
+                  }
+                </td>
+              </tr>
+            </tfoot>
+
+          </table>
+        </div>
+      </div>
+
+      <!-- BOTTOM SUMMARY + PAGINATION -->
+      <div class="table-bottom-section">
+        <div class="record-summary" role="status" aria-live="polite">
+          {{ recordSummary }}
+        </div>
+
+        <div class="pagination">
+          <button
+            type="button"
+            class="pagination-btn first-btn"
+            (click)="goToFirstPage()"
+            [disabled]="currentPage === 1"
+          >
+            « First
+          </button>
+
+          <button
+            type="button"
+            class="pagination-btn"
+            (click)="goToPage(currentPage - 1)"
+            [disabled]="currentPage === 1"
+          >
+            ‹ Prev
+          </button>
+
+          <button
+            type="button"
+            class="pagination-btn"
+            *ngFor="let p of pages()"
+            (click)="goToPage(p)"
+            [class.active-pagination]="p === currentPage"
+          >
+            {{ p }}
+          </button>
+
+          <button
+            type="button"
+            class="pagination-btn"
+            (click)="goToPage(currentPage + 1)"
+            [disabled]="currentPage === totalPages"
+          >
+            Next ›
+          </button>
+
+          <button
+            type="button"
+            class="pagination-btn last-btn"
+            (click)="goToLastPage()"
+            [disabled]="currentPage === totalPages"
+          >
+            Last »
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

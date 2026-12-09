@@ -30,6 +30,44 @@
       </div>
     </header>
 
+   @if (clientSummary(); as summary) {
+  <section class="summary-grid">
+    <mat-card class="stat-card summary-clients">
+      <div class="stat-icon"><mat-icon>apartment</mat-icon></div>
+      <div class="stat-content">
+        <div class="stat-label">Total Clients</div>
+        <div class="stat-value">{{ summary.totalClients | number }}</div>
+      </div>
+    </mat-card>
+
+    <mat-card class="stat-card summary-members">
+      <div class="stat-icon"><mat-icon>groups</mat-icon></div>
+      <div class="stat-content">
+        <div class="stat-label">Total Members</div>
+        <div class="stat-value">{{ summary.totalMembers | number }}</div>
+      </div>
+    </mat-card>
+
+    <mat-card class="stat-card summary-outstanding" [class.clickable]="summary.outstandingList.length > 0" (click)="openOutstandingModal()">
+      <div class="stat-icon"><mat-icon>currency_rupee</mat-icon></div>
+      <div class="stat-content">
+        <div class="stat-label">Total Outstanding</div>
+        <div class="stat-value">₹{{ summary.totalOutstanding | number: '1.2-2' : 'en-IN' }}</div>
+      </div>
+      <div class="stat-arrow"><mat-icon>chevron_right</mat-icon></div>
+    </mat-card>
+
+    <mat-card class="stat-card summary-election" [class.clickable]="summary.elections.length > 0" (click)="openElectionModal()">
+      <div class="stat-icon"><mat-icon>how_to_vote</mat-icon></div>
+      <div class="stat-content">
+        <div class="stat-label">Election Pending: {{ summary.electionMonth }}</div>
+        <div class="stat-value">{{ summary.elections.length }}</div>
+      </div>
+      <div class="stat-arrow"><mat-icon>chevron_right</mat-icon></div>
+    </mat-card>
+  </section>
+}
+
     <section class="stats-grid">
       @for (stat of stats(); track stat.label) {
         <mat-card class="stat-card" [class.stat-danger]="stat.color === 'danger'" (click)="openTaskIndex(stat)" [class.stat-disabled]="stat.value === 0">
@@ -240,3 +278,76 @@
     </section>
   </section>
 </main>
+
+
+@if (showElectionModal()) {
+  <div class="modal-backdrop-custom" (click)="closeElectionModal()">
+    <div class="election-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="election-modal-header">
+        <h2>Elections due in {{ clientSummary()?.electionMonth }}</h2>
+        <button type="button" aria-label="Close" (click)="closeElectionModal()">×</button>
+      </div>
+
+      <div class="election-modal-body">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Society Name</th>
+              <th>Election Due Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of clientSummary()?.elections; track item.clientId) {
+              <tr>
+                <td>{{ $index + 1 }}</td>
+                <td>{{ item.societyName }}</td>
+                <td>{{ item.electionDueDate | date: 'dd-MM-yyyy' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+}
+
+
+@if (showOutstandingModal()) {
+  <div class="modal-backdrop-custom" (click)="closeOutstandingModal()">
+    <div class="election-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="election-modal-header">
+        <h2>Society Outstanding</h2>
+        <button type="button" aria-label="Close" (click)="closeOutstandingModal()">×</button>
+      </div>
+
+      <div class="election-modal-body">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Society Name</th>
+              <th class="amount">Outstanding (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of clientSummary()?.outstandingList; track item.clientId) {
+              <tr>
+                <td>{{ $index + 1 }}</td>
+                <td>{{ item.societyName }}</td>
+                <td class="amount">{{ item.outstanding | number: '1.2-2' : 'en-IN' }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td></td>
+              <td><strong>Total</strong></td>
+              <td class="amount"><strong>{{ clientSummary()?.totalOutstanding | number: '1.2-2' : 'en-IN' }}</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+}

@@ -194,8 +194,8 @@ mat-divider,
 .table-wrapper::-webkit-scrollbar-thumb:hover { background: #6f8aa3; }
 
 .designation-table {
-  width: 100%;
-  min-width: 600px;
+  width: 100%;          /* was 100% */
+  min-width: 0;         /* was 600px */
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -206,8 +206,9 @@ mat-divider,
 }
 
 .designation-table .col-serial { width: 45px; }
+.designation-table .col-name   { width: 360px; }   /* adjust to taste */
 .designation-table .col-status { width: 100px; }
-.designation-table .col-action { width: 160px; }
+.designation-table .col-action { width: 100px; }
 
 .designation-table thead th {
   padding: 4px 8px;
@@ -265,7 +266,7 @@ mat-divider,
 .user-name {
   color: var(--navy);
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 300;
 }
 
 .status-cell {

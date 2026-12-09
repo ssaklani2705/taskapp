@@ -172,6 +172,8 @@ export class TaskIndex implements OnInit {
   sortColumn: string = '';
   sortDirection: 'asc' | 'desc' = 'asc';
 
+  financeType: number = -1;
+
   private originalAssignedUserId = 0;
 
   columns: {
@@ -347,7 +349,6 @@ export class TaskIndex implements OnInit {
     }
 
     if (!stateData) {
-     
       this.currentPage = 1;
       this.page = 0;
       this.size = environment.size;
@@ -432,6 +433,77 @@ export class TaskIndex implements OnInit {
     };
 
     sessionStorage.setItem(SESSION_KEYS.TASK_MASTER_FILTER, JSON.stringify(filterState));
+  }
+
+  onFinanceChange(type: number): void {
+    this.financeType = Number(type);
+
+    if (this.financeType === -1) {
+      this.fromDate = null;
+      this.toDate = null;
+    } else {
+      const dates = this.getFromDateToDate(this.financeType);
+
+      this.fromDate = dates[0];
+      this.toDate = dates[1];
+    }
+
+    // Reset pagination
+    this.currentPage = 1;
+    this.page = 0;
+
+    // Save updated filters and reload report
+    this.saveFilterState();
+    this.getTaskDetails();
+  }
+
+  private getFromDateToDate(type: number): [Date, Date] {
+    const now = new Date();
+
+    // Determine current financial year's starting year.
+    const financialYearStart = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+
+    let startDate: Date;
+    let endDate: Date;
+
+    switch (type) {
+      // Finance Year: April to March
+      case 1:
+        startDate = new Date(financialYearStart, 3, 1);
+        endDate = new Date(financialYearStart + 1, 2, 31);
+        break;
+
+      // Quarter-1: April to June
+      case 2:
+        startDate = new Date(financialYearStart, 3, 1);
+        endDate = new Date(financialYearStart, 5, 30);
+        break;
+
+      // Quarter-2: July to September
+      case 3:
+        startDate = new Date(financialYearStart, 6, 1);
+        endDate = new Date(financialYearStart, 8, 30);
+        break;
+
+      // Quarter-3: October to December
+      case 4:
+        startDate = new Date(financialYearStart, 9, 1);
+        endDate = new Date(financialYearStart, 11, 31);
+        break;
+
+      // Quarter-4: January to March
+      case 5:
+        startDate = new Date(financialYearStart + 1, 0, 1);
+        endDate = new Date(financialYearStart + 1, 2, 31);
+        break;
+
+      default:
+        startDate = new Date();
+        endDate = new Date();
+        break;
+    }
+
+    return [startDate, endDate];
   }
 
   private loadFilterData(): void {
@@ -804,6 +876,7 @@ export class TaskIndex implements OnInit {
 
   clearFilters(): void {
     this.showStatusDropdown = false;
+    this.financeType = -1;
     this.searchQuery = '';
     this.search = '';
     this.selectedClient = '';
@@ -2482,18 +2555,17 @@ export class TaskIndex implements OnInit {
   canAssignUser(task: any): boolean {
     return Number(task.buddyId) !== Number(this.userId);
   }
-// Hide Assign / Re-assign when the logged-in user is the buddy of this task.
+  // Hide Assign / Re-assign when the logged-in user is the buddy of this task.
 
+  // Statuses where buddy can't be added or changed:
+  // 2 = Assignee Closure, 4 = Assignee Re-Closure, 5 = Assignor Closure
+  private readonly buddyLockedStatuses = [2, 4, 5];
 
-// Statuses where buddy can't be added or changed:
-// 2 = Assignee Closure, 4 = Assignee Re-Closure, 5 = Assignor Closure
-private readonly buddyLockedStatuses = [2, 4, 5];
-
-canBuddyUser(task: any): boolean {
-  const isOwnBuddy = Number(task.buddyId) === Number(this.userId);
-  const isClosed = this.buddyLockedStatuses.includes(Number(task.taskStatus));
-  return !isOwnBuddy && !isClosed;
-}
+  canBuddyUser(task: any): boolean {
+    const isOwnBuddy = Number(task.buddyId) === Number(this.userId);
+    const isClosed = this.buddyLockedStatuses.includes(Number(task.taskStatus));
+    return !isOwnBuddy && !isClosed;
+  }
 
   getSortIcon(column: string): string {
     if (this.sortColumn !== column) return 'fa-sort';

@@ -198,6 +198,12 @@
                     <input type="radio" formControlName="type" [value]="4" (change)="onTypeChange()" />
                     <span>Yearly</span>
                   </label>
+
+                  <!-- Quarter End -->
+                  <label class="radio-option">
+                    <input type="radio" formControlName="type" [value]="5" (change)="onTypeChange()" />
+                    <span>Quarter End</span>
+                  </label>
                 </div>
 
                 <div class="user-error" *ngIf="recurringForm.get('type')?.touched && recurringForm.get('type')?.invalid">Type is required</div>

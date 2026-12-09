@@ -213,7 +213,7 @@ nav[aria-label^="User pagination"] {
 
 .user-table {
   --bs-table-border-color: var(--border);
-  min-width: 1700px;
+  min-width: 2000px;          /* was 1700px */
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -227,7 +227,8 @@ nav[aria-label^="User pagination"] {
   .col-company { width: 150px; }
   .col-shift { width: 130px; }
   .col-dept { width: 170px; }
-  .col-desig { width: 130px; }
+  .col-desig { width: 180px; }        /* was 130px */
+  .col-reporting { width: 160px; }    /* new */
   .col-category { width: 160px; }
   .col-weekoff { width: 100px; }
   .col-status { width: 100px; }
@@ -475,3 +476,9 @@ nav[aria-label^="User pagination"] {
 
 .col-role    { width: 150px; }
 .col-service { width: 150px; }
+
+.task-category-dropdown .cat-trigger.cat-disabled {
+  background-color: #f4f6f8;
+  color: var(--text-muted);
+  cursor: not-allowed;
+}

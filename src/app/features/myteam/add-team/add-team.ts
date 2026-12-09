@@ -107,7 +107,7 @@ export class AddTeam implements OnInit, AfterViewInit {
       name: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       expiryDate: [null, Validators.required],
-      password: [''],
+      // password: [''],
       mobile: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
       telephone: [''],
       status: [1, Validators.required],
@@ -187,8 +187,8 @@ export class AddTeam implements OnInit, AfterViewInit {
   //   });
   // }
 private setupAddMode(): void {
-  this.userForm.get('password')?.setValidators([Validators.required, Validators.minLength(6)]);
-  this.userForm.get('password')?.updateValueAndValidity();
+  // this.userForm.get('password')?.setValidators([Validators.required, Validators.minLength(6)]);
+  // this.userForm.get('password')?.updateValueAndValidity();
 
   const defaultDate = new Date(2050, 11, 31);
   defaultDate.setHours(0, 0, 0, 0);
@@ -284,8 +284,8 @@ private loadUserDetails(): void {
         return;
       }
 
-      this.userForm.get('password')?.clearValidators();
-      this.userForm.get('password')?.updateValueAndValidity();
+      // this.userForm.get('password')?.clearValidators();
+      // this.userForm.get('password')?.updateValueAndValidity();
 
       // set BEFORE patchValue so the validator can skip the unchanged value
       this.originalGreatHrEmpId = response.greatHrEmpId ? String(response.greatHrEmpId).trim() : null;
@@ -380,9 +380,9 @@ private loadUserDetails(): void {
 
     };
 
-    if (formValues.password && formValues.password.trim()) {
-      payload.password = formValues.password.trim();
-    }
+    // if (formValues.password && formValues.password.trim()) {
+    //   payload.password = formValues.password.trim();
+    // }
 
     console.log('FINAL USER PAYLOAD:', JSON.stringify(payload, null, 2));
 
@@ -421,7 +421,7 @@ private loadUserDetails(): void {
       name: '',
       email: '',
       expiryDate: new Date(2050, 11, 31),
-      password: '',
+      // password: '',
       mobile: '',
       telephone: '',
       status: 1,

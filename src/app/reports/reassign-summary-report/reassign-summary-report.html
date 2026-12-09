@@ -111,8 +111,48 @@
       </div>
 
       <!-- ACTION BUTTONS -->
-      <div class="row mt-3">
+      <!-- <div class="row mt-3">
         <div class="col-12">
+          <div class="filter-action">
+            <button type="button" class="go-button" (click)="onSearch()">
+              <mat-icon>search</mat-icon>
+              Go
+            </button>
+
+            <button type="button" class="btn-clear" (click)="clearFilters()">Clear</button>
+
+            @if (exportExcel === 'Y') {
+              <button type="button" class="btn-export-excel" (click)="exportToExcel()">
+                Export to Excel
+                <i class="fas fa-file-excel" aria-hidden="true"></i>
+              </button>
+            }
+          </div>
+        </div>
+      </div> -->
+
+      <!-- SECOND ROW: FINANCE + ACTION BUTTONS -->
+      <div class="row g-3 mt-1 align-items-end">
+        <!-- FINANCE -->
+        <div class="col-12 col-md-6 col-xl-3">
+          <label class="field-label">Finance</label>
+
+          <div class="finance-dropdown">
+            <select class="finance-select" [(ngModel)]="financeType" (ngModelChange)="onFinanceChange($event)">
+              <option [ngValue]="-1">-- Select Finance --</option>
+              <option [ngValue]="1">Finance Year</option>
+              <option [ngValue]="2">Quarter-1</option>
+              <option [ngValue]="3">Quarter-2</option>
+              <option [ngValue]="4">Quarter-3</option>
+              <option [ngValue]="5">Quarter-4</option>
+            </select>
+
+            <mat-icon>keyboard_arrow_down</mat-icon>
+          </div>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="col-12 col-md-6 col-xl-9">
           <div class="filter-action">
             <button type="button" class="go-button" (click)="onSearch()">
               <mat-icon>search</mat-icon>

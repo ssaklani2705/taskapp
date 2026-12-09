@@ -110,6 +110,7 @@ loadCaptcha() {
           sessionStorage.setItem('authToken', res.data.token);
           sessionStorage.setItem('username', res.data.username);
           sessionStorage.setItem('userId', res.data.userId);
+          sessionStorage.setItem('designationId', res.data.designationId);
           sessionStorage.setItem('sessionId', res.data.sessionId);
           sessionStorage.setItem('isAdmin', res.data.isAdmin);
           sessionStorage.setItem('modules', JSON.stringify(res.data.modules));
@@ -119,12 +120,32 @@ loadCaptcha() {
           sessionStorage.setItem('emailId',  res.data.emailId);
           sessionStorage.setItem(
   'subordinates',
-  JSON.stringify(res.data.subordinates || { dids: [], tlids: [], eids: [] }),
+  JSON.stringify(res.data.subordinates || {loginType: 4, dids: [], tlids: [], eids: [] }),
 );
+
+ // Store subordinate details
+  // const subordinates = res.data.subordinates || {
+  //   loginType: 4,
+  //   dids: [],
+  //   tlids: [],
+  //   eids: []
+  // };
+
+  // sessionStorage.setItem(
+  //   'subordinates',
+  //   JSON.stringify(subordinates)
+  // );
+
+  // // Store loginType from subordinate response
+  // sessionStorage.setItem(
+  //   'loginType',
+  //   String(subordinates.loginType ?? 4)
+  // );
           sessionStorage.setItem(
             'categoryIds',
             JSON.stringify(res.data.categoryIds || [])
           );
+          
           this.tabSync.announceLogin(res.data.userId);
 
           sessionStorage.removeItem('selectedModuleDetail');

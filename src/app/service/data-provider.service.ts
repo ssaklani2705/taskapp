@@ -144,6 +144,7 @@ export class DataProviderService {
     shiftId: number | null,
     roleId: number | null,
     serviceId: number | null,
+    reportingPersonId: number | null,
   ): Observable<any> {
     const params = new HttpParams()
       .set('page', page)
@@ -156,10 +157,26 @@ export class DataProviderService {
       .set('companyId', companyId ?? 0)
       .set('shiftId', shiftId ?? 0)
       .set('roleId', roleId ?? 0)
-      .set('serviceId', serviceId ?? 0);
+      .set('serviceId', serviceId ?? 0)
+      .set('reportingPersonId', reportingPersonId ?? 0);
 
     return this.http.get<any>(`${environment.apiBaseUrl}admin/get-list`, { params });
   }
+
+  getAllReportingPersons() {
+  return this.http.get<any[]>(`${environment.apiBaseUrl}admin/allReportingPersons`);
+}
+
+getAllReportingPersonsForIndex(serviceId: number | null = null): Observable<any[]> {
+  const params = new HttpParams().set('serviceId', serviceId ?? 0);
+  return this.http.get<any[]>(`${environment.apiBaseUrl}admin/allReportingPersonsforIndex`, { params });
+}
+
+  getReportingPersonsforUser(designationId: number) {
+  return this.http.get<any[]>(`${environment.apiBaseUrl}admin/reportingPersons`, {
+    params: { designationId },
+  });
+}
 
   getUserManagementDetailsById(id: any): Observable<any> {
     return this.http.get(`${environment.apiBaseUrl}admin/getUserManagementDetails/${id}`);
@@ -414,7 +431,7 @@ export class DataProviderService {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('userId', userId.toString());
-    return this.http.post<any>(`${environment.apiBaseUrl}/admin/uploadClientsExcel`, formData);
+    return this.http.post<any>(`${environment.apiBaseUrl}admin/uploadClientsExcel`, formData);
   }
 
   saveState(state: any): Observable<ApiResponse<any>> {
@@ -1385,17 +1402,17 @@ export class DataProviderService {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/getCrmTlUsers`);
   }
 
-  getCrmExecutiveUsers(): Observable<any> {
-    return this.http.get<any>(`${environment.apiBaseUrl}admin/getCrmExecutiveUsers`);
-  }
+  // getCrmExecutiveUsers(): Observable<any> {
+  //   return this.http.get<any>(`${environment.apiBaseUrl}admin/getCrmExecutiveUsers`);
+  // }
 
   getAccountsTlUsers(): Observable<any> {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/getAccountsTlUsers`);
   }
 
-  getAccountsExecutiveUsers(): Observable<any> {
-    return this.http.get<any>(`${environment.apiBaseUrl}admin/getAccountsExecutiveUsers`);
-  }
+  // getAccountsExecutiveUsers(): Observable<any> {
+  //   return this.http.get<any>(`${environment.apiBaseUrl}admin/getAccountsExecutiveUsers`);
+  // }
 
   // ---------- Reimbursement ----------
   saveReimbursement(formData: FormData) {
@@ -1403,36 +1420,38 @@ export class DataProviderService {
     return this.http.post<any>(`${environment.apiBaseUrl}admin/reimbursement/save`, formData);
   }
 
-  // getReimbursementList(page: number, size: number, addedBy?: number | null, approvalStatus?: number | null) {
-  //   let params = new HttpParams().set('page', page).set('size', size);
-  //   if (addedBy) params = params.set('addedBy', addedBy);
-  //   if (approvalStatus !== null && approvalStatus !== undefined) params = params.set('approvalStatus', approvalStatus);
-  //   return this.http.get<any>(`${environment.apiBaseUrl}admin/reimbursement/list`, { params });
-  // }
-  // getReimbursementList(p: {
-  //   page: number; size: number; addedBy: number | null;
-  //   remarks: string; dateFrom: string; dateTo: string;
-  //   status: number | null; approvalStatus: number | null;
-  // }) {
+  // getReimbursementList(p: { page: number; size: number; addedByIds: number[] | null; remarks: string; dateFrom: string; dateTo: string; status: number | null; approvalStatus: number | null }) {
   //   let params = new HttpParams().set('page', p.page).set('size', p.size);
-  //   if (p.addedBy !== null)        params = params.set('addedBy', p.addedBy);
-  //   if (p.remarks)                 params = params.set('remarks', p.remarks);
-  //   if (p.dateFrom)                params = params.set('dateFrom', p.dateFrom);   // yyyy-MM-dd
-  //   if (p.dateTo)                  params = params.set('dateTo', p.dateTo);       // yyyy-MM-dd
-  //   if (p.status !== null)         params = params.set('status', p.status);
+  //   if (p.addedByIds && p.addedByIds.length) params = params.set('addedByIds', p.addedByIds.join(','));
+  //   if (p.remarks) params = params.set('remarks', p.remarks);
+  //   if (p.dateFrom) params = params.set('dateFrom', p.dateFrom);
+  //   if (p.dateTo) params = params.set('dateTo', p.dateTo);
+  //   if (p.status !== null) params = params.set('status', p.status);
   //   if (p.approvalStatus !== null) params = params.set('approvalStatus', p.approvalStatus);
   //   return this.http.get<any>(`${environment.apiBaseUrl}admin/reimbursement/list`, { params }); // keep your existing URL
   // }
-  getReimbursementList(p: { page: number; size: number; addedByIds: number[] | null; remarks: string; dateFrom: string; dateTo: string; status: number | null; approvalStatus: number | null }) {
-    let params = new HttpParams().set('page', p.page).set('size', p.size);
-    if (p.addedByIds && p.addedByIds.length) params = params.set('addedByIds', p.addedByIds.join(','));
-    if (p.remarks) params = params.set('remarks', p.remarks);
-    if (p.dateFrom) params = params.set('dateFrom', p.dateFrom);
-    if (p.dateTo) params = params.set('dateTo', p.dateTo);
-    if (p.status !== null) params = params.set('status', p.status);
-    if (p.approvalStatus !== null) params = params.set('approvalStatus', p.approvalStatus);
-    return this.http.get<any>(`${environment.apiBaseUrl}admin/reimbursement/list`, { params }); // keep your existing URL
-  }
+
+  getReimbursementList(p: {
+  page: number; size: number; addedByIds: number[] | null; includeTeam: boolean;isAdmin: string;
+  userId: number | null; // added
+  remarks: string; dateFrom: string; dateTo: string;
+  status: number | null; approvalStatus: number | null;
+}) {
+    let params = new HttpParams()
+    .set('page', p.page)
+    .set('size', p.size)
+    .set('isAdmin', p.isAdmin);   
+  if (p.addedByIds && p.addedByIds.length) params = params.set('addedByIds', p.addedByIds.join(','));
+  if (p.includeTeam)             params = params.set('includeTeam', true);
+  if (p.userId != null)          params = params.set('userId', p.userId);
+  if (p.remarks)                 params = params.set('remarks', p.remarks);
+  if (p.dateFrom)                params = params.set('dateFrom', p.dateFrom);
+  if (p.dateTo)                  params = params.set('dateTo', p.dateTo);
+  if (p.status !== null)         params = params.set('status', p.status);
+  if (p.approvalStatus !== null) params = params.set('approvalStatus', p.approvalStatus);
+ 
+  return this.http.get<any>(`${environment.apiBaseUrl}admin/reimbursement/list`, { params }); // keep your existing URL
+}
 
   getReimbursementTeamUsers(ids: number[]) {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/reimbursement/team-users`, {
@@ -1444,10 +1463,13 @@ export class DataProviderService {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/reimbursement/${id}`);
   }
 
-  updateReimbursementApproval(id: number, approvalStatus: number) {
-    const params = new HttpParams().set('id', id).set('approvalStatus', approvalStatus);
-    return this.http.put<any>(`${environment.apiBaseUrl}admin/reimbursement/approval`, null, { params });
-  }
+  // updateReimbursementApproval(id: number, approvalStatus: number) {
+  //   const params = new HttpParams().set('id', id).set('approvalStatus', approvalStatus);
+  //   return this.http.put<any>(`${environment.apiBaseUrl}admin/reimbursement/approval`, null, { params });
+  // }
+updateReimbursementApproval(id: number, status: number, remarks: string, userId: number | null) {
+  return this.http.put(`${environment.apiBaseUrl}admin/reimbursement/approval/${id}`, { status, remarks, userId });
+}
 
   deleteReimbursement(id: number) {
     return this.http.delete<any>(`${environment.apiBaseUrl}admin/reimbursement/${id}`);
@@ -1458,4 +1480,84 @@ export class DataProviderService {
     const params = new HttpParams().set('download', download);
     return this.http.get(`${environment.apiBaseUrl}admin/reimbursement/file/${id}`, { params, responseType: 'blob' });
   }
+
+  updateClientTeamAssignment(clientId: number, teamType: string, assignedUserId: number, userId: number) {
+    const payload = {
+      clientId: clientId,
+      teamType: teamType,
+      assignedUserId: assignedUserId,
+      userId: userId,
+    };
+    return this.http.post<any>(`${environment.apiBaseUrl}admin/update-team-assignment`, payload);
+  }
+
+
+  //Setting for Reimbursement
+getSettingList() {
+  return this.http.get(`${environment.apiBaseUrl}admin/setting/list`);
+}
+
+saveSetting(setting: any, userId: number | null) {
+  return this.http.post(`${environment.apiBaseUrl}admin/setting/save`, setting, { params: { userId: String(userId) } });
+}
+
+deleteSetting(id: number, userId: number | null) {
+  return this.http.delete(`${environment.apiBaseUrl}admin/setting/${id}`, { params: { userId: String(userId) } });
+}
+
+getReimbursementSummary(p: {
+  addedByIds: number[] | null;
+  includeTeam: boolean;
+  isAdmin: string;
+  dateFrom: string;
+  dateTo: string;
+}) {
+  let params = new HttpParams()
+    .set('includeTeam', p.includeTeam)
+    .set('isAdmin', p.isAdmin);
+  (p.addedByIds ?? []).forEach((id) => (params = params.append('addedByIds', id)));
+  if (p.dateFrom) params = params.set('dateFrom', p.dateFrom);
+  if (p.dateTo) params = params.set('dateTo', p.dateTo);
+  return this.http.get(`${environment.apiBaseUrl}admin/reimbursement/summary`, { params });
+}
+
+getReimbursementTeamTree(ids: number[]) {
+  let params = new HttpParams();
+  ids.forEach((id) => (params = params.append('ids', id)));
+  return this.http.get(`${environment.apiBaseUrl}admin/reimbursement/team-tree`, { params });
+}
+
+getClientSummary(userId: number) {
+  return this.http.get<any>(`${environment.apiBaseUrl}admin/dashboard/client-summary`, {
+    params: { userId },
+  });
+}
+
+getCrmExecutiveUsers(crmTlId: number) {
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/getCrmExecutiveUsers`, { params: { crmTlId: crmTlId.toString() } });
+  }
+
+
+getAccountsExecutiveUsers(accountsTlId: number) {
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/getAccountsExecutiveUsers`, { params: { accountsTlId: accountsTlId.toString() } });
+  }
+
+
+ getReportingPersonsNew(
+  serviceId?: number | null,
+  designationId?: number | null,
+  excludeUserId?: number | null
+) {
+  let params = new HttpParams();
+  if (serviceId) params = params.set('serviceId', serviceId);
+  if (designationId) params = params.set('designationId', designationId);
+  if (excludeUserId) params = params.set('excludeUserId', excludeUserId);
+
+  return this.http.get<any[]>(`${environment.apiBaseUrl}admin/reporting-persons`, { params });
+}
+
+uploadUsersExcel(formData: FormData): Observable<any> {
+    return this.http.post<any>(`${environment.apiBaseUrl}admin/upload-users-excel`, formData);
+  }
+
 }

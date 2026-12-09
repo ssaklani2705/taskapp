@@ -93,6 +93,8 @@ export class ReopenSummaryReport implements OnInit {
   selectedDepartmentIds: number[] = [];
   showDepartmentDropdown = false;
 
+  financeType = -1;
+
   // Permissions
   addPer = 'N';
   editPer = 'N';
@@ -167,6 +169,77 @@ export class ReopenSummaryReport implements OnInit {
         this.apiResponse = {};
       },
     });
+  }
+
+  onFinanceChange(type: number): void {
+    this.financeType = Number(type);
+
+    if (this.financeType === -1) {
+      this.fromDate = null;
+      this.toDate = null;
+    } else {
+      const dates = this.getFromDateToDate(this.financeType);
+
+      this.fromDate = dates[0];
+      this.toDate = dates[1];
+    }
+
+    // Reset pagination
+    this.currentPage = 1;
+    this.page = 0;
+
+    // Save updated filters and reload report
+    this.saveFilterState();
+    this.getReopenCountByAssignedUser();
+  }
+
+  private getFromDateToDate(type: number): [Date, Date] {
+    const now = new Date();
+
+    // Determine current financial year's starting year.
+    const financialYearStart = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+
+    let startDate: Date;
+    let endDate: Date;
+
+    switch (type) {
+      // Finance Year: April to March
+      case 1:
+        startDate = new Date(financialYearStart, 3, 1);
+        endDate = new Date(financialYearStart + 1, 2, 31);
+        break;
+
+      // Quarter-1: April to June
+      case 2:
+        startDate = new Date(financialYearStart, 3, 1);
+        endDate = new Date(financialYearStart, 5, 30);
+        break;
+
+      // Quarter-2: July to September
+      case 3:
+        startDate = new Date(financialYearStart, 6, 1);
+        endDate = new Date(financialYearStart, 8, 30);
+        break;
+
+      // Quarter-3: October to December
+      case 4:
+        startDate = new Date(financialYearStart, 9, 1);
+        endDate = new Date(financialYearStart, 11, 31);
+        break;
+
+      // Quarter-4: January to March
+      case 5:
+        startDate = new Date(financialYearStart + 1, 0, 1);
+        endDate = new Date(financialYearStart + 1, 2, 31);
+        break;
+
+      default:
+        startDate = new Date();
+        endDate = new Date();
+        break;
+    }
+
+    return [startDate, endDate];
   }
 
   loadDepartments(): void {
@@ -329,7 +402,7 @@ export class ReopenSummaryReport implements OnInit {
 
     this.fromDate = null;
     this.toDate = null;
-
+    this.financeType = -1;
     this.selectedDepartmentIds = [];
     this.showDepartmentDropdown = false;
 

@@ -295,6 +295,11 @@ export class AddGenericRecurring implements OnInit {
       } else {
         dateControl?.enable({ emitEvent: false });
       }
+    }else if (type === 5) {
+      dayControl?.setValue(null);
+      dateControl?.setValue(null);
+      monthControl?.setValue(null);
+      this.dates = [];
     }
 
     dayControl?.updateValueAndValidity();

@@ -37,7 +37,7 @@ export const MY_DATE_FORMATS = {
       provide: MAT_MOMENT_DATE_ADAPTER_OPTIONS,
       useValue: { useUtc: false },
     },
-  ], // remove if your app already provides a date adapter
+  ],
   templateUrl: './workload-report.html',
   styleUrl: './workload-report.scss',
 })
@@ -58,20 +58,21 @@ export class WorkloadReport implements OnInit, OnDestroy {
 
   loading = false;
   errorMessage = '';
-  hasSearched = false; // false = blank state (nothing loaded yet)
+  hasSearched = false;
 
-  // ---------- department / category filters ----------
   departmentList: DepartmentDTO[] = [];
   categoryList: TaskCategoryDTO[] = [];
 
-  selectedDepartmentIds: number[] = []; // report needs at least one department
-  selectedCategoryIds: number[] = []; // empty = all categories of the selected departments
+  selectedDepartmentIds: number[] = [];
+  selectedCategoryIds: number[] = [];
 
   showDepartmentDropdown = false;
   showCategoryDropdown = false;
 
   private statusChart?: Chart;
   private hoursChart?: Chart;
+
+  financeType = -1;
 
   constructor(
     private reportService: DataProviderService,
@@ -80,14 +81,12 @@ export class WorkloadReport implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.setDefaultDates();
-    this.loadDepartments(); // report stays blank until a department is selected and Go is clicked
+    this.loadDepartments();
   }
 
   ngOnDestroy(): void {
     this.destroyCharts();
   }
-
-  // ---------- department / category filters ----------
 
   private readonly sortOpts = { numeric: true, sensitivity: 'base' } as const;
 
@@ -104,9 +103,7 @@ export class WorkloadReport implements OnInit, OnDestroy {
     });
   }
 
-  // Department name A-Z, then category name A-Z within each department
   private sortCategories(list: TaskCategoryDTO[]): TaskCategoryDTO[] {
-    // Use the DTO's departmentName if it has one, otherwise look the department up by id
     const deptName = (c: any): string => c.departmentName ?? this.departmentList.find((d) => d.departmentId === c.departmentId)?.name ?? '';
 
     return [...list].sort((a: any, b: any) => deptName(a).localeCompare(deptName(b), undefined, this.sortOpts) || String(a.name ?? '').localeCompare(String(b.name ?? ''), undefined, this.sortOpts));
@@ -141,17 +138,79 @@ export class WorkloadReport implements OnInit, OnDestroy {
     });
   }
 
+  onFinanceChange(type: number): void {
+    this.financeType = Number(type);
+
+    if (this.financeType === -1) {
+      this.setDefaultDates();
+      return;
+    }
+
+    const dates = this.getFromDateToDate(this.financeType);
+
+    this.fromDate = dates[0];
+    this.toDate = dates[1];
+  }
+
+  private getFromDateToDate(type: number): [Date, Date] {
+    const now = new Date();
+
+    // Determine current financial year's starting year.
+    const financialYearStart = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+
+    let startDate: Date;
+    let endDate: Date;
+
+    switch (type) {
+      // Finance Year: April to March
+      case 1:
+        startDate = new Date(financialYearStart, 3, 1);
+        endDate = new Date(financialYearStart + 1, 2, 31);
+        break;
+
+      // Quarter-1: April to June
+      case 2:
+        startDate = new Date(financialYearStart, 3, 1);
+        endDate = new Date(financialYearStart, 5, 30);
+        break;
+
+      // Quarter-2: July to September
+      case 3:
+        startDate = new Date(financialYearStart, 6, 1);
+        endDate = new Date(financialYearStart, 8, 30);
+        break;
+
+      // Quarter-3: October to December
+      case 4:
+        startDate = new Date(financialYearStart, 9, 1);
+        endDate = new Date(financialYearStart, 11, 31);
+        break;
+
+      // Quarter-4: January to March
+      case 5:
+        startDate = new Date(financialYearStart + 1, 0, 1);
+        endDate = new Date(financialYearStart + 1, 2, 31);
+        break;
+
+      default:
+        startDate = new Date();
+        endDate = new Date();
+        break;
+    }
+
+    return [startDate, endDate];
+  }
+
   toggleDepartment(id: number, event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
     this.selectedDepartmentIds = checked ? [...this.selectedDepartmentIds, id] : this.selectedDepartmentIds.filter((x) => x !== id);
 
     if (!this.selectedDepartmentIds.length) {
-      this.resetResults(); // nothing selected => blank
+      this.resetResults();
       this.loadCategories();
       return;
     }
 
-    // refresh the category list first, then search with the right categories
     this.loadCategories(() => this.loadReport());
   }
 
@@ -181,11 +240,10 @@ export class WorkloadReport implements OnInit, OnDestroy {
       .join(', ');
   }
 
-  // Categories to send: the selected ones, or every category of the selected departments
   private effectiveCategoryIds(): number[] {
     if (this.selectedCategoryIds.length) return this.selectedCategoryIds;
     const ids = this.categoryList.map((c) => c.taskcategoryId);
-    return ids.length ? ids : [-1]; // department with no categories => no tasks
+    return ids.length ? ids : [-1];
   }
 
   @HostListener('document:click', ['$event'])
@@ -201,8 +259,6 @@ export class WorkloadReport implements OnInit, OnDestroy {
     }
   }
 
-  // ---------- view switch ----------
-
   setView(mode: 'table' | 'graph'): void {
     this.viewMode = mode;
     if (mode === 'graph') {
@@ -212,22 +268,17 @@ export class WorkloadReport implements OnInit, OnDestroy {
     }
   }
 
-  // ---------- dates ----------
-
   private setDefaultDates(): void {
     const now = new Date();
     this.fromDate = new Date(now.getFullYear(), now.getMonth(), 1);
     this.toDate = now;
   }
 
-  // Local date to yyyy-MM-dd (toISOString() would shift the day in India)
   private toIso(d: Date): string {
     const m = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
     return `${d.getFullYear()}-${m}-${day}`;
   }
-
-  // ---------- load ----------
 
   loadReport(): void {
     if (!this.fromDate || !this.toDate) {
@@ -269,6 +320,7 @@ export class WorkloadReport implements OnInit, OnDestroy {
 
   clearFilters(): void {
     this.searchQuery = '';
+    this.financeType = -1;
     this.selectedDepartmentIds = [];
     this.selectedCategoryIds = [];
     this.showDepartmentDropdown = false;
@@ -295,8 +347,6 @@ export class WorkloadReport implements OnInit, OnDestroy {
     return total === 0 ? 'No records found' : `Total ${total} record${total > 1 ? 's' : ''}`;
   }
 
-  // ---------- load bar (table view) ----------
-
   get maxOpenHours(): number {
     return Math.max(1, ...this.filteredRows.map((r) => Number(r.openHours) || 0));
   }
@@ -304,8 +354,6 @@ export class WorkloadReport implements OnInit, OnDestroy {
   barWidth(r: any): number {
     return Math.round(((Number(r.openHours) || 0) / this.maxOpenHours) * 100);
   }
-
-  // ---------- graphs ----------
 
   get chartHeight(): number {
     return Math.max(260, this.filteredRows.length * 42 + 90);
@@ -347,7 +395,7 @@ export class WorkloadReport implements OnInit, OnDestroy {
           x: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Tasks' } },
           y: { stacked: true },
         },
-        // plugins: { legend: { position: 'bottom' } },
+
         plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } },
       },
     });
@@ -370,7 +418,6 @@ export class WorkloadReport implements OnInit, OnDestroy {
     });
   }
 
-  // ---------- summary cards / footer ----------
   get totals() {
     const sum = (key: string) => this.filteredRows.reduce((s, r) => s + (Number(r[key]) || 0), 0);
     return {
@@ -393,7 +440,6 @@ export class WorkloadReport implements OnInit, OnDestroy {
     return pct >= 75 ? 'load-high' : pct >= 40 ? 'load-mid' : 'load-low';
   }
 
-  // ---------- dropdown search ----------
   departmentSearch = '';
   categorySearch = '';
 

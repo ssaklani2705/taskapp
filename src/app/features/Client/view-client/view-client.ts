@@ -64,6 +64,18 @@ export class ViewClient {
   exportExcel = 'N';
   moduleName = '';
 
+  // Change Team Assignment
+  showChangeTeamModal = false;
+  isChangingTeam = false;
+  teamValidationError = false;
+
+  selectedTeamType: 'crmTl' | 'crmExecutive' | 'accTl' | 'accExecutive' | null = null;
+  selectedTeamLabel = '';
+  selectedTeamUserId: number | null = null;
+  selectedTeamUsers: any[] = [];
+
+  currentTeamUserName = '';
+
   constructor(
     private route: ActivatedRoute,
     private dataprovider: DataProviderService,
@@ -104,11 +116,53 @@ export class ViewClient {
     this.getClientDetails();
   }
 
-  // Load the same team user lists used in Add/Edit Client
+  // loadTeamUsers(): void {
+  //   this.dataprovider.getCrmTlUsers().subscribe({
+  //     next: (response: any) => {
+  //       this.crmTlUsers = this.extractUsers(response);
+  //     },
+  //     error: (error) => {
+  //       console.error('Error loading CRM TL users:', error);
+  //       this.crmTlUsers = [];
+  //     },
+  //   });
+
+  //   this.dataprovider.getCrmExecutiveUsers().subscribe({
+  //     next: (response: any) => {
+  //       this.crmExecutiveUsers = this.extractUsers(response);
+  //     },
+  //     error: (error) => {
+  //       console.error('Error loading CRM Executive users:', error);
+  //       this.crmExecutiveUsers = [];
+  //     },
+  //   });
+
+  //   this.dataprovider.getAccountsTlUsers().subscribe({
+  //     next: (response: any) => {
+  //       this.accountsTlUsers = this.extractUsers(response);
+  //     },
+  //     error: (error) => {
+  //       console.error('Error loading Accounts TL users:', error);
+  //       this.accountsTlUsers = [];
+  //     },
+  //   });
+
+  //   this.dataprovider.getAccountsExecutiveUsers().subscribe({
+  //     next: (response: any) => {
+  //       this.accountsExecutiveUsers = this.extractUsers(response);
+  //     },
+  //     error: (error) => {
+  //       console.error('Error loading Accounts Executive users:', error);
+  //       this.accountsExecutiveUsers = [];
+  //     },
+  //   });
+  // }
+
+  // Load TL users first. Executive users are loaded after client details.
   loadTeamUsers(): void {
     this.dataprovider.getCrmTlUsers().subscribe({
       next: (response: any) => {
-        this.crmTlUsers = this.extractUsers(response);
+        this.crmTlUsers = this.sortUsers(this.extractUsers(response));
       },
       error: (error) => {
         console.error('Error loading CRM TL users:', error);
@@ -116,33 +170,13 @@ export class ViewClient {
       },
     });
 
-    this.dataprovider.getCrmExecutiveUsers().subscribe({
-      next: (response: any) => {
-        this.crmExecutiveUsers = this.extractUsers(response);
-      },
-      error: (error) => {
-        console.error('Error loading CRM Executive users:', error);
-        this.crmExecutiveUsers = [];
-      },
-    });
-
     this.dataprovider.getAccountsTlUsers().subscribe({
       next: (response: any) => {
-        this.accountsTlUsers = this.extractUsers(response);
+        this.accountsTlUsers = this.sortUsers(this.extractUsers(response));
       },
       error: (error) => {
         console.error('Error loading Accounts TL users:', error);
         this.accountsTlUsers = [];
-      },
-    });
-
-    this.dataprovider.getAccountsExecutiveUsers().subscribe({
-      next: (response: any) => {
-        this.accountsExecutiveUsers = this.extractUsers(response);
-      },
-      error: (error) => {
-        console.error('Error loading Accounts Executive users:', error);
-        this.accountsExecutiveUsers = [];
       },
     });
   }
@@ -151,6 +185,51 @@ export class ViewClient {
     const users = response?.data ?? response ?? [];
     return Array.isArray(users) ? users : [];
   }
+
+  private sortUsers(users: any[]): any[] {
+    return [...users].sort((a, b) => (a.firstName ?? '').localeCompare(b.firstName ?? '', undefined, { sensitivity: 'base' }));
+  }
+
+  loadCrmExecutiveUsers(crmTlId: number): void {
+    this.crmExecutiveUsers = [];
+
+    if (!crmTlId) {
+      return;
+    }
+
+    this.dataprovider.getCrmExecutiveUsers(crmTlId).subscribe({
+      next: (response: any) => {
+        this.crmExecutiveUsers = this.sortUsers(this.extractUsers(response));
+      },
+      error: (error) => {
+        console.error('Error loading CRM Executive users:', error);
+        this.crmExecutiveUsers = [];
+      },
+    });
+  }
+
+  loadAccountsExecutiveUsers(accountsTlId: number): void {
+    this.accountsExecutiveUsers = [];
+
+    if (!accountsTlId) {
+      return;
+    }
+
+    this.dataprovider.getAccountsExecutiveUsers(accountsTlId).subscribe({
+      next: (response: any) => {
+        this.accountsExecutiveUsers = this.sortUsers(this.extractUsers(response));
+      },
+      error: (error) => {
+        console.error('Error loading Accounts Executive users:', error);
+        this.accountsExecutiveUsers = [];
+      },
+    });
+  }
+
+  // private extractUsers(response: any): any[] {
+  //   const users = response?.data ?? response ?? [];
+  //   return Array.isArray(users) ? users : [];
+  // }
 
   private getTeamUserName(userId: number | string | null | undefined, users: any[]): string {
     if (userId === null || userId === undefined || userId === '') {
@@ -186,6 +265,25 @@ export class ViewClient {
     return this.getTeamUserName(this.client?.accExecutive, this.accountsExecutiveUsers);
   }
 
+  // getClientDetails(): void {
+  //   this.dataprovider.getClientDetailsByClientId(this.clientId).subscribe({
+  //     next: (response: any) => {
+  //       console.log('Client Details:', response);
+
+  //       this.client = response || {};
+
+  //       this.transactionHistory = Array.isArray(response?.transactionHistory) ? response.transactionHistory : [];
+  //     },
+
+  //     error: (error) => {
+  //       console.error('Error fetching client details:', error);
+
+  //       this.client = {};
+  //       this.transactionHistory = [];
+  //     },
+  //   });
+  // }
+
   getClientDetails(): void {
     this.dataprovider.getClientDetailsByClientId(this.clientId).subscribe({
       next: (response: any) => {
@@ -194,6 +292,19 @@ export class ViewClient {
         this.client = response || {};
 
         this.transactionHistory = Array.isArray(response?.transactionHistory) ? response.transactionHistory : [];
+
+        // Load executives based on the assigned TLs
+        if (this.client.crmTl) {
+          this.loadCrmExecutiveUsers(Number(this.client.crmTl));
+        } else {
+          this.crmExecutiveUsers = [];
+        }
+
+        if (this.client.accTl) {
+          this.loadAccountsExecutiveUsers(Number(this.client.accTl));
+        } else {
+          this.accountsExecutiveUsers = [];
+        }
       },
 
       error: (error) => {
@@ -201,6 +312,8 @@ export class ViewClient {
 
         this.client = {};
         this.transactionHistory = [];
+        this.crmExecutiveUsers = [];
+        this.accountsExecutiveUsers = [];
       },
     });
   }
@@ -332,6 +445,170 @@ export class ViewClient {
         return 'Deleted';
       default:
         return 'Unknown';
+    }
+  }
+
+  openChangeTeamModal(type: 'crmTl' | 'crmExecutive' | 'accTl' | 'accExecutive'): void {
+    this.selectedTeamType = type;
+    this.teamValidationError = false;
+
+    switch (type) {
+      case 'crmTl':
+        this.selectedTeamLabel = 'CRM - TL';
+        this.selectedTeamUsers = this.crmTlUsers;
+        this.selectedTeamUserId = null;
+        this.currentTeamUserName = this.crmTlName;
+        break;
+
+      case 'crmExecutive':
+        this.selectedTeamLabel = 'CRM - Executive';
+        this.selectedTeamUsers = this.crmExecutiveUsers;
+        this.selectedTeamUserId = null;
+        this.currentTeamUserName = this.crmExecutiveName;
+        break;
+
+      case 'accTl':
+        this.selectedTeamLabel = 'Accounts - TL';
+        this.selectedTeamUsers = this.accountsTlUsers;
+        this.selectedTeamUserId = null;
+        this.currentTeamUserName = this.accountsTlName;
+        break;
+
+      case 'accExecutive':
+        this.selectedTeamLabel = 'Accounts - Executive';
+        this.selectedTeamUsers = this.accountsExecutiveUsers;
+        this.selectedTeamUserId = null;
+        this.currentTeamUserName = this.accountsExecutiveName;
+        break;
+    }
+
+    this.showChangeTeamModal = true;
+  }
+
+  getTeamUserId(user: any): number {
+    return Number(user.userId ?? user.id);
+  }
+
+  getTeamUserLabel(user: any): string {
+    const firstName = user.firstName ?? '';
+    const lastName = user.lastName ?? '';
+
+    return `${firstName} ${lastName}`.trim() || user.name || user.username || '-';
+  }
+
+  closeChangeTeamModal(): void {
+    if (this.isChangingTeam) {
+      return;
+    }
+
+    this.showChangeTeamModal = false;
+    this.teamValidationError = false;
+    this.selectedTeamType = null;
+    this.selectedTeamUserId = null;
+    this.selectedTeamUsers = [];
+    this.selectedTeamLabel = '';
+    this.currentTeamUserName = '';
+  }
+
+  updateTeamAssignment(): void {
+    this.teamValidationError = false;
+
+    if (this.selectedTeamUserId === null || this.selectedTeamUserId === undefined || !this.selectedTeamType) {
+      this.teamValidationError = true;
+      return;
+    }
+
+    if (!this.client?.clientId) {
+      return;
+    }
+
+    const clientId = Number(this.client.clientId);
+    const assignedUserId = Number(this.selectedTeamUserId);
+    const userId = Number(this.userId);
+    const teamType = this.selectedTeamType;
+
+    // Avoid unnecessary API calls
+    if (Number(this.client[teamType]) === assignedUserId) {
+      Swal.fire({
+        icon: 'info',
+        title: 'No Changes',
+        text: 'The selected user is already assigned.',
+        confirmButtonText: 'OK',
+      });
+      return;
+    }
+
+    this.isChangingTeam = true;
+
+    const request = {
+      clientId: clientId,
+      teamType: teamType,
+      assignedUserId: assignedUserId,
+      userId: userId,
+    };
+
+    console.log('Updating team assignment:', request);
+
+    this.dataprovider.updateClientTeamAssignment(clientId, teamType, assignedUserId, userId).subscribe({
+      next: (response: any) => {
+        this.isChangingTeam = false;
+
+        if (response?.success === true) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Updated',
+            text: response.message || `${this.selectedTeamLabel} updated successfully.`,
+            timer: 1500,
+            showConfirmButton: false,
+          }).then(() => {
+            this.closeChangeTeamModal();
+            this.getClientDetails();
+          });
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Unable to Update',
+            text: response?.message || 'Failed to update team assignment.',
+            confirmButtonText: 'OK',
+          });
+        }
+      },
+
+      error: (error) => {
+        console.error('Error updating team assignment:', error);
+
+        this.isChangingTeam = false;
+
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: error?.error?.message || error?.error || 'Something went wrong while updating team assignment.',
+          confirmButtonText: 'OK',
+        });
+      },
+    });
+  }
+
+  getCurrentTeamUserId(): number | null {
+    if (!this.client) {
+      return null;
+    }
+
+    switch (this.selectedTeamType) {
+      case 'crmTl':
+        return this.client.crmTl;
+
+      case 'crmExecutive':
+        return this.client.crmExecutive;
+
+      case 'accTl':
+        return this.client.accTl;
+
+      case 'accExecutive':
+        return this.client.accExecutive;
+
+      default:
+        return null;
     }
   }
 }

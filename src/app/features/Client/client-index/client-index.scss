@@ -342,118 +342,9 @@
   }
 }
 
-// .client-table {
-//   width: 100%;
-//   min-width: 1500px;
-//   table-layout: fixed;
-//   border-collapse: separate;
-//   border-spacing: 0;
-//   color: var(--text);
-//   font-size: 15px;
-
-//   > thead > tr > th,
-//   > tbody > tr > td {
-//     padding: 4px 8px;
-//     border-width: 0 1px 1px 0;
-//     border-style: solid;
-//     border-color: var(--border);
-//     vertical-align: middle;
-//     text-align: left;
-//     overflow-wrap: anywhere;
-//     word-break: break-word;
-//   }
-
-//   > thead > tr > th {
-//     border-top-width: 1px;
-//     background: var(--table-header);
-//     color: #172f4c;
-//     font-size: 14px;
-//     font-weight: 700;
-//   }
-
-//   > tbody > tr > td {
-//     background: #fff;
-//     color: var(--text);
-//   }
-
-//   > thead > tr > th:first-child,
-//   > tbody > tr > td:first-child {
-//     border-left-width: 1px;
-//   }
-
-//   > tbody > tr:hover > td {
-//     background: var(--table-hover);
-//   }
-
-//   th:nth-child(1),
-//   td:nth-child(1) {
-//     width: 55px;
-//   }
-//   th:nth-child(2),
-//   td:nth-child(2) {
-//     width: 150px;
-//   }
-//   th:nth-child(3),
-//   td:nth-child(3) {
-//     width: 150px;
-//   }
-//   th:nth-child(4),
-//   td:nth-child(4) {
-//     width: 140px;
-//   }
-//   th:nth-child(5),
-//   td:nth-child(5) {
-//     width: 120px;
-//   }
-//   th:nth-child(6),
-//   td:nth-child(6) {
-//     width: 120px;
-//   }
-//   th:nth-child(7),
-//   td:nth-child(7) {
-//     width: 150px;
-//   }
-//   th:nth-child(8),
-//   td:nth-child(8) {
-//     width: 150px;
-//   }
-//   th:nth-child(9),
-//   td:nth-child(9) {
-//     width: 180px;
-//   }
-//   th:nth-child(10),
-//   td:nth-child(10) {
-//     width: 120px;
-//   }
-//   th:nth-child(11),
-//   td:nth-child(11) {
-//     width: 130px;
-//   }
-//   th:nth-child(12),
-//   td:nth-child(12) {
-//     width: 120px;
-//   }
-//   th:nth-child(13),
-//   td:nth-child(13) {
-//     width: 140px;
-//   }
-//   th:nth-child(14),
-//   td:nth-child(14) {
-//     width: 140px;
-//   }
-//   th:nth-child(15),
-//   td:nth-child(15) {
-//     width: 110px;
-//   }
-//   th:nth-child(16),
-//   td:nth-child(16) {
-//     width: 150px;
-//   }
-// }
-
 .client-table {
   width: 100%;
-  min-width: 2450px;
+  min-width: 2650px;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -494,111 +385,103 @@
     background: var(--table-hover);
   }
 
-  /* Serial Number */
   th:nth-child(1),
   td:nth-child(1) {
     width: 55px;
   }
 
-  /* Client Name */
   th:nth-child(2),
   td:nth-child(2) {
     width: 170px;
   }
 
-  /* Client Code */
   th:nth-child(3),
   td:nth-child(3) {
-    width: 110px;
+    width: 150px;
   }
 
-  /* Plan */
   th:nth-child(4),
   td:nth-child(4) {
     width: 130px;
   }
 
-  /* CRM TL */
   th:nth-child(5),
   td:nth-child(5) {
-    width: 160px;
+    width: 140px;
   }
 
-  /* Accounts TL */
   th:nth-child(6),
   td:nth-child(6) {
-    width: 160px;
+    width: 140px;
   }
 
-  /* City */
   th:nth-child(7),
   td:nth-child(7) {
     width: 120px;
   }
 
-  /* State */
   th:nth-child(8),
   td:nth-child(8) {
     width: 140px;
   }
 
-  /* Location */
   th:nth-child(9),
   td:nth-child(9) {
-    width: 160px;
+    width: 150px;
   }
 
-  /* Contact Name */
   th:nth-child(10),
   td:nth-child(10) {
     width: 150px;
   }
 
-  /* Contact Email */
   th:nth-child(11),
   td:nth-child(11) {
     width: 200px;
   }
 
-  /* Start Date */
   th:nth-child(12),
   td:nth-child(12) {
     width: 125px;
   }
 
-  /* Next Election Due Date */
   th:nth-child(13),
   td:nth-child(13) {
-    width: 165px;
+    width: 185px;
   }
 
-  /* Outstanding */
   th:nth-child(14),
   td:nth-child(14) {
     width: 130px;
   }
 
-  /* GST */
   th:nth-child(15),
   td:nth-child(15) {
-    width: 100px;
+    width: 130px;
   }
 
-  /* TDS */
   th:nth-child(16),
   td:nth-child(16) {
+    width: 130px;
+  }
+
+  th:nth-child(17),
+  td:nth-child(17) {
     width: 100px;
   }
 
-  /* Status */
-  th:nth-child(17),
-  td:nth-child(17) {
+  th:nth-child(18),
+  td:nth-child(18) {
+    width: 100px;
+  }
+
+  th:nth-child(19),
+  td:nth-child(19) {
     width: 115px;
   }
 
-  /* Action */
-  th:nth-child(18),
-  td:nth-child(18) {
+  th:nth-child(20),
+  td:nth-child(20) {
     width: 125px;
   }
 }
@@ -637,59 +520,7 @@
   color: #45617c;
 }
 
-// .client-table {
-//   thead th:nth-child(1),
-//   tbody td:nth-child(1) {
-//     position: sticky;
-//     left: 0;
-//     z-index: 2;
-//     min-width: 55px;
-//     max-width: 55px;
-//   }
-
-//   thead th:nth-child(2),
-//   tbody td:nth-child(2) {
-//     position: sticky;
-//     left: 55px;
-//     z-index: 2;
-//     min-width: 150px;
-//     max-width: 150px;
-//     box-shadow: 3px 0 6px rgba(25, 52, 90, 0.08);
-//   }
-
-//   thead th.action-column,
-//   tbody td.action-cell {
-//     position: sticky;
-//     right: 0;
-//     z-index: 2;
-//     white-space: nowrap;
-//     box-shadow: -3px 0 6px rgba(25, 52, 90, 0.08);
-//   }
-
-//   thead th:nth-child(1),
-//   thead th:nth-child(2),
-//   thead th.action-column {
-//     z-index: 3;
-//     background: var(--table-header);
-//   }
-
-//   tbody tr:hover td:nth-child(1),
-//   tbody tr:hover td:nth-child(2),
-//   tbody tr:hover td.action-cell {
-//     background: var(--table-hover);
-//   }
-
-//   tbody td.no-records {
-//     position: static;
-//     box-shadow: none;
-//     width: auto;
-//     min-width: 0;
-//     max-width: none;
-//   }
-// }
-
 .client-table {
-  /* Sticky Serial Number */
   thead th:nth-child(1),
   tbody td:nth-child(1) {
     position: sticky;
@@ -699,7 +530,6 @@
     max-width: 55px;
   }
 
-  /* Sticky Client Name */
   thead th:nth-child(2),
   tbody td:nth-child(2) {
     position: sticky;
@@ -710,7 +540,6 @@
     box-shadow: 3px 0 6px rgba(25, 52, 90, 0.08);
   }
 
-  /* Sticky Action */
   thead th.action-column,
   tbody td.action-cell {
     position: sticky;
@@ -827,7 +656,8 @@
   overflow-y: auto;
 
   .modal-dialog {
-    max-width: 520px;
+    max-width: 620px;
+    width: calc(100% - 24px);
   }
   .modal-content {
     border: 0;
@@ -900,25 +730,96 @@
   cursor: pointer;
 }
 
-.upload-info {
-  display: flex;
-  gap: 10px;
-  margin-top: 18px;
-  padding: 12px;
-  border-radius: 5px;
-  background: #f5f7fa;
+// .upload-info {
+//   display: flex;
+//   gap: 10px;
+//   margin-top: 18px;
+//   padding: 12px;
+//   border-radius: 5px;
+//   background: #f5f7fa;
 
-  > i {
-    margin-top: 2px;
-    color: #0d6efd;
+//   > i {
+//     margin-top: 2px;
+//     color: #0d6efd;
+//   }
+//   strong {
+//     font-size: 13px;
+//   }
+//   p {
+//     margin: 4px 0 0;
+//     font-size: 12px;
+//     color: #666;
+//   }
+// }
+
+.upload-instructions {
+  margin-top: 18px;
+  border: 1px solid #d5e2ed;
+  border-radius: 5px;
+  background: #f7fafc;
+  overflow: hidden;
+
+  .instructions-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 13px;
+    background: #edf4f8;
+    border-bottom: 1px solid #d5e2ed;
+    color: #19345a;
+    font-size: 14px;
+
+    i {
+      color: #2f6fa3;
+      font-size: 16px;
+    }
+
+    strong {
+      font-weight: 700;
+    }
   }
-  strong {
-    font-size: 13px;
-  }
-  p {
-    margin: 4px 0 0;
-    font-size: 12px;
-    color: #666;
+
+  .instructions-content {
+    max-height: 280px;
+    padding: 12px 14px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #b8c7d4 #f1f4f7;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: #f1f4f7;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #b8c7d4;
+      border-radius: 4px;
+    }
+
+    ol {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    li {
+      padding-left: 3px;
+      margin-bottom: 9px;
+      color: #40566d;
+      font-size: 12.5px;
+      line-height: 1.55;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      strong {
+        color: #19345a;
+        font-weight: 600;
+      }
+    }
   }
 }
 
@@ -969,8 +870,8 @@
     width: 100%;
   }
   .client-table {
-    min-width: 2450px;
-    width: 2450px;
+    min-width: 2650px;
+    width: 2650px;
   }
   .pagination .page-link {
     min-width: 36px;

@@ -30,32 +30,78 @@
             <span class="field-label">Plan:</span>
             <span class="field-value">{{ client.planName || '-' }}</span>
           </div>
+
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">CRM:</span>
+            <span class="flag-value" [ngClass]="+client.crmFlag === 1 ? 'flag-yes' : 'flag-no'">
+              {{ +client.crmFlag === 1 ? '✔️' : '❌' }}
+            </span>
+          </div>
+
+          <div class="col-12 col-sm-6 col-lg-3">
+            <span class="field-label">Accounts:</span>
+            <span class="flag-value" [ngClass]="+client.accountsFlag === 1 ? 'flag-yes' : 'flag-no'">
+              {{ +client.accountsFlag === 1 ? '✔️' : '❌' }}
+            </span>
+          </div>
         </div>
       </div>
 
       <!-- ================= CRM & ACCOUNTS TEAM DETAILS ================= -->
-      <div class="details-section">
+      <div class="details-section" *ngIf="+client.crmFlag === 1 || +client.accountsFlag === 1">
         <div class="section-heading">CRM & Accounts Team Details</div>
 
         <div class="row g-4">
-          <div class="col-12 col-sm-6 col-lg-3">
+          <div class="col-12 col-sm-6 col-lg-3" *ngIf="+client.crmFlag === 1">
             <span class="field-label">CRM - TL:</span>
-            <span class="field-value">{{ crmTlName }}</span>
+            <div class="d-flex align-items-center gap-2">
+              <span class="field-value">{{ crmTlName }}</span>
+              @if (addPer === 'Y' || editPer === 'Y') {
+                <button *ngIf="client.status !== 3" type="button" class="btn change-button" (click)="openChangeTeamModal('crmTl')" matTooltip="Change CRM TL">
+                  <mat-icon>edit</mat-icon>
+                  <span>Change</span>
+                </button>
+              }
+            </div>
           </div>
 
-          <div class="col-12 col-sm-6 col-lg-3">
+          <div class="col-12 col-sm-6 col-lg-3" *ngIf="+client.crmFlag === 1">
             <span class="field-label">CRM - Executive:</span>
-            <span class="field-value">{{ crmExecutiveName }}</span>
+            <div class="d-flex align-items-center gap-2">
+              <span class="field-value">{{ crmExecutiveName }}</span>
+              @if (addPer === 'Y' || editPer === 'Y') {
+                <button *ngIf="client.status !== 3" type="button" class="btn change-button" (click)="openChangeTeamModal('crmExecutive')" matTooltip="Change CRM Executive">
+                  <mat-icon>edit</mat-icon>
+                  <span>Change</span>
+                </button>
+              }
+            </div>
           </div>
 
-          <div class="col-12 col-sm-6 col-lg-3">
+          <div class="col-12 col-sm-6 col-lg-3" *ngIf="+client.accountsFlag === 1">
             <span class="field-label">Accounts - TL:</span>
-            <span class="field-value">{{ accountsTlName }}</span>
+            <div class="d-flex align-items-center gap-2">
+              <span class="field-value">{{ accountsTlName }}</span>
+              @if (addPer === 'Y' || editPer === 'Y') {
+                <button *ngIf="client.status !== 3" type="button" class="btn change-button" (click)="openChangeTeamModal('accTl')" matTooltip="Change Accounts TL">
+                  <mat-icon>edit</mat-icon>
+                  <span>Change</span>
+                </button>
+              }
+            </div>
           </div>
 
-          <div class="col-12 col-sm-6 col-lg-3">
+          <div class="col-12 col-sm-6 col-lg-3" *ngIf="+client.accountsFlag === 1">
             <span class="field-label">Accounts - Executive:</span>
-            <span class="field-value">{{ accountsExecutiveName }}</span>
+            <div class="d-flex align-items-center gap-2">
+              <span class="field-value">{{ accountsExecutiveName }}</span>
+              @if (addPer === 'Y' || editPer === 'Y') {
+                <button *ngIf="client.status !== 3" type="button" class="btn change-button" (click)="openChangeTeamModal('accExecutive')" matTooltip="Change Accounts Executive">
+                  <mat-icon>edit</mat-icon>
+                  <span>Change</span>
+                </button>
+              }
+            </div>
           </div>
         </div>
       </div>
@@ -158,7 +204,7 @@
             <span class="field-value email-text">{{ client.contactEmail || '-' }}</span>
           </div>
 
-                  <div class="col-12 col-sm-6 col-lg-3">
+          <div class="col-12 col-sm-6 col-lg-3">
             <span class="field-label">Society Contact Person Mobile:</span>
             <span class="field-value email-text">{{ client.contactMobile || '-' }}</span>
           </div>
@@ -171,11 +217,10 @@
       </div>
 
       <!-- ================= COMMITTEE MEMBER DETAILS ================= -->
-      <div class="details-section">
+      <!-- <div class="details-section">
         <div class="section-heading">Committee Member Details</div>
 
         <div class="row g-4">
-          <!-- Chairman -->
           <div class="col-12">
             <h6 class="mb-0 fw-semibold">Chairman</h6>
           </div>
@@ -196,7 +241,6 @@
             <span class="field-value email-text">{{ client.contactEmail1 || '-' }}</span>
           </div>
 
-          <!-- Secretary -->
           <div class="col-12">
             <hr class="my-1" />
             <h6 class="mb-0 fw-semibold">Secretary</h6>
@@ -218,7 +262,6 @@
             <span class="field-value email-text">{{ client.contactEmail2 || '-' }}</span>
           </div>
 
-          <!-- Treasurer -->
           <div class="col-12">
             <hr class="my-1" />
             <h6 class="mb-0 fw-semibold">Treasurer</h6>
@@ -240,7 +283,6 @@
             <span class="field-value email-text">{{ client.contactEmail3 || '-' }}</span>
           </div>
 
-          <!-- Committee Members 1 to 16 -->
           @for (member of [].constructor(16); track $index) {
             <div class="col-12">
               <hr class="my-1" />
@@ -265,6 +307,62 @@
             <div class="col-12 col-sm-6 col-lg-3">
               <span class="field-label">Email:</span>
               <span class="field-value email-text">{{ client['contactEmail' + ($index + 4)] || '-' }}</span>
+            </div>
+          }
+        </div>
+      </div> -->
+
+      <div class="details-section">
+        <div class="section-heading">Committee Member Details</div>
+
+        <div class="committee-grid">
+          <!-- Column Headers -->
+          <div class="committee-grid-header">
+            <div>Designation</div>
+            <div>Name</div>
+            <div>Flat No</div>
+            <div>Mobile</div>
+            <div>Email ID</div>
+          </div>
+
+          <!-- Chairman -->
+          <div class="committee-grid-row">
+            <div class="committee-designation">Chairman</div>
+            <div>{{ client.contactName1 || '-' }}</div>
+            <div>{{ client.contactFlat1 || '-' }}</div>
+            <div>{{ client.contactMobile1 || '-' }}</div>
+            <div class="email-text">{{ client.contactEmail1 || '-' }}</div>
+          </div>
+
+          <!-- Secretary -->
+          <div class="committee-grid-row">
+            <div class="committee-designation">Secretary</div>
+            <div>{{ client.contactName2 || '-' }}</div>
+            <div>{{ client.contactFlat2 || '-' }}</div>
+            <div>{{ client.contactMobile2 || '-' }}</div>
+            <div class="email-text">{{ client.contactEmail2 || '-' }}</div>
+          </div>
+
+          <!-- Treasurer -->
+          <div class="committee-grid-row">
+            <div class="committee-designation">Treasurer</div>
+            <div>{{ client.contactName3 || '-' }}</div>
+            <div>{{ client.contactFlat3 || '-' }}</div>
+            <div>{{ client.contactMobile3 || '-' }}</div>
+            <div class="email-text">{{ client.contactEmail3 || '-' }}</div>
+          </div>
+
+          <!-- Committee Members 1 to 16 -->
+          @for (member of [].constructor(16); track $index) {
+            <div class="committee-grid-row">
+              <div class="committee-designation">Committee Member {{ $index + 1 }}</div>
+
+              <div>{{ client['contactName' + ($index + 4)] || '-' }}</div>
+              <div>{{ client['contactFlat' + ($index + 4)] || '-' }}</div>
+              <div>{{ client['contactMobile' + ($index + 4)] || '-' }}</div>
+              <div class="email-text">
+                {{ client['contactEmail' + ($index + 4)] || '-' }}
+              </div>
             </div>
           }
         </div>
@@ -440,6 +538,187 @@
         <button type="button" class="btn btn-navy d-inline-flex align-items-center gap-1" (click)="updateOutstanding()" [disabled]="isChangingOutstanding">
           <mat-icon>{{ isChangingOutstanding ? 'hourglass_top' : 'save' }}</mat-icon>
           <span>{{ isChangingOutstanding ? 'Updating...' : 'Change Outstanding' }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CHANGE TEAM ASSIGNMENT MODAL ================= -->
+<!-- <div class="modal d-block app-modal" tabindex="-1" role="dialog" *ngIf="showChangeTeamModal" (click)="closeChangeTeamModal()">
+  <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+          <div class="modal-title-icon">
+            <mat-icon>groups</mat-icon>
+          </div>
+
+          <div>
+            <div class="modal-title-text">Change {{ selectedTeamLabel }}</div>
+            <div class="modal-subtitle">Update team assignment for this client</div>
+          </div>
+        </div>
+
+        <button type="button" class="modal-close-button" (click)="closeChangeTeamModal()" [disabled]="isChangingTeam" aria-label="Close">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="client-reference">
+          <div class="client-reference-icon">
+            <mat-icon>business</mat-icon>
+          </div>
+
+          <div class="d-flex flex-column gap-1 min-w-0">
+            <span class="client-reference-label">Client</span>
+            <span class="client-reference-name">{{ client.name || '-' }}</span>
+          </div>
+        </div>
+
+        <div class="manager-information">
+          <span class="modal-field-label">Current {{ selectedTeamLabel }}</span>
+          <span class="current-manager-name">{{ currentTeamUserName }}</span>
+        </div>
+
+        <label class="modal-field-label">
+          Select New {{ selectedTeamLabel }}
+          <span class="required">*</span>
+        </label>
+
+        <select class="form-select manager-select" [(ngModel)]="selectedTeamUserId" [disabled]="isChangingTeam">
+          <option [ngValue]="null" disabled>Select {{ selectedTeamLabel }}</option>
+
+          <ng-container *ngFor="let user of selectedTeamUsers">
+            <option *ngIf="getTeamUserId(user) !== getCurrentTeamUserId()" [ngValue]="getTeamUserId(user)">
+              {{ getTeamUserLabel(user) }}
+            </option>
+          </ng-container>
+        </select>
+
+        <div class="empty-team-users" *ngIf="selectedTeamUsers.length === 0">
+          <mat-icon>info_outline</mat-icon>
+          <span>No {{ selectedTeamLabel }} users available.</span>
+        </div>
+
+        <div class="empty-team-users" *ngIf="selectedTeamUsers.length > 0 && selectedTeamUsers.filter((user) => getTeamUserId(user) !== getCurrentTeamUserId()).length === 0">
+          <mat-icon>info_outline</mat-icon>
+          <span>No other {{ selectedTeamLabel }} users available.</span>
+        </div>
+
+        <div class="manager-validation-error" *ngIf="teamValidationError">
+          <mat-icon>error_outline</mat-icon>
+          <span>Please select a {{ selectedTeamLabel }}</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-modal" (click)="closeChangeTeamModal()" [disabled]="isChangingTeam">Cancel</button>
+
+        <button type="button" class="btn btn-navy d-inline-flex align-items-center gap-1" (click)="updateTeamAssignment()" [disabled]="isChangingTeam">
+          <mat-icon>{{ isChangingTeam ? 'hourglass_top' : 'save' }}</mat-icon>
+
+          <span>{{ isChangingTeam ? 'Updating...' : 'Change Assignment' }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div> -->
+
+<div class="modal d-block app-modal" tabindex="-1" role="dialog" *ngIf="showChangeTeamModal" (click)="closeChangeTeamModal()">
+  <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+    <div class="modal-content">
+      <!-- HEADER -->
+      <div class="modal-header">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+          <div class="modal-title-icon">
+            <mat-icon>groups</mat-icon>
+          </div>
+
+          <div>
+            <div class="modal-title-text">Change {{ selectedTeamLabel }}</div>
+            <div class="modal-subtitle">Update team assignment for this client</div>
+          </div>
+        </div>
+
+        <button type="button" class="modal-close-button" (click)="closeChangeTeamModal()" [disabled]="isChangingTeam" aria-label="Close">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <!-- BODY -->
+      <div class="modal-body">
+        <!-- CLIENT DETAILS -->
+        <div class="client-reference">
+          <div class="client-reference-icon">
+            <mat-icon>business</mat-icon>
+          </div>
+
+          <div class="d-flex flex-column gap-1 min-w-0">
+            <span class="client-reference-label">Client</span>
+            <span class="client-reference-name">{{ client.name || '-' }}</span>
+          </div>
+        </div>
+
+        <!-- CURRENT ASSIGNMENT -->
+        <div class="manager-information">
+          <span class="modal-field-label">Current {{ selectedTeamLabel }}</span>
+          <span class="current-manager-name">{{ currentTeamUserName }}</span>
+        </div>
+
+        <!-- EXECUTIVE REPORTING TL INFORMATION -->
+        <div class="manager-information" *ngIf="selectedTeamType === 'crmExecutive' || selectedTeamType === 'accExecutive'">
+          <span class="modal-field-label">Reporting TL</span>
+
+          <span class="current-manager-name">
+            {{ selectedTeamType === 'crmExecutive' ? crmTlName : accountsTlName }}
+          </span>
+        </div>
+
+        <!-- SELECT NEW USER -->
+        <label class="modal-field-label">
+          Select New {{ selectedTeamLabel }}
+          <span class="required">*</span>
+        </label>
+
+        <select class="form-select manager-select" [(ngModel)]="selectedTeamUserId" [disabled]="isChangingTeam || selectedTeamUsers.length === 0">
+          <option [ngValue]="null" disabled>Select {{ selectedTeamLabel }}</option>
+
+          <ng-container *ngFor="let user of selectedTeamUsers">
+            <option *ngIf="getTeamUserId(user) !== getCurrentTeamUserId()" [ngValue]="getTeamUserId(user)">
+              {{ getTeamUserLabel(user) }}
+            </option>
+          </ng-container>
+        </select>
+
+        <!-- NO USERS AVAILABLE -->
+        <div class="empty-team-users" *ngIf="selectedTeamUsers.length === 0">
+          <mat-icon>info_outline</mat-icon>
+          <span> No {{ selectedTeamLabel }} users available. </span>
+        </div>
+
+        <!-- ONLY CURRENT USER AVAILABLE -->
+        <div class="empty-team-users" *ngIf="selectedTeamUsers.length > 0 && selectedTeamUsers.filter((user) => getTeamUserId(user) !== getCurrentTeamUserId()).length === 0">
+          <mat-icon>info_outline</mat-icon>
+          <span>No other {{ selectedTeamLabel }} users available.</span>
+        </div>
+
+        <!-- VALIDATION -->
+        <div class="manager-validation-error" *ngIf="teamValidationError">
+          <mat-icon>error_outline</mat-icon>
+          <span>Please select a {{ selectedTeamLabel }}</span>
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-modal" (click)="closeChangeTeamModal()" [disabled]="isChangingTeam">Cancel</button>
+
+        <button type="button" class="btn btn-navy d-inline-flex align-items-center gap-1" (click)="updateTeamAssignment()" [disabled]="isChangingTeam || selectedTeamUsers.length === 0">
+          <mat-icon>{{ isChangingTeam ? 'hourglass_top' : 'save' }}</mat-icon>
+
+          <span>{{ isChangingTeam ? 'Updating...' : 'Change Assignment' }}</span>
         </button>
       </div>
     </div>

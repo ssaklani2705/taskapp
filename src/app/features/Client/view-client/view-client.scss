@@ -628,3 +628,83 @@
     font-size: 18px;
   }
 }
+
+.empty-team-users {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  color: #dc3545;
+  font-size: 13px;
+
+  mat-icon {
+    font-size: 17px;
+    width: 17px;
+    height: 17px;
+    color: #dc3545;
+  }
+}
+
+/* ---------- Committee Member Grid ---------- */
+.committee-grid {
+  width: 100%;
+  border: 1px solid var(--border);
+}
+
+.committee-grid-header,
+.committee-grid-row {
+  display: grid;
+  grid-template-columns: 1.3fr 1.3fr 0.8fr 1fr 1.8fr;
+  align-items: center;
+  column-gap: 16px;
+  padding: 12px 15px;
+}
+
+.committee-grid-header {
+  background: var(--table-header);
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.committee-grid-row {
+  min-height: 45px;
+  color: var(--text);
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &:hover {
+    background: #f8fbfd;
+  }
+
+  > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.committee-designation {
+  color: var(--navy);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.committee-grid-row .email-text {
+  color: #315c84;
+}
+
+@media (max-width: 900px) {
+  .committee-grid {
+    overflow-x: auto;
+  }
+
+  .committee-grid-header,
+  .committee-grid-row {
+    min-width: 850px;
+  }
+}
