@@ -251,6 +251,7 @@ export class TaskIndex implements OnInit {
     private datePipe: DatePipe,
   ) {}
 
+  loginTypenew = 0;
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       //  sessionStorage.removeItem(this.filterKey);
@@ -258,6 +259,9 @@ export class TaskIndex implements OnInit {
       this.isAdmin = sessionStorage.getItem('isAdmin');
       this.loginType = sessionStorage.getItem('loginType') || 'other';
       this.isHod = sessionStorage.getItem('isHod') || 'N';
+
+       const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
+         this.loginTypenew = Number(sub.loginType ?? 0);
 
       const storedModuleDetail = sessionStorage.getItem('selectedModuleDetail');
 
@@ -328,6 +332,8 @@ export class TaskIndex implements OnInit {
       this.getTaskDetails();
     });
   }
+
+  
 
   private restoreFilterState(): void {
     let stateData: any = null;
