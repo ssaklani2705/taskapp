@@ -377,6 +377,12 @@ export const routes: Routes = [
         data: { moduleId: 22 },
         loadComponent: () => import('./reports/reopen-summary-report/reopen-summary-report').then((m) => m.ReopenSummaryReport),
       },
+       {
+        path: 'tl-allotment-report',
+        canActivate: [moduleGuard],
+        data: { moduleId: 27 },
+        loadComponent: () => import('./reports/tl-allotment-report/tl-allotment-report').then((m) => m.TlAllotmentReport),
+      },
 
       // 9 - Plan Master
       {
@@ -512,6 +518,7 @@ export const routes: Routes = [
           },
         ],
       },
+
     ],
   },
   { path: '**', redirectTo: 'login' },

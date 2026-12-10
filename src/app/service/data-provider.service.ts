@@ -581,6 +581,60 @@ export class DataProviderService {
     });
   }
 
+  // getTaskDetails(
+  //   page: number,
+  //   size: number,
+  //   statusIndex: number,
+  //   search: string,
+  //   clientId: number,
+  //   taskCategoryId: number,
+  //   assignedTo: number,
+  //   priority: number,
+  //   fromDate: string,
+  //   toDate: string,
+  //   isAdmin: string,
+  //   userId: any,
+  //   taskStatusIds: string[],
+  //   loginType: string,
+  //   dashboardFilter: string,
+  //   isHod: any,
+  //   taskId: number = 0,
+  //   assignedToMe: number = 0,
+  //   assignedByMe: number = 0,
+  // ): Observable<any> {
+  //   let params = new HttpParams()
+  //     .set("page", page.toString())
+  //     .set("size", size.toString())
+  //     .set("statusIndex", statusIndex.toString())
+  //     .set("search", search || "")
+  //     .set("clientId", (clientId || 0).toString())
+  //     .set("taskCategoryId", (taskCategoryId || 0).toString())
+  //     .set("assignedTo", (assignedTo || 0).toString())
+  //     .set("priority", (priority || 0).toString())
+  //     .set("fromDate", fromDate || "")
+  //     .set("toDate", toDate || "")
+  //     .set("isAdmin", isAdmin || "")
+  //     .set("userId", userId ? userId.toString() : "0")
+  //     .set("loginType", loginType || "")
+  //     .set("dashboardFilter", dashboardFilter || "")
+  //     .set("isHod", isHod || "")
+  //     .set("taskId", String(taskId))
+  //     .set("assignedToMe", assignedToMe)
+  //     .set("assignedByMe", assignedByMe);
+
+  //   if (taskStatusIds && taskStatusIds.length > 0) {
+  //     params = params.set("taskStatusIds", taskStatusIds.join(","));
+  //   }
+
+  //   console.log("Task API Params:", params.toString());
+
+  //   return this.http.get<any>(
+  //     `${environment.apiBaseUrl}admin/task/getTaskDetails`,
+  //     { params },
+  //   );
+  // }
+
+  // data-provider.service.ts : replace the existing getTaskDetails()
   getTaskDetails(
     page: number,
     size: number,
@@ -601,6 +655,7 @@ export class DataProviderService {
     taskId: number = 0,
     assignedToMe: number = 0,
     assignedByMe: number = 0,
+    assignedToIds: number[] = [],
   ): Observable<any> {
     let params = new HttpParams()
       .set('page', page.toString())
@@ -626,7 +681,9 @@ export class DataProviderService {
       params = params.set('taskStatusIds', taskStatusIds.join(','));
     }
 
-    console.log('Task API Params:', params.toString());
+    if (assignedToIds && assignedToIds.length > 0) {
+      params = params.set('assignedToIds', assignedToIds.join(','));
+    }
 
     return this.http.get<any>(`${environment.apiBaseUrl}admin/task/getTaskDetails`, { params });
   }
@@ -1604,5 +1661,16 @@ export class DataProviderService {
 
   getSiteSettingSelections(siteSettingId: number): Observable<ApiResponse<ServiceWithCategories[]>> {
     return this.http.get<ApiResponse<ServiceWithCategories[]>>(`${environment.apiBaseUrl}admin/site-setting/view/${siteSettingId}`);
+  }
+
+  getUserClientCounts(page: number, size: number, search: string = '', serviceId: number | null = null) {
+    const params = {
+      page: page.toString(),
+      size: size.toString(),
+      search: search,
+      serviceId: (serviceId ?? 0).toString(),
+    };
+
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/user-client-counts`, { params });
   }
 }

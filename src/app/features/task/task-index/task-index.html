@@ -71,7 +71,7 @@
                 <button type="button" class="list-group-item list-group-item-action" [class.active]="!selectedTaskCategory" (click)="clearTaskCategory()">--All Task Categories--</button>
 
                 <ng-container *ngFor="let group of filteredGroupedCategories">
-                  <div class="list-group-item bg-body-secondary fw-bold small text-uppercase">{{ group.department }}</div>
+                  <!-- <div class="list-group-item bg-body-secondary fw-bold small text-uppercase">{{ group.department }}</div> -->
                   <button
                     type="button"
                     class="list-group-item list-group-item-action ps-4"
@@ -89,12 +89,99 @@
           </div>
         </div>
 
-        <div class="col-6 col-md-4 col-xl-2">
-          <select class="form-select" [(ngModel)]="selectedAssignedTo" (change)="onSearch()">
-            <option value="">--All Assigned To--</option>
-            <option *ngFor="let user of assignedUsers" [value]="user.userId">{{ user.firstName }}</option>
-          </select>
-        </div>
+        <!-- ASSIGNED TO -->
+        @if (showAddedBy) {
+          <div class="col-6 col-md-4 col-xl-2 position-relative team-dropdown">
+            <button type="button" class="form-select text-start text-truncate" title="Assigned To" (click)="toggleDropdown('addedBy')">
+              {{ selectedName(addedByUsers, selAddedBy, '--All Assigned To--') }}
+            </button>
+
+            @if (openDropdown === 'addedBy') {
+              <div class="card shadow position-absolute w-100 mt-1 team-panel">
+                <div class="card-body p-2">
+                  <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..." [(ngModel)]="dropdownSearch" autocomplete="off" />
+
+                  <div class="list-group list-group-flush team-list">
+                    <button type="button" class="list-group-item list-group-item-action" [class.active]="selAddedBy === -1" (click)="selectAddedBy(-1)">--All Assigned To--</button>
+                    <button type="button" class="list-group-item list-group-item-action" [class.active]="selAddedBy === -2" (click)="selectAddedBy(-2)">Self</button>
+
+                    @for (u of filterUsers(addedByUsers); track u.userId) {
+                      <button type="button" class="list-group-item list-group-item-action" [class.active]="selAddedBy === u.userId" (click)="selectAddedBy(u.userId)">{{ u.name }}</button>
+                    } @empty {
+                      <div class="list-group-item text-muted">No results found</div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- TL -->
+        @if (showTl) {
+          <div class="col-6 col-md-4 col-xl-2 position-relative team-dropdown">
+            <button type="button" class="form-select text-start text-truncate" title="TL"
+            [disabled]="childDisabled" (click)="toggleDropdown('tl')">
+              {{ selectedName(tlUsers, selTl, '--All TL--') }}
+            </button>
+
+            @if (openDropdown === 'tl' && !childDisabled) {
+              <div class="card shadow position-absolute w-100 mt-1 team-panel">
+                <div class="card-body p-2">
+                  <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..." [(ngModel)]="dropdownSearch" autocomplete="off" />
+
+                  <div class="list-group list-group-flush team-list">
+                    <button type="button" class="list-group-item list-group-item-action" [class.active]="selTl === -1" (click)="selectTl(-1)">--All TL--</button>
+
+                    @for (u of filterUsers(tlUsers); track u.userId) {
+                      <button type="button" class="list-group-item list-group-item-action" [class.active]="selTl === u.userId" (click)="selectTl(u.userId)">{{ u.name }}</button>
+                    } @empty {
+                      <div class="list-group-item text-muted">No results found</div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- EXECUTIVES -->
+        @if (showExec) {
+          <div class="col-6 col-md-4 col-xl-2 position-relative team-dropdown">
+            <button type="button" class="form-select text-start text-truncate" title="Executives"
+            [disabled]="childDisabled" (click)="toggleDropdown('exec')">
+              {{ selectedName(execUsers, selExec, '--All Executives--') }}
+            </button>
+
+            @if (openDropdown === 'exec' && !childDisabled) {
+              <div class="card shadow position-absolute w-100 mt-1 team-panel">
+                <div class="card-body p-2">
+                  <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..." [(ngModel)]="dropdownSearch" autocomplete="off" />
+
+                  <div class="list-group list-group-flush team-list">
+                    <button type="button" class="list-group-item list-group-item-action" [class.active]="selExec === -1" (click)="selectExec(-1)">--All Executives--</button>
+
+                    @for (u of filterUsers(execUsers); track u.userId) {
+                      <button type="button" class="list-group-item list-group-item-action" [class.active]="selExec === u.userId" (click)="selectExec(u.userId)">{{ u.name }}</button>
+                    } @empty {
+                      <div class="list-group-item text-muted">No results found</div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- ASSIGNED TO (Executive login) -->
+        @if (showAssignedTo) {
+          <div class="col-6 col-md-4 col-xl-2">
+            <select class="form-select" [(ngModel)]="selectedAssignedTo" (change)="onSearch()">
+              <option value="">--All Assigned To--</option>
+              <option *ngFor="let user of assignedToOptions" [value]="user.userId">{{ user.firstName }}</option>
+            </select>
+          </div>
+        }
 
         <div class="col-6 col-md-4 col-xl-2">
           <select class="form-select" [(ngModel)]="selectedPriority" (change)="onSearch()">
@@ -115,7 +202,7 @@
 
         <div class="col-6 col-md-4 col-xl-2">
           <select class="form-select" [ngModel]="selectedAssignmentFilter" (ngModelChange)="onAssignmentFilterChange($event)">
-            <option value="-1">--Task Assignment--</option>
+            <option [ngValue]="-1">--Task Assignment--</option>
             <option *ngFor="let filter of assignStatusList" [ngValue]="filter.id">
               {{ filter.name }}
             </option>
