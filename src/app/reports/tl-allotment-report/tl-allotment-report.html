@@ -1,0 +1,145 @@
+<div class="page-container">
+  <div class="main-card">
+    <!-- ================= HEADER ================= -->
+    <div class="page-header">
+      <div class="page-title">
+        <mat-icon>assignment_ind</mat-icon>
+        <span>TL Allotment Report</span>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <!-- ================= SEARCH ================= -->
+    <div class="search-section">
+      <div class="search-grid">
+        <div class="search-field search-name">
+          <label>User Name</label>
+
+          <div class="position-relative user-dropdown-container">
+            <div class="search-input-wrapper">
+              <input type="text" [(ngModel)]="searchQuery" placeholder="Search By User Name" (input)="filterUsers()" (focus)="showUserDropdown = true" />
+
+              <button *ngIf="searchQuery" type="button" class="btn-close position-absolute top-50 end-0 translate-middle-y me-5" aria-label="Clear" (click)="clearUserSearch()"></button>
+            </div>
+
+            <div class="list-group position-absolute w-100 shadow mt-1 user-dropdown-list" *ngIf="showUserDropdown && searchQuery.trim().length >= 3">
+              <button type="button" class="list-group-item list-group-item-action" *ngFor="let user of filteredUsers" (click)="selectUser(user)">
+                {{ user.userName }}
+              </button>
+
+              <div class="list-group-item text-muted" *ngIf="filteredUsers.length === 0">No User Found</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="search-field">
+          <label>Service Name</label>
+          <select class="service-select" [(ngModel)]="serviceId" (ngModelChange)="onServiceChange()">
+            <option [ngValue]="null">--All Services--</option>
+            <option *ngFor="let s of serviceList" [ngValue]="s.serviceId">
+              {{ s.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="filter-action">
+          <button type="button" class="go-button" (click)="onSearch()">
+            <mat-icon>search</mat-icon>
+            Go
+          </button>
+
+          <button type="button" class="btn-clear" (click)="clearFilters()" title="Clear Filters">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <!-- ================= TABLE SECTION ================= -->
+    <div class="table-section">
+      <!-- TOP PAGINATION -->
+      <div class="table-toolbar">
+        <div class="record-summary">{{ recordSummary }}</div>
+
+        <div class="pagination">
+          <button type="button" (click)="goToFirstPage()" [disabled]="currentPage === 1">« First</button>
+          <button type="button" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹ Prev</button>
+
+          <button type="button" *ngFor="let p of pages()" (click)="goToPage(p)" [class.active-pagination]="p === currentPage">
+            {{ p }}
+          </button>
+
+          <button type="button" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next ›</button>
+          <button type="button" (click)="goToLastPage()" [disabled]="currentPage === totalPages">Last »</button>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+
+      <div class="scroll-area" style="--table-min-width: 900px">
+        <div class="top-scroll" #topScroll (scroll)="tableWrapper.scrollLeft = topScroll.scrollLeft">
+          <div class="top-scroll-inner"></div>
+        </div>
+
+        <div class="table-wrapper table-scroll" #tableWrapper (scroll)="topScroll.scrollLeft = tableWrapper.scrollLeft">
+          <table class="access-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th *ngFor="let col of columns; let i = index" [class.sticky-2]="i === 0" [class.sortable-column]="col.sortable" (click)="col.sortable && sortData(col.key)">
+                  <div class="column-header">
+                    <span>{{ col.label }}</span>
+
+                    <span *ngIf="col.sortable" class="sort-icons">
+                      <span [class.sort-active]="sortColumn === col.key && sortDirection === 'asc'"> ▲ </span>
+                      <span [class.sort-active]="sortColumn === col.key && sortDirection === 'desc'"> ▼ </span>
+                    </span>
+                  </div>
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let log of paginatedLogs; let i = index">
+                <td class="serial-cell">
+                  {{ (currentPage - 1) * recordsPerPage + i + 1 }}
+                </td>
+
+                <td class="text-left">{{ log.serviceName }}</td>
+                <td class="text-left">{{ log.userName }}</td>
+                <td class="text-left">{{ log.crmClientCount }}</td>
+                <td class="text-left">{{ log.accClientCount }}</td>
+              </tr>
+
+              <!-- NO DATA -->
+              <tr *ngIf="!paginatedLogs || paginatedLogs.length === 0">
+                <td colspan="5" class="no-records">
+                  <mat-icon>info_outline</mat-icon>
+                  <span>No records found</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- BOTTOM PAGINATION -->
+        <div class="table-toolbar bottom-toolbar">
+          <div class="record-summary">{{ recordSummary }}</div>
+
+          <div class="pagination">
+            <button type="button" (click)="goToFirstPage()" [disabled]="currentPage === 1">« First</button>
+            <button type="button" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹ Prev</button>
+
+            <button type="button" *ngFor="let p of pages()" (click)="goToPage(p)" [class.active-pagination]="p === currentPage">
+              {{ p }}
+            </button>
+
+            <button type="button" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next ›</button>
+            <button type="button" (click)="goToLastPage()" [disabled]="currentPage === totalPages">Last »</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

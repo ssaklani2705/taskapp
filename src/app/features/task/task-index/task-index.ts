@@ -1,6 +1,6 @@
 import { CommonModule, DatePipe, isPlatformBrowser } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
-import { Component, ElementRef, HostListener, Inject, OnDestroy, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { Component, HostListener, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -10,17 +10,15 @@ import { DataProviderService } from '../../../service/data-provider.service';
 import Swal from 'sweetalert2';
 import { SessionStorageService } from '../../../service/session-storage.service';
 import { SESSION_KEYS } from '../../../service/session-storage.keys';
-import { MatDatepicker, MatDatepickerModule } from '@angular/material/datepicker';
-import { DateAdapter, MAT_DATE_LOCALE, MatNativeDateModule, MatOption, MatOptionModule } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { DateAdapter, MAT_DATE_LOCALE, MatNativeDateModule, MatOptionModule } from '@angular/material/core';
 import { MyDateAdapter } from '../../../classes/my-date-adapter';
 import { MatDividerModule } from '@angular/material/divider';
 import * as XLSX from 'xlsx';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { OwlMomentDateTimeModule } from '@danielmoncada/angular-datetime-picker-moment-adapter';
 import { OwlDateTimeModule, OWL_DATE_TIME_FORMATS, OWL_DATE_TIME_LOCALE } from '@danielmoncada/angular-datetime-picker';
-import { forkJoin } from 'rxjs';
-import { Subscription } from 'rxjs';
-import { NgZone } from '@angular/core';
+import { forkJoin, Subscription } from 'rxjs';
 
 export const MY_DATE_TIME_FORMATS = {
   parseInput: 'DD-MM-YYYY HH:mm',
@@ -51,8 +49,7 @@ interface Task {
   taskCategoryId: any;
   userType: any;
   buddyName: any;
-
-  buddyId: any; // ADD
+  buddyId: any;
 }
 
 export interface Client {
@@ -70,6 +67,14 @@ export interface AssignedUser {
   userId: number;
   firstName: string;
 }
+
+interface NamedUser {
+  userId: number;
+  name: string;
+}
+
+// subordinates.loginType: 1 = CGM & Admin, 2 = Director, 3 = TL, 4 = Executive
+type LoginLevel = 1 | 2 | 3 | 4;
 
 @Component({
   selector: 'app-task-index',
@@ -91,22 +96,10 @@ export interface AssignedUser {
   styleUrl: './task-index.scss',
   providers: [
     DatePipe,
-    {
-      provide: DateAdapter,
-      useClass: MyDateAdapter,
-    },
-    {
-      provide: MAT_DATE_LOCALE,
-      useValue: 'en-GB',
-    },
-    {
-      provide: OWL_DATE_TIME_LOCALE,
-      useValue: 'en-GB',
-    },
-    {
-      provide: OWL_DATE_TIME_FORMATS,
-      useValue: MY_DATE_TIME_FORMATS,
-    },
+    { provide: DateAdapter, useClass: MyDateAdapter },
+    { provide: MAT_DATE_LOCALE, useValue: 'en-GB' },
+    { provide: OWL_DATE_TIME_LOCALE, useValue: 'en-GB' },
+    { provide: OWL_DATE_TIME_FORMATS, useValue: MY_DATE_TIME_FORMATS },
   ],
 })
 export class TaskIndex implements OnInit {
@@ -128,7 +121,28 @@ export class TaskIndex implements OnInit {
   clients: Client[] = [];
   filteredClients: any[] = [];
   taskCategories: TaskCategory[] = [];
-  assignedUsers: AssignedUser[] = [];
+  assignedToOptions: AssignedUser[] = []; // Executive login only
+
+  // ---- Assigned To / TL / Executives filters ----
+  level: LoginLevel = 4;
+  private dids: number[] = [];
+  private tlids: number[] = [];
+  private eids: number[] = [];
+  private teamIds: number[] = []; // everyone below
+  private addedByIds: number[] = []; // direct reports
+  private usersById = new Map<number, NamedUser>();
+  private childrenOf = new Map<number, number[]>();
+
+  addedByUsers: NamedUser[] = [];
+  tlUsers: NamedUser[] = [];
+  execUsers: NamedUser[] = [];
+
+  selAddedBy = -1; // -1 All, -2 Self, or user id
+  selTl = -1;
+  selExec = -1;
+
+  openDropdown: 'addedBy' | 'tl' | 'exec' | null = null;
+  dropdownSearch = '';
 
   searchQuery: string = '';
   search: string = '';
@@ -174,71 +188,24 @@ export class TaskIndex implements OnInit {
 
   financeType: number = -1;
 
+  fromDate: Date | null = null;
+  toDate: Date | null = null;
+
   private originalAssignedUserId = 0;
 
-  columns: {
-    key: string;
-    label: string;
-    sortable: boolean;
-  }[] = [
-    {
-      key: 'taskId',
-      label: 'Task Id',
-      sortable: true,
-    },
-    {
-      key: 'title',
-      label: 'Title',
-      sortable: true,
-    },
-    {
-      key: 'clientName',
-      label: 'Client',
-      sortable: true,
-    },
-    {
-      key: 'date',
-      label: 'Start Date',
-      sortable: true,
-    },
-    {
-      key: 'due_date',
-      label: 'Due Date',
-      sortable: true,
-    },
-    {
-      key: 'taskCategoryName',
-      label: 'Task Category',
-      sortable: true,
-    },
-    {
-      key: 'assignedbyName',
-      label: 'Assigned By',
-      sortable: true,
-    },
+  columns: { key: string; label: string; sortable: boolean }[] = [
+    { key: 'taskId', label: 'Task Id', sortable: true },
+    { key: 'title', label: 'Title', sortable: true },
+    { key: 'clientName', label: 'Client', sortable: true },
+    { key: 'date', label: 'Start Date', sortable: true },
+    { key: 'due_date', label: 'Due Date', sortable: true },
+    { key: 'taskCategoryName', label: 'Task Category', sortable: true },
+    { key: 'assignedbyName', label: 'Assigned By', sortable: true },
     { key: 'buddyName', label: 'Buddy', sortable: false },
-
-    {
-      key: 'priority',
-      label: 'Priority',
-      sortable: true,
-    },
-
-    {
-      key: 'status',
-      label: 'Status',
-      sortable: true,
-    },
-    {
-      key: 'assignedToName',
-      label: 'Assigned To',
-      sortable: true,
-    },
-    {
-      key: 'taskStatus',
-      label: 'Update Status',
-      sortable: true,
-    },
+    { key: 'priority', label: 'Priority', sortable: true },
+    { key: 'status', label: 'Status', sortable: true },
+    { key: 'assignedToName', label: 'Assigned To', sortable: true },
+    { key: 'taskStatus', label: 'Update Status', sortable: true },
   ];
 
   constructor(
@@ -252,19 +219,30 @@ export class TaskIndex implements OnInit {
   ) {}
 
   loginTypenew = 0;
+
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
-      //  sessionStorage.removeItem(this.filterKey);
       this.userId = sessionStorage.getItem('userId');
       this.isAdmin = sessionStorage.getItem('isAdmin');
       this.loginType = sessionStorage.getItem('loginType') || 'other';
       this.isHod = sessionStorage.getItem('isHod') || 'N';
 
-       const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
-         this.loginTypenew = Number(sub.loginType ?? 0);
+      const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
+      this.loginTypenew = Number(sub.loginType ?? 0);
+
+      this.dids = (sub.dids || []).map(Number);
+      this.tlids = (sub.tlids || []).map(Number);
+      this.eids = (sub.eids || []).map(Number);
+      this.teamIds = [...this.dids, ...this.tlids, ...this.eids];
+
+      const lt = Number(sub.loginType);
+      this.level = (lt >= 1 && lt <= 4 ? lt : 4) as LoginLevel;
+      if (this.isAdmin === 'Y') {
+        this.level = 1; // Admin is treated as CGM & Admin
+      }
+      this.addedByIds = this.level === 1 ? this.dids : this.level === 2 ? this.tlids : this.level === 3 ? this.eids : [];
 
       const storedModuleDetail = sessionStorage.getItem('selectedModuleDetail');
-
       let moduleDetail: any = null;
 
       if (storedModuleDetail && storedModuleDetail !== 'null' && storedModuleDetail !== 'undefined') {
@@ -329,22 +307,17 @@ export class TaskIndex implements OnInit {
       }
 
       this.loadFilterData();
-      this.getTaskDetails();
+      // team tree first: a saved TL / Director selection needs it to build the id list
+      this.loadTeamTree(() => this.getTaskDetails());
     });
   }
-
-  
 
   private restoreFilterState(): void {
     let stateData: any = null;
 
     if (isPlatformBrowser(this.platformId)) {
       const saved = sessionStorage.getItem(this.filterKey);
-      const parsed = saved ? JSON.parse(saved) : null;
-      console.log('dashboardFilter from session =>', parsed?.dashboardFilter);
 
-      this.dashboardFilter = parsed?.dashboardFilter || '';
-      // this.selectedAssignmentFilter = 0;
       if (saved) {
         try {
           stateData = JSON.parse(saved);
@@ -352,6 +325,7 @@ export class TaskIndex implements OnInit {
           console.error('Invalid task filter session:', error);
         }
       }
+      this.dashboardFilter = stateData?.dashboardFilter || '';
     }
 
     if (!stateData) {
@@ -359,29 +333,29 @@ export class TaskIndex implements OnInit {
       this.page = 0;
       this.size = environment.size;
       this.recordsPerPage = this.size;
-
       this.search = '';
       this.searchQuery = '';
-
       this.statusIndex = 0;
       this.selectedStatus = '';
-
       this.selectedClient = '';
       this.selectedTaskCategory = '';
       this.selectedAssignedTo = '';
       this.selectedPriority = '';
-
       this.selectedTaskStatuses = [];
-
       this.fromDate = null;
       this.toDate = null;
-
       this.dashboardFilter = '';
       this.taskIdFilter = 0;
       this.taskIdQuery = '';
-
+      this.selAddedBy = -1;
+      this.selTl = -1;
+      this.selExec = -1;
       return;
     }
+
+    this.selAddedBy = Number(stateData.selAddedBy ?? -1);
+    this.selTl = Number(stateData.selTl ?? -1);
+    this.selExec = Number(stateData.selExec ?? -1);
     this.taskIdFilter = Number(stateData.taskId) || 0;
     this.taskIdQuery = this.taskIdFilter ? String(this.taskIdFilter) : '';
     this.currentPage = Number(stateData.currentPage) || 1;
@@ -397,11 +371,8 @@ export class TaskIndex implements OnInit {
     this.selectedStatus = this.statusIndex ? String(this.statusIndex) : '';
 
     this.selectedClient = stateData.clientId != null ? String(stateData.clientId) : '';
-
     this.selectedTaskCategory = stateData.taskCategoryId != null ? String(stateData.taskCategoryId) : '';
-
     this.selectedAssignedTo = stateData.assignedTo != null ? String(stateData.assignedTo) : '';
-
     this.selectedPriority = stateData.priority != null ? String(stateData.priority) : '';
 
     if (Array.isArray(stateData.taskStatusIds)) {
@@ -415,7 +386,6 @@ export class TaskIndex implements OnInit {
     }
 
     this.fromDate = stateData.fromDate ? new Date(stateData.fromDate + 'T00:00:00') : null;
-
     this.toDate = stateData.toDate ? new Date(stateData.toDate + 'T00:00:00') : null;
   }
 
@@ -436,6 +406,9 @@ export class TaskIndex implements OnInit {
       taskStatusIds: this.selectedTaskStatuses,
       dashboardFilter: this.dashboardFilter,
       assignmentFilter: this.selectedAssignmentFilter,
+      selAddedBy: this.selAddedBy,
+      selTl: this.selTl,
+      selExec: this.selExec,
     };
 
     sessionStorage.setItem(SESSION_KEYS.TASK_MASTER_FILTER, JSON.stringify(filterState));
@@ -449,16 +422,13 @@ export class TaskIndex implements OnInit {
       this.toDate = null;
     } else {
       const dates = this.getFromDateToDate(this.financeType);
-
       this.fromDate = dates[0];
       this.toDate = dates[1];
     }
 
-    // Reset pagination
     this.currentPage = 1;
     this.page = 0;
 
-    // Save updated filters and reload report
     this.saveFilterState();
     this.getTaskDetails();
   }
@@ -466,50 +436,23 @@ export class TaskIndex implements OnInit {
   private getFromDateToDate(type: number): [Date, Date] {
     const now = new Date();
 
-    // Determine current financial year's starting year.
-    const financialYearStart = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
-
-    let startDate: Date;
-    let endDate: Date;
+    // financial year runs April to March
+    const fy = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
 
     switch (type) {
-      // Finance Year: April to March
-      case 1:
-        startDate = new Date(financialYearStart, 3, 1);
-        endDate = new Date(financialYearStart + 1, 2, 31);
-        break;
-
-      // Quarter-1: April to June
-      case 2:
-        startDate = new Date(financialYearStart, 3, 1);
-        endDate = new Date(financialYearStart, 5, 30);
-        break;
-
-      // Quarter-2: July to September
-      case 3:
-        startDate = new Date(financialYearStart, 6, 1);
-        endDate = new Date(financialYearStart, 8, 30);
-        break;
-
-      // Quarter-3: October to December
-      case 4:
-        startDate = new Date(financialYearStart, 9, 1);
-        endDate = new Date(financialYearStart, 11, 31);
-        break;
-
-      // Quarter-4: January to March
-      case 5:
-        startDate = new Date(financialYearStart + 1, 0, 1);
-        endDate = new Date(financialYearStart + 1, 2, 31);
-        break;
-
+      case 1: // Finance Year
+        return [new Date(fy, 3, 1), new Date(fy + 1, 2, 31)];
+      case 2: // Quarter-1
+        return [new Date(fy, 3, 1), new Date(fy, 5, 30)];
+      case 3: // Quarter-2
+        return [new Date(fy, 6, 1), new Date(fy, 8, 30)];
+      case 4: // Quarter-3
+        return [new Date(fy, 9, 1), new Date(fy, 11, 31)];
+      case 5: // Quarter-4
+        return [new Date(fy + 1, 0, 1), new Date(fy + 1, 2, 31)];
       default:
-        startDate = new Date();
-        endDate = new Date();
-        break;
+        return [new Date(), new Date()];
     }
-
-    return [startDate, endDate];
   }
 
   private loadFilterData(): void {
@@ -517,31 +460,265 @@ export class TaskIndex implements OnInit {
       next: (response: any) => {
         this.clients = response.clients || [];
         this.filteredClients = [...this.clients];
-        if (this.selectedClient) {
-          const selectedClientObj = this.clients.find((c: any) => String(c.clientId) === String(this.selectedClient));
 
-          if (selectedClientObj) {
-            this.clientSearchText = selectedClientObj.name;
-          } else {
-            this.clientSearchText = '';
-          }
-        } else {
-          this.clientSearchText = '';
-        }
+        const selectedClientObj = this.selectedClient ? this.clients.find((c: any) => String(c.clientId) === String(this.selectedClient)) : null;
+        this.clientSearchText = selectedClientObj ? selectedClientObj.name : '';
+
         this.filterAvailableClients();
         this.taskCategories = response.taskCategories || [];
-        this.buildGroupedCategories(); // add this line
-        this.assignedUsers = response.assignedUsers || [];
+        this.buildGroupedCategories();
+
+        this.loadAssignedToOptions();
       },
       error: (error) => {
         console.error('Error loading task filter data:', error);
         this.clients = [];
         this.filteredClients = [];
         this.taskCategories = [];
-        this.assignedUsers = [];
+        this.assignedToOptions = [];
         this.groupedCategories = [];
       },
     });
+  }
+
+  // ===================== ASSIGNED TO / TL / EXECUTIVES =====================
+  get showAddedBy(): boolean {
+    return this.level <= 3; // CGM & Admin, Director, TL
+  }
+  get showTl(): boolean {
+    return this.level === 1; // CGM & Admin
+  }
+  get showExec(): boolean {
+    return this.level <= 2; // CGM & Admin, Director
+  }
+  get showAssignedTo(): boolean {
+    return this.level === 4; // Executive
+  }
+  get childDisabled(): boolean {
+    return this.selAddedBy === -2;
+  }
+
+  private loadTeamTree(done: () => void): void {
+    if (!this.teamIds.length) {
+      done();
+      return;
+    }
+    this.dataprovider.getReimbursementTeamTree(this.teamIds).subscribe({
+      next: (res: any) => {
+        const rows: any[] = Array.isArray(res?.data) ? res.data : [];
+        this.usersById.clear();
+        this.childrenOf.clear();
+
+        rows.forEach((u) => {
+          if (u?.userId == null) {
+            return;
+          }
+          const id = Number(u.userId);
+          this.usersById.set(id, { userId: id, name: (u.name || '').trim() || `User ${id}` });
+          if (u.reportingId != null) {
+            const parent = Number(u.reportingId);
+            const list = this.childrenOf.get(parent) || [];
+            list.push(id);
+            this.childrenOf.set(parent, list);
+          }
+        });
+
+        this.refreshDropdowns();
+        done();
+      },
+      error: (error) => {
+        console.error('Failed to load team tree', error);
+        done();
+      },
+    });
+  }
+
+  // everyone below a user (any depth)
+  private descendants(rootId: number): Set<number> {
+    const out = new Set<number>();
+    let level = [rootId];
+    while (level.length) {
+      const next: number[] = [];
+      for (const id of level) {
+        for (const c of this.childrenOf.get(id) || []) {
+          if (!out.has(c)) {
+            out.add(c);
+            next.push(c);
+          }
+        }
+      }
+      level = next;
+    }
+    return out;
+  }
+
+  private toUsers(ids: number[]): NamedUser[] {
+    return ids
+      .map((id) => this.usersById.get(id))
+      .filter((u): u is NamedUser => !!u)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  private refreshDropdowns(): void {
+    this.addedByUsers = this.toUsers(this.addedByIds);
+
+    if (this.selAddedBy === -2) {
+      this.tlUsers = [];
+      this.execUsers = [];
+      return;
+    }
+
+    // TL list: only TLs under the selected Director
+    let tlIds = this.tlids;
+    if (this.selAddedBy > 0) {
+      const under = this.descendants(this.selAddedBy);
+      tlIds = this.tlids.filter((id) => under.has(id));
+    }
+    this.tlUsers = this.toUsers(tlIds);
+
+    // Executive list: under the selected TL, else under the Assigned To selection, else all
+    let execIds = this.eids;
+    const parent = this.selTl > 0 ? this.selTl : this.selAddedBy > 0 ? this.selAddedBy : 0;
+    if (parent > 0) {
+      const under = this.descendants(parent);
+      execIds = this.eids.filter((id) => under.has(id));
+    }
+    this.execUsers = this.toUsers(execIds);
+  }
+
+  toggleDropdown(name: 'addedBy' | 'tl' | 'exec'): void {
+    this.openDropdown = this.openDropdown === name ? null : name;
+    this.dropdownSearch = '';
+  }
+
+  filterUsers(users: NamedUser[]): NamedUser[] {
+    const q = this.dropdownSearch.trim().toLowerCase();
+    return q ? users.filter((u) => u.name.toLowerCase().includes(q)) : users;
+  }
+
+  selectedName(users: NamedUser[], id: number, allLabel: string): string {
+    if (id === -2) {
+      return 'Self';
+    }
+    return users.find((u) => u.userId === id)?.name ?? allLabel;
+  }
+
+  @HostListener('document:keydown.escape')
+  closeDropdowns(): void {
+    this.openDropdown = null;
+    this.dropdownSearch = '';
+  }
+
+  selectAddedBy(userId: number): void {
+    this.closeDropdowns();
+    if (userId === this.selAddedBy) {
+      return;
+    }
+    this.selAddedBy = userId;
+    this.selTl = -1;
+    this.selExec = -1;
+    this.refreshDropdowns();
+    this.onSearch();
+  }
+
+  selectTl(userId: number): void {
+    this.closeDropdowns();
+    if (userId === this.selTl) {
+      return;
+    }
+    this.selTl = userId;
+    this.selExec = -1;
+    this.refreshDropdowns();
+    this.onSearch();
+  }
+
+  selectExec(userId: number): void {
+    this.closeDropdowns();
+    if (userId === this.selExec) {
+      return;
+    }
+    this.selExec = userId;
+    this.onSearch();
+  }
+
+  // assignee ids for the API, most specific wins: Executive > TL > Assigned To. Empty = no filter
+  private getAssigneeIds(): number[] {
+    const withTeam = (id: number) => [id, ...this.descendants(id)];
+
+    if (this.showExec && this.selExec > 0) {
+      return [this.selExec];
+    }
+    if (this.showTl && this.selTl > 0) {
+      return withTeam(this.selTl);
+    }
+    if (this.showAddedBy && this.selAddedBy === -2) {
+      return [Number(this.userId)];
+    }
+    if (this.showAddedBy && this.selAddedBy > 0) {
+      return withTeam(this.selAddedBy);
+    }
+    return [];
+  }
+
+  // Executive login: Assigned To list
+  private loadAssignedToOptions(): void {
+    if (this.showAssignedTo) {
+      this.loadExecutiveAssignedToOptions();
+    }
+  }
+
+  // Executive login: only users who have tasks in this executive's data
+  private loadExecutiveAssignedToOptions(): void {
+    this.dataprovider
+      .getTaskDetails(
+        0, // page
+        100000, // size: all records
+        0, // statusIndex
+        '', // search
+        0, // clientId
+        0, // taskCategoryId
+        -1, // assignedTo: all
+        0, // priority
+        '', // fromDate
+        '', // toDate
+        this.isAdmin,
+        this.userId,
+        [], // taskStatusIds
+        this.loginType,
+        '', // dashboardFilter
+        this.isHod,
+        0, // taskIdFilter
+        0, // assignedToMe
+        0, // assignedByMe
+      )
+      .subscribe({
+        next: (response: any) => {
+          const users = new Map<number, string>();
+
+          (response?.data || []).forEach((task: any) => {
+            const id = Number(task.assignedTo);
+            const name = String(task.assignedToName || '').trim();
+            if (id > 0 && name && name !== '0') {
+              users.set(id, name);
+            }
+          });
+
+          const list = Array.from(users, ([userId, firstName]) => ({ userId, firstName }));
+          this.assignedToOptions = this.sortSelfFirst(list);
+        },
+        error: (error) => {
+          console.error('Error loading assigned users:', error);
+          this.assignedToOptions = [];
+        },
+      });
+  }
+
+  // logged-in user on top (marked "Self"), others A-Z
+  private sortSelfFirst(list: AssignedUser[]): AssignedUser[] {
+    const myId = Number(this.userId);
+    const others = list.filter((u) => u.userId !== myId).sort((a, b) => a.firstName.localeCompare(b.firstName));
+    const self = list.filter((u) => u.userId === myId).map((u) => ({ ...u, firstName: `${u.firstName} (Self)` }));
+    return [...self, ...others];
   }
 
   private filterAvailableClients(): void {
@@ -561,12 +738,12 @@ export class TaskIndex implements OnInit {
   getTaskDetails(): void {
     const clientId = this.selectedClient ? Number(this.selectedClient) : 0;
     const taskCategoryId = this.selectedTaskCategory ? Number(this.selectedTaskCategory) : 0;
-    const assignedTo = this.selectedAssignedTo ? Number(this.selectedAssignedTo) : -1;
+    const assignedTo = this.showAssignedTo && this.selectedAssignedTo ? Number(this.selectedAssignedTo) : -1;
     const priority = this.selectedPriority ? Number(this.selectedPriority) : 0;
     const fromDate = this.formatDateForApi(this.fromDate);
     const toDate = this.formatDateForApi(this.toDate);
-    const taskStatusId = this.selectedTaskStatuses;
-    const { assignedToMe, assignedByMe } = this.getAssignmentIds(); // ADDED
+    const { assignedToMe, assignedByMe } = this.getAssignmentIds();
+
     this.dataprovider
       .getTaskDetails(
         this.page,
@@ -581,13 +758,14 @@ export class TaskIndex implements OnInit {
         toDate,
         this.isAdmin,
         this.userId,
-        taskStatusId,
+        this.selectedTaskStatuses,
         this.loginType,
         this.dashboardFilter,
         this.isHod,
         this.taskIdFilter,
-        assignedToMe, // ADDED (replaces this.selectedAssignmentFilter)
+        assignedToMe,
         assignedByMe,
+        this.getAssigneeIds(),
       )
       .subscribe({
         next: (response: any) => {
@@ -605,9 +783,7 @@ export class TaskIndex implements OnInit {
         },
         error: (error) => {
           console.error('Error fetching task details:', error);
-          this.apiResponseTaskDetails = {
-            totalElements: 0,
-          };
+          this.apiResponseTaskDetails = { totalElements: 0 };
           this.tasks = [];
         },
       });
@@ -615,6 +791,24 @@ export class TaskIndex implements OnInit {
 
   get paginatedTasks(): Task[] {
     return this.tasks;
+  }
+
+  // current filters, passed as router state
+  private buildNavState(): any {
+    return {
+      currentPage: this.currentPage,
+      statusIndex: this.statusIndex,
+      searchText: this.search,
+      size: this.size,
+      clientId: this.selectedClient || null,
+      taskCategoryId: this.selectedTaskCategory || null,
+      assignedTo: this.selectedAssignedTo || null,
+      priority: this.selectedPriority || null,
+      fromDate: this.formatDateForApi(this.fromDate) || null,
+      toDate: this.formatDateForApi(this.toDate) || null,
+      taskStatusIds: this.selectedTaskStatuses.length > 0 ? this.selectedTaskStatuses : [],
+      taskType: this.dashboardFilter || '',
+    };
   }
 
   goToPage(pageNumber: number): void {
@@ -627,27 +821,9 @@ export class TaskIndex implements OnInit {
 
     this.saveFilterState();
 
-    this.router
-      .navigate(['/task-index'], {
-        replaceUrl: true,
-        state: {
-          currentPage: this.currentPage,
-          statusIndex: this.statusIndex,
-          searchText: this.search,
-          size: this.size,
-          clientId: this.selectedClient || null,
-          taskCategoryId: this.selectedTaskCategory || null,
-          assignedTo: this.selectedAssignedTo || null,
-          priority: this.selectedPriority || null,
-          fromDate: this.formatDateForApi(this.fromDate) || null,
-          toDate: this.formatDateForApi(this.toDate) || null,
-          taskStatusIds: this.selectedTaskStatuses.length > 0 ? this.selectedTaskStatuses : [],
-          taskType: this.dashboardFilter || '',
-        },
-      })
-      .then(() => {
-        this.getTaskDetails();
-      });
+    this.router.navigate(['/task-index'], { replaceUrl: true, state: this.buildNavState() }).then(() => {
+      this.getTaskDetails();
+    });
   }
 
   goToFirstPage(): void {
@@ -665,30 +841,16 @@ export class TaskIndex implements OnInit {
     this.page = 0;
     this.taskIdFilter = this.taskIdQuery?.trim() ? Number(this.taskIdQuery.trim()) || 0 : 0;
 
-    const fromDate = this.formatDateForApi(this.fromDate);
-    const toDate = this.formatDateForApi(this.toDate);
-
     this.saveFilterState();
 
     this.router
       .navigate(['/task-index'], {
         state: {
-          currentPage: 1,
+          ...this.buildNavState(),
           page: 0,
-          size: this.size,
-          statusIndex: this.statusIndex,
-          searchText: this.search,
-          clientId: this.selectedClient || null,
-          taskCategoryId: this.selectedTaskCategory || null,
-          assignedTo: this.selectedAssignedTo || null,
-          priority: this.selectedPriority || null,
-          fromDate: fromDate || null,
-          toDate: toDate || null,
           taskStatusIds: this.selectedTaskStatuses.length ? this.selectedTaskStatuses.join(',') : null,
-          taskType: this.dashboardFilter,
           assignmentFilter: this.selectedAssignmentFilter,
         },
-
         replaceUrl: true,
       })
       .then(() => {
@@ -718,65 +880,22 @@ export class TaskIndex implements OnInit {
 
   viewTask(taskId: number): void {
     this.saveFilterState();
-
-    this.router.navigate(['/view-task', taskId], {
-      state: {
-        currentPage: this.currentPage,
-        statusIndex: this.statusIndex,
-        searchText: this.search,
-        size: this.size,
-        clientId: this.selectedClient || null,
-        taskCategoryId: this.selectedTaskCategory || null,
-        assignedTo: this.selectedAssignedTo || null,
-        priority: this.selectedPriority || null,
-        fromDate: this.formatDateForApi(this.fromDate) || null,
-        toDate: this.formatDateForApi(this.toDate) || null,
-        taskStatusIds: this.selectedTaskStatuses.length > 0 ? this.selectedTaskStatuses : [],
-        taskType: this.dashboardFilter || '',
-      },
-    });
+    this.router.navigate(['/view-task', taskId], { state: this.buildNavState() });
   }
 
   editTask(taskId: number): void {
     this.saveFilterState();
-
     this.router.navigate(['/edit-task', taskId], {
       state: {
-        currentPage: this.currentPage,
-        statusIndex: this.statusIndex,
-        searchText: this.search,
-        size: this.size,
-        clientId: this.selectedClient || null,
-        taskCategoryId: this.selectedTaskCategory || null,
-        assignedTo: this.selectedAssignedTo || null,
-        priority: this.selectedPriority || null,
-        fromDate: this.formatDateForApi(this.fromDate) || null,
-        toDate: this.formatDateForApi(this.toDate) || null,
+        ...this.buildNavState(),
         taskStatusIds: this.selectedTaskStatuses.length ? this.selectedTaskStatuses.join(',') : null,
-        taskType: this.dashboardFilter,
       },
     });
   }
 
   addTask(): void {
     this.saveFilterState();
-
-    this.router.navigate(['/add-task'], {
-      state: {
-        currentPage: this.currentPage,
-        statusIndex: this.statusIndex,
-        searchText: this.search,
-        size: this.size,
-        clientId: this.selectedClient || null,
-        taskCategoryId: this.selectedTaskCategory || null,
-        assignedTo: this.selectedAssignedTo || null,
-        priority: this.selectedPriority || null,
-        fromDate: this.formatDateForApi(this.fromDate) || null,
-        toDate: this.formatDateForApi(this.toDate) || null,
-        taskStatusIds: this.selectedTaskStatuses.length > 0 ? this.selectedTaskStatuses : [],
-        taskType: this.dashboardFilter || '',
-      },
-    });
+    this.router.navigate(['/add-task'], { state: this.buildNavState() });
   }
 
   pages(): number[] {
@@ -797,7 +916,6 @@ export class TaskIndex implements OnInit {
   get recordSummary(): string {
     const totalRecords = this.apiResponseTaskDetails?.totalElements || 0;
     const startRecord = totalRecords === 0 ? 0 : (this.currentPage - 1) * this.recordsPerPage + 1;
-
     const endRecord = Math.min(this.currentPage * this.recordsPerPage, totalRecords);
 
     return `Page ${this.currentPage} of ${this.totalPages}, (${startRecord} - ${endRecord} of ${totalRecords} record${totalRecords > 1 ? 's' : ''})`;
@@ -805,7 +923,6 @@ export class TaskIndex implements OnInit {
 
   get totalPages(): number {
     const total = this.apiResponseTaskDetails?.totalElements || 0;
-
     return Math.max(1, Math.ceil(total / this.recordsPerPage));
   }
 
@@ -822,11 +939,8 @@ export class TaskIndex implements OnInit {
     }
 
     this.tasks.sort((a: any, b: any) => {
-      let valA = a[column];
-      let valB = b[column];
-
-      valA = valA ?? '';
-      valB = valB ?? '';
+      let valA = a[column] ?? '';
+      let valB = b[column] ?? '';
 
       if (!isNaN(valA) && !isNaN(valB)) {
         valA = Number(valA);
@@ -852,13 +966,10 @@ export class TaskIndex implements OnInit {
     switch (priority) {
       case 1:
         return 'High';
-
       case 2:
         return 'Medium';
-
       case 3:
         return 'Low';
-
       default:
         return '-';
     }
@@ -868,13 +979,10 @@ export class TaskIndex implements OnInit {
     switch (priority) {
       case 1:
         return 'priority-high';
-
       case 2:
         return 'priority-medium';
-
       case 3:
         return 'priority-low';
-
       default:
         return '';
     }
@@ -906,6 +1014,11 @@ export class TaskIndex implements OnInit {
     this.taskIdQuery = '';
     this.taskIdFilter = 0;
     this.selectedAssignmentFilter = -1;
+    this.selAddedBy = -1;
+    this.selTl = -1;
+    this.selExec = -1;
+    this.closeDropdowns();
+    this.refreshDropdowns();
     this.saveFilterState();
 
     this.router
@@ -924,7 +1037,6 @@ export class TaskIndex implements OnInit {
           toDate: null,
           taskStatusId: null,
         },
-
         replaceUrl: true,
       })
       .then(() => {
@@ -947,25 +1059,20 @@ export class TaskIndex implements OnInit {
       cancelButtonText: 'No, keep it',
       confirmButtonColor: '#d33',
       cancelButtonColor: '#6c757d',
-      customClass: {
-        popup: 'small-confirm-popup',
-      },
+      customClass: { popup: 'small-confirm-popup' },
     }).then((result) => {
       if (result.isConfirmed) {
         this.dataprovider.deleteTask(this.task).subscribe({
           next: (response: any) => {
             if (response.success) {
               Swal.fire('Deleted!', response.message, 'success');
-
               this.getTaskDetails();
             } else {
               Swal.fire('Error', response.message, 'error');
             }
           },
-
           error: (error) => {
             console.error('Error deleting task:', error);
-
             Swal.fire('Error', 'Something went wrong while deleting the task.', 'error');
           },
         });
@@ -973,16 +1080,9 @@ export class TaskIndex implements OnInit {
     });
   }
 
-  fromDate: Date | null = null;
-  toDate: Date | null = null;
-
   isTaskOwner(task: any): boolean {
     return Number(task.addedBy) === Number(this.userId);
   }
-
-  // isTaskAssignedToUser(task: any): boolean {
-  //   return Number(task.status) !== 3 && (Number(task.assignedTo) === Number(this.userId) || Number(task.addedBy) === Number(this.userId));
-  // }
 
   isTaskAssignedToUser(task: any): boolean {
     if (Number(task.status) === 3) {
@@ -995,12 +1095,14 @@ export class TaskIndex implements OnInit {
     return isAdmin || isAssignedOrOwner;
   }
 
+  // ===================== TASK NOTES =====================
   showTaskNotesModal = false;
   isAddingNote = false;
   selectedTask: any = null;
   taskNote = '';
   taskNotes: any[] = [];
   isSavingTaskNote = false;
+  sendMail: boolean = false;
 
   openTaskNotes(task: any): void {
     this.selectedTask = task;
@@ -1016,10 +1118,8 @@ export class TaskIndex implements OnInit {
       next: (response: any[]) => {
         this.taskNotes = response || [];
       },
-
       error: (error) => {
         console.error('Error loading task notes:', error);
-
         this.taskNotes = [];
       },
     });
@@ -1046,11 +1146,7 @@ export class TaskIndex implements OnInit {
   }
 
   saveTaskNote(): void {
-    if (!this.taskNote?.trim()) {
-      return;
-    }
-
-    if (!this.selectedTask?.taskId) {
+    if (!this.taskNote?.trim() || !this.selectedTask?.taskId) {
       return;
     }
 
@@ -1073,20 +1169,25 @@ export class TaskIndex implements OnInit {
 
         this.loadTaskNotes(this.selectedTask.taskId);
       },
-
       error: (error) => {
         console.error('Error saving task note', error);
-
         this.isSavingTaskNote = false;
       },
     });
+  }
+
+  private onNoteReceived(note: any): void {
+    const exists = this.taskNotes.some((n) => n.noteId && n.noteId === note.noteId);
+    if (exists) {
+      return;
+    }
+    this.taskNotes = [note, ...this.taskNotes];
   }
 
   getCreatorInitial(name: string): string {
     if (!name || !name.trim()) {
       return '?';
     }
-
     return name.trim().charAt(0).toUpperCase();
   }
 
@@ -1095,30 +1196,17 @@ export class TaskIndex implements OnInit {
       return '#64748b';
     }
 
-    const colors = [
-      '#2563eb', // Blue
-      '#7c3aed', // Purple
-      '#db2777', // Pink
-      '#dc2626', // Red
-      '#ea580c', // Orange
-      '#16a34a', // Green
-      '#0891b2', // Cyan
-      '#4f46e5', // Indigo
-      '#ca8a04', // Yellow
-      '#0f766e', // Teal
-    ];
+    const colors = ['#2563eb', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#16a34a', '#0891b2', '#4f46e5', '#ca8a04', '#0f766e'];
 
     let hash = 0;
-
     for (let i = 0; i < name.length; i++) {
       hash = name.charCodeAt(i) + ((hash << 5) - hash);
     }
 
-    const index = Math.abs(hash) % colors.length;
-
-    return colors[index];
+    return colors[Math.abs(hash) % colors.length];
   }
 
+  // ===================== CHANGE TASK STATUS =====================
   showChangeManagerModal = false;
   isChangingManager = false;
   taskDescription: string = '';
@@ -1128,9 +1216,15 @@ export class TaskIndex implements OnInit {
   fileTwo: File | null = null;
   fileTwoName: string = '';
 
+  selectedTaskStatusId: number = 5;
+  selectedTaskStatusIdForCondition: number = 0;
+
+  readonly MAX_FILE_SIZE = 10 * 1024 * 1024;
+  readonly ALLOWED_EXTENSIONS_FILE_ONE = ['.pdf', '.xls', '.xlsx', '.doc', '.docx', '.zip'];
+  readonly ALLOWED_EXTENSIONS_FILE_TWO = ['.pdf', '.xls', '.xlsx', '.doc', '.docx'];
+
   openChangeManagerModal(taskObject: any): void {
     this.descriptionValidationError = false;
-
     this.selectedTaskStatusIdForCondition = taskObject.taskStatus;
 
     this.task = {
@@ -1147,7 +1241,7 @@ export class TaskIndex implements OnInit {
     this.fileTwo = null;
     this.fileTwoName = '';
     this.showChangeManagerModal = true;
-    //Rating
+
     this.selectedRating = 0;
     this.hoverRating = 0;
     this.ratingValidationError = false;
@@ -1165,33 +1259,21 @@ export class TaskIndex implements OnInit {
     this.fileTwo = null;
     this.fileTwoName = '';
     this.descriptionValidationError = false;
-    //Rating
+
     this.selectedRating = 0;
     this.hoverRating = 0;
     this.ratingValidationError = false;
   }
-
-  selectedTaskStatusId: number = 5;
-  selectedTaskStatusIdForCondition: number = 0;
-
-  readonly MAX_FILE_SIZE = 10 * 1024 * 1024;
-
-  readonly ALLOWED_EXTENSIONS_FILE_ONE = ['.pdf', '.xls', '.xlsx', '.doc', '.docx', '.zip'];
-  readonly ALLOWED_EXTENSIONS_FILE_TWO = ['.pdf', '.xls', '.xlsx', '.doc', '.docx'];
 
   onFileOneSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
 
     if (input.files && input.files.length > 0) {
       const file = input.files[0];
-
       const fileName = file.name.toLowerCase();
 
-      const isAllowedType = this.ALLOWED_EXTENSIONS_FILE_ONE.some((ext) => fileName.endsWith(ext));
-
-      if (!isAllowedType) {
+      if (!this.ALLOWED_EXTENSIONS_FILE_ONE.some((ext) => fileName.endsWith(ext))) {
         Swal.fire('Error', 'Only .pdf, .xls, .xlsx, .doc, .docx, .zip files are allowed.', 'error');
-
         input.value = '';
         this.fileOne = null;
         this.fileOneName = '';
@@ -1200,7 +1282,6 @@ export class TaskIndex implements OnInit {
 
       if (file.size > this.MAX_FILE_SIZE) {
         Swal.fire('Error', 'File size must not exceed 10 MB.', 'error');
-
         input.value = '';
         this.fileOne = null;
         this.fileOneName = '';
@@ -1220,14 +1301,10 @@ export class TaskIndex implements OnInit {
 
     if (input.files && input.files.length > 0) {
       const file = input.files[0];
-
       const fileName = file.name.toLowerCase();
 
-      const isAllowedType = this.ALLOWED_EXTENSIONS_FILE_TWO.some((ext) => fileName.endsWith(ext));
-
-      if (!isAllowedType) {
+      if (!this.ALLOWED_EXTENSIONS_FILE_TWO.some((ext) => fileName.endsWith(ext))) {
         Swal.fire('Error', 'Only .pdf, .xls, .xlsx, .doc, .docx files are allowed.', 'error');
-
         input.value = '';
         this.fileTwo = null;
         this.fileTwoName = '';
@@ -1236,7 +1313,6 @@ export class TaskIndex implements OnInit {
 
       if (file.size > this.MAX_FILE_SIZE) {
         Swal.fire('Error', 'File size must not exceed 10 MB.', 'error');
-
         input.value = '';
         this.fileTwo = null;
         this.fileTwoName = '';
@@ -1249,6 +1325,18 @@ export class TaskIndex implements OnInit {
       this.fileTwo = null;
       this.fileTwoName = '';
     }
+  }
+
+  removeZipFile(fileInput: HTMLInputElement): void {
+    this.fileOne = null;
+    this.fileOneName = '';
+    fileInput.value = '';
+  }
+
+  removeNormalFile(fileInput: HTMLInputElement): void {
+    this.fileTwo = null;
+    this.fileTwoName = '';
+    fileInput.value = '';
   }
 
   changeManager(): void {
@@ -1264,7 +1352,7 @@ export class TaskIndex implements OnInit {
     }
 
     this.descriptionValidationError = false;
-    this.ratingValidationError = false; //New Added for rating validation
+    this.ratingValidationError = false;
     this.isChangingManager = true;
 
     const formData = new FormData();
@@ -1274,11 +1362,11 @@ export class TaskIndex implements OnInit {
     formData.append('description', this.taskDescription.trim());
     formData.append('userId', this.userId);
     if (this.isAssignorClosureSelected) {
-      formData.append('rating', String(this.selectedRating)); // e.g. "3.5"
+      formData.append('rating', String(this.selectedRating));
     }
 
     if (this.fileTwo) {
-      formData.append('fileName3', this.fileTwo, this.fileTwo.name); // normal file → fileName1 (pdf)
+      formData.append('fileName3', this.fileTwo, this.fileTwo.name);
     }
 
     if (this.fileOne) {
@@ -1299,12 +1387,58 @@ export class TaskIndex implements OnInit {
       error: (error) => {
         this.isChangingManager = false;
         console.error('Full error:', error);
-        console.error('Backend message:', error?.error?.message);
         Swal.fire('Error', error?.error?.message || 'Something went wrong while updating the task.', 'error');
       },
     });
   }
 
+  isStatusRadioDisabled(task: any): boolean {
+    return task.managerId == this.userId;
+  }
+
+  canShowAssignorClosure(): boolean {
+    const isManager = this.task.managerId == this.userId;
+    const isAssignor = this.task.addedBy == this.userId;
+    const isSelfAssigned = this.task.addedBy == this.task.assignedTo;
+
+    return isManager || (isAssignor && !isSelfAssigned);
+  }
+
+  canDisableChangeManager(task: any): boolean {
+    if (Number(task.status) === 2 || Number(task.status) === 3) {
+      return true;
+    }
+
+    if (Number(task.taskStatus) === 5) {
+      return true;
+    }
+
+    if (this.isAdmin === 'Y') {
+      return false;
+    }
+
+    const userId = Number(this.userId);
+    const isAssignor = Number(task.addedBy) === userId;
+    const isAssignee = Number(task.assignedTo) === userId;
+    const isManager = Number(task.managerId) === userId;
+
+    if (isAssignor && isAssignee) {
+      return false;
+    }
+
+    const taskStatus = Number(task.taskStatus);
+    let canAct = false;
+
+    if (taskStatus === 1 || taskStatus === 3) {
+      canAct = isAssignee;
+    } else if (taskStatus === 2 || taskStatus === 4) {
+      canAct = isAssignor || isManager;
+    }
+
+    return !canAct;
+  }
+
+  // ===================== EXPORT =====================
   isExporting = false;
 
   exportToExcel(): void {
@@ -1324,10 +1458,11 @@ export class TaskIndex implements OnInit {
     // same filters as getTaskDetails(), but page 0 and size = total filtered records
     const clientId = this.selectedClient ? Number(this.selectedClient) : 0;
     const taskCategoryId = this.selectedTaskCategory ? Number(this.selectedTaskCategory) : 0;
-    const assignedTo = this.selectedAssignedTo ? Number(this.selectedAssignedTo) : -1;
+    const assignedTo = this.showAssignedTo && this.selectedAssignedTo ? Number(this.selectedAssignedTo) : -1;
     const priority = this.selectedPriority ? Number(this.selectedPriority) : 0;
     const fromDate = this.formatDateForApi(this.fromDate);
     const toDate = this.formatDateForApi(this.toDate);
+    const { assignedToMe, assignedByMe } = this.getAssignmentIds();
 
     this.dataprovider
       .getTaskDetails(
@@ -1347,6 +1482,10 @@ export class TaskIndex implements OnInit {
         this.loginType,
         this.dashboardFilter,
         this.isHod,
+        this.taskIdFilter,
+        assignedToMe,
+        assignedByMe,
+        this.getAssigneeIds(),
       )
       .subscribe({
         next: (response: any) => {
@@ -1387,27 +1526,24 @@ export class TaskIndex implements OnInit {
     const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(exportData);
 
     worksheet['!cols'] = [
-      { wch: 8 }, // #
-      { wch: 35 }, // Title
-      { wch: 25 }, // Client
-      { wch: 20 }, // Date
-      { wch: 20 }, // Due Date
-      { wch: 25 }, // Task Category
-      { wch: 25 }, // Assigned By
-      { wch: 25 }, // Buddy
-      { wch: 25 }, // Assigned To
-      { wch: 15 }, // Priority
-      { wch: 20 }, // Task Status
-      { wch: 15 }, // Status
+      { wch: 8 },
+      { wch: 35 },
+      { wch: 25 },
+      { wch: 20 },
+      { wch: 20 },
+      { wch: 25 },
+      { wch: 25 },
+      { wch: 25 },
+      { wch: 25 },
+      { wch: 15 },
+      { wch: 20 },
+      { wch: 15 },
     ];
 
     const workbook: XLSX.WorkBook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Tasks');
 
-    const today = new Date();
-    const dateString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-
-    XLSX.writeFile(workbook, `Tasks_${dateString}.xlsx`);
+    XLSX.writeFile(workbook, `Tasks_${this.formatDateForApi(new Date())}.xlsx`);
   }
 
   private formatExcelDate(date: any): string {
@@ -1423,12 +1559,21 @@ export class TaskIndex implements OnInit {
 
     const day = String(parsedDate.getDate()).padStart(2, '0');
     const month = String(parsedDate.getMonth() + 1).padStart(2, '0');
-    const year = parsedDate.getFullYear();
 
-    return `${day}-${month}-${year}`;
+    return `${day}-${month}-${parsedDate.getFullYear()}`;
   }
 
+  // ===================== TASK STATUS FILTER =====================
   showStatusDropdown = false;
+
+  taskStatusOptions: { id: string; label: string }[] = [
+    { id: '0', label: 'Unassigned' },
+    { id: '1', label: 'Assigned' },
+    { id: '2', label: 'Assignee Closure' },
+    { id: '3', label: 'Re-Open' },
+    { id: '4', label: 'Assignee Re-Closure' },
+    { id: '5', label: 'Assignor Closure' },
+  ];
 
   onStatusChange(event: any): void {
     const value = event.target.value;
@@ -1442,19 +1587,8 @@ export class TaskIndex implements OnInit {
     this.onSearch();
   }
 
-  taskStatusOptions: { id: string; label: string }[] = [
-    { id: '0', label: 'Unassigned' },
-    { id: '1', label: 'Assigned' },
-    { id: '2', label: 'Assignee Closure' },
-    { id: '3', label: 'Re-Open' },
-    { id: '4', label: 'Assignee Re-Closure' },
-    { id: '5', label: 'Assignor Closure' },
-  ];
-
   toggleTaskStatus(id: string): void {
-    const index = this.selectedTaskStatuses.indexOf(id);
-
-    if (index > -1) {
+    if (this.selectedTaskStatuses.includes(id)) {
       this.selectedTaskStatuses = this.selectedTaskStatuses.filter((x) => x !== id);
     } else {
       this.selectedTaskStatuses = [...this.selectedTaskStatuses, id];
@@ -1467,20 +1601,43 @@ export class TaskIndex implements OnInit {
     return this.selectedTaskStatuses.includes(id);
   }
 
+  getSelectedTaskStatusLabel(): string {
+    if (this.selectedTaskStatuses.length === 0) {
+      return '--All Task Status--';
+    }
+
+    const labels = this.taskStatusOptions.filter((s) => this.selectedTaskStatuses.includes(s.id)).map((s) => s.label);
+
+    if (labels.length > 2) {
+      return `${labels.length} Statuses Selected`;
+    }
+
+    return labels.join(', ');
+  }
+
+  // ===================== DESCRIPTION MODAL =====================
   showDescriptionModal = false;
   selectedDescriptionTask: any = null;
 
   openDescriptionModal(task: Task): void {
     this.selectedDescriptionTask = task;
-
     this.showDescriptionModal = true;
   }
 
   closeDescriptionModal(): void {
     this.showDescriptionModal = false;
-
     this.selectedDescriptionTask = null;
   }
+
+  // ===================== ASSIGN USER MODAL =====================
+  private assignUsersSub?: Subscription;
+  private lastAssignLoadKey = '';
+
+  workloadList: { assignedTo: number; hours: number }[] = [];
+  holidayError: string = '';
+  recommendationNote: string = '';
+  isLoadingUsers = true;
+  showAssignUserDropdown = false;
 
   openAssignUserModal(task: any): void {
     this.originalAssignedUserId = Number(task.assignedTo || 0);
@@ -1489,8 +1646,7 @@ export class TaskIndex implements OnInit {
     this.selectedAssignTask = {
       ...task,
       assignedTo: 0,
-      // buddyId: null,                      // overrides the value copied by ...task
-      buddyId: task.buddyId ? Number(task.buddyId) : null, // was: null
+      buddyId: task.buddyId ? Number(task.buddyId) : null,
       date: task.date ? new Date(task.date) : null,
       endDate: task.dueDateTime ? new Date(task.dueDateTime) : null,
     };
@@ -1535,9 +1691,6 @@ export class TaskIndex implements OnInit {
     return true;
   }
 
-  // ---- field (add near the other assign-modal fields) ----
-  private assignUsersSub?: Subscription;
-
   closeAssignUserModal(): void {
     this.assignUsersSub?.unsubscribe();
     this.lastAssignLoadKey = '';
@@ -1551,25 +1704,13 @@ export class TaskIndex implements OnInit {
     this.recommendationNote = '';
   }
 
-  // closeAssignUserModal(): void {
-  //   this.showAssignUserModal = false;
-  //   this.selectedAssignTask = null;
-  //   this.assignRemarks = '';
-  //   this.users = [];
-  // }
-
-  // Same list as Assigned To, minus the selected assignee, no recommended marker
-  // All users (assignee is NOT filtered out any more), plus the current buddy
-  // if the user list does not contain them
+  // all non-HOD users, plus the current buddy if the user list does not contain them
   get buddyUsers(): any[] {
     const list = (this.users || []).filter((u: any) => String(u.isHod ?? 'N').toUpperCase() !== 'Y');
     const buddyId = Number(this.selectedAssignTask?.buddyId || 0);
     if (buddyId && !list.some((u: any) => Number(u.userId) === buddyId)) {
       list.push({ userId: buddyId, firstName: this.selectedAssignTask?.buddyName || 'Current Buddy' });
     }
-
-    console.log('{emaill   -}' + JSON.stringify(list));
-    //  alert(JSON.stringify(list))
     return list;
   }
 
@@ -1585,7 +1726,6 @@ export class TaskIndex implements OnInit {
 
   onAssignModalUserChange(userId: any): void {
     this.selectedAssignTask.assignedTo = userId;
-    // this.clearAssignBuddyIfSame();
   }
 
   private clearAssignBuddyIfSame(): void {
@@ -1599,12 +1739,10 @@ export class TaskIndex implements OnInit {
       return;
     }
 
-    // if (this.selectedAssignTask.taskStatus === 1 && !this.assignRemarks?.trim()) {
-    //   return;
-    // }
     if ((this.selectedAssignTask.taskStatus === 1 || this.selectedAssignTask.taskStatus === 3) && !this.assignRemarks?.trim()) {
       return;
     }
+
     if (this.isAssignBuddySame) {
       Swal.fire('Error', 'Buddy and Assignee User should not be same. Kindly change the Buddy User or Assignee User', 'error');
       return;
@@ -1619,7 +1757,6 @@ export class TaskIndex implements OnInit {
     const remarks = this.assignRemarks?.trim() || '';
     const startDate = this.formatDateTimeForApi(this.selectedAssignTask.date);
     const endDate = this.formatDateTimeForApi(this.selectedAssignTask.endDate);
-
     const buddyId = this.selectedAssignTask.buddyId ? Number(this.selectedAssignTask.buddyId) : null;
 
     this.dataprovider.updateTaskAssignedUser(taskId, assignedTo, this.userId, remarks, startDate, endDate, buddyId).subscribe({
@@ -1636,49 +1773,23 @@ export class TaskIndex implements OnInit {
           }
 
           this.closeAssignUserModal();
+          this.loadAssignedToOptions(); // a new assignee may now have data
           this.onSearch();
         } else {
           console.error('Failed to assign user:', res?.message);
         }
       },
-
       error: (error: any) => {
         console.error('Error assigning user:', error);
       },
     });
   }
 
-  // private setDefaultAssignEndDate(): void {
-  //   if (!this.selectedAssignTask?.date) {
-  //     return;
-  //   }
-
-  //   const maxHours = Number(this.selectedAssignTask?.maxHours);
-
-  //   if (isNaN(maxHours) || maxHours <= 0) {
-  //     return;
-  //   }
-
-  //   const startDate = new Date(this.selectedAssignTask.date);
-
-  //   if (isNaN(startDate.getTime())) {
-  //     return;
-  //   }
-
-  //   const endDate = new Date(startDate);
-  //   endDate.setHours(endDate.getHours() + maxHours);
-
-  //   this.selectedAssignTask.endDate = endDate;
-  // }
-
   onAssignStartDateChange(startDate: any): void {
     if (!startDate) {
       return;
     }
-
     this.selectedAssignTask.date = new Date(startDate);
-
-    // this.setDefaultAssignEndDate();
   }
 
   private formatDateTimeForApi(date: any): string | null {
@@ -1708,177 +1819,22 @@ export class TaskIndex implements OnInit {
     this.loadAssignUsers(startDate, endDate, this.originalAssignedUserId);
   }
 
-  isStatusRadioDisabled(task: any): boolean {
-    const selfAssigned = task.addedBy == this.userId && task.assignedTo == this.userId;
-    const isManager = task.managerId == this.userId;
+  onAssignEndDateChange(value: any): void {
+    this.selectedAssignTask.endDate = value;
 
-    return isManager;
+    const startDate = this.datePipe.transform(this.selectedAssignTask.date, 'yyyy-MM-dd') || '';
+    const endDate = this.datePipe.transform(this.selectedAssignTask.endDate, 'yyyy-MM-dd') || '';
+
+    this.loadAssignUsers(startDate, endDate, this.originalAssignedUserId);
   }
-
-  canShowAssignorClosure(): boolean {
-    console.error('{this.managerId }' + this.task.addedBy, this.task.managerId, this.task.assignedTo);
-    const isManager = this.task.managerId == this.userId;
-
-    const isAssignor = this.task.addedBy == this.userId;
-    const isSelfAssigned = this.task.addedBy == this.task.assignedTo;
-
-    return isManager || (isAssignor && !isSelfAssigned);
-  }
-
-  getDueDateClass(dueDateTime: string): string {
-    const due = new Date(dueDateTime);
-    const now = new Date();
-
-    const dueDay = new Date(due.getFullYear(), due.getMonth(), due.getDate());
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-    if (due < now) {
-      return 'due-overdue';
-    } else if (dueDay.getTime() === today.getTime()) {
-      return 'due-today';
-    } else {
-      return 'due-upcoming';
-    }
-  }
-
-  removeZipFile(fileInput: HTMLInputElement): void {
-    this.fileOne = null;
-    this.fileOneName = '';
-    fileInput.value = '';
-  }
-
-  removeNormalFile(fileInput: HTMLInputElement): void {
-    this.fileTwo = null;
-    this.fileTwoName = '';
-    fileInput.value = '';
-  }
-
-  clientSearchText: string = '';
-  showClientDropdown: boolean = false;
-  selectedClientId: number = 0;
-
-  filterClients(): void {
-    const search = this.clientSearchText.toLowerCase().trim();
-
-    if (search.length < 3) {
-      this.showClientDropdown = false;
-      this.filteredClients = [];
-      return;
-    }
-
-    this.filteredClients = this.clients.filter((client: any) => client.name && client.name.toLowerCase().includes(search));
-
-    this.showClientDropdown = true;
-
-    if (!search) {
-      this.selectedClient = '';
-      this.filteredClients = [...this.clients];
-    }
-  }
-
-  selectClient(client: any): void {
-    this.clientSearchText = client.name;
-    this.selectedClient = String(client.clientId);
-    this.showClientDropdown = false;
-
-    this.onSearch();
-  }
-
-  clearClientSearch(): void {
-    this.clientSearchText = '';
-    this.selectedClientId = 0;
-    this.selectedClient = '';
-
-    this.filteredClients = [];
-    this.showClientDropdown = false;
-
-    this.onSearch();
-  }
-  sendMail: boolean = false;
-  showTaskCategoryDropdown = false;
-
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: Event): void {
-    const target = event.target as HTMLElement;
-
-    if (!target.closest('.status-dropdown')) {
-      this.showStatusDropdown = false;
-    }
-
-    if (!target.closest('.client-dropdown-container')) {
-      this.showClientDropdown = false;
-    }
-
-    if (!target.closest('.task-category-dropdown')) {
-      this.showTaskCategoryDropdown = false;
-    }
-    if (!target.closest('.task-category-dropdown')) {
-      this.showTaskCategoryDropdown = false;
-      this.categorySearchText = '';
-    }
-  }
-
-  canDisableChangeManager(task: any): boolean {
-    if (Number(task.status) === 2 || Number(task.status) === 3) {
-      return true;
-    }
-
-    if (Number(task.taskStatus) === 5) {
-      return true;
-    }
-
-    if (this.isAdmin === 'Y') {
-      return false;
-    }
-
-    const userId = Number(this.userId);
-    const isAssignor = Number(task.addedBy) === userId;
-    const isAssignee = Number(task.assignedTo) === userId;
-    const isManager = Number(task.managerId) === userId;
-
-    if (isAssignor && isAssignee) {
-      return false;
-    }
-
-    const taskStatus = Number(task.taskStatus);
-    let canAct = false;
-
-    if (taskStatus === 1 || taskStatus === 3) {
-      canAct = isAssignee;
-    } else if (taskStatus === 2 || taskStatus === 4) {
-      canAct = isAssignor || isManager;
-    }
-
-    return !canAct;
-  }
-
-  getSelectedTaskStatusLabel(): string {
-    if (this.selectedTaskStatuses.length === 0) {
-      return '--All Task Status--';
-    }
-
-    const labels = this.taskStatusOptions.filter((s) => this.selectedTaskStatuses.includes(s.id)).map((s) => s.label);
-
-    if (labels.length > 2) {
-      return `${labels.length} Statuses Selected`;
-    }
-
-    return labels.join(', ');
-  }
-
-  workloadList: { assignedTo: number; hours: number }[] = [];
-  holidayError: string = '';
-  recommendationNote: string = '';
 
   public loadAssigneeWorkload(taskCategoryId: any, startDate: any, endDate: any): void {
     this.holidayError = '';
-    console.log('{taskCategoryId : }' + taskCategoryId);
 
     const paramStartDate = this.datePipe.transform(startDate, 'yyyy-MM-dd HH:mm:ss');
     const paramEndDate = this.datePipe.transform(endDate, 'yyyy-MM-dd HH:mm:ss');
 
     if (!taskCategoryId || !startDate) {
-      console.log('something went wrong    === ');
       return;
     }
 
@@ -1888,11 +1844,8 @@ export class TaskIndex implements OnInit {
 
     this.dataprovider.getAssigneeWorkload(taskCategoryId, paramStartDate, paramEndDate).subscribe({
       next: (response) => {
-        console.log('Assignee Workload:', response);
-
         if (!response.success) {
           this.holidayError = response.message || 'Unable to fetch workload';
-
           this.workloadList = [];
           return;
         }
@@ -1907,169 +1860,12 @@ export class TaskIndex implements OnInit {
       },
       error: (error) => {
         console.error('Error fetching assignee workload', error);
-
         this.holidayError = error?.error?.message || 'Error fetching assignee workload';
-
         this.workloadList = [];
       },
     });
   }
 
-  //   onAssignEndDateChange(value: any): void {
-  //     this.selectedAssignTask.endDate = value;
-
-  //     const startDate = this.datePipe.transform(this.selectedAssignTask.date, 'yyyy-MM-dd') || '';
-  //     const endDate = this.datePipe.transform(this.selectedAssignTask.endDate, 'yyyy-MM-dd') || '';
-
-  //     this.loadAssigneeWorkload(this.selectedAssignTask.taskCategoryId, this.selectedAssignTask.date, this.selectedAssignTask.endDate);
-
-  //     const currentAssignedUserId = Number(this.selectedAssignTask.assignedTo || 0);
-  //     // this.loadAssignUsers(startDate, endDate, currentAssignedUserId);
-  //      this.loadAssignUsers(
-  //   startDate,
-  //   endDate,
-  //   this.originalAssignedUserId
-  // );
-  //   }
-
-  onAssignEndDateChange(value: any): void {
-    this.selectedAssignTask.endDate = value;
-
-    const startDate = this.datePipe.transform(this.selectedAssignTask.date, 'yyyy-MM-dd') || '';
-    const endDate = this.datePipe.transform(this.selectedAssignTask.endDate, 'yyyy-MM-dd') || '';
-
-    // loadAssigneeWorkload() removed: loadAssignUsers() already fetches the workload
-    // and sets hasWorkload, so there is now a single source of truth.
-    this.loadAssignUsers(startDate, endDate, this.originalAssignedUserId);
-  }
-
-  isLoadingUsers = true;
-  showAssignUserDropdown = false;
-
-  // private loadAssignUsers(
-  //   startDate: string | null,
-  //   endDate: string | null,
-  //   currentAssignedUserId: number
-  // ): void {
-  //   if (!this.selectedAssignTask || !startDate || !endDate) {
-  //     this.users = [];
-  //     this.isLoadingAssignUsers = false;
-  //     return;
-  //   }
-
-  //   this.isLoadingAssignUsers = true;
-  //   this.users = [];
-  //   this.holidayError = '';
-
-  //   const usersRequest =
-  //     this.dataprovider.changesCategoryIdgetUserFilterData(
-  //       this.isAdmin,
-  //       this.userId,
-  //       this.loginType,
-  //       this.selectedAssignTask.clientId,
-  //       this.selectedAssignTask.taskCategoryId,
-  //       Number(this.selectedAssignTask.systemFlag ?? 0),
-  //       startDate,
-  //       endDate,this.selectedAssignTask.userType
-  //     );
-
-  //   const workloadRequest = this.dataprovider.getAssigneeWorkload(
-  //     this.selectedAssignTask.taskCategoryId,
-  //     startDate,
-  //     endDate
-  //   );
-
-  //   forkJoin({
-  //     users: usersRequest,
-  //     workload: workloadRequest
-  //   }).subscribe({
-  //     next: ({ users, workload }: any) => {
-  //       const userResponse = users?.data ?? users;
-
-  //       if (workload?.success === false) {
-  //         this.holidayError =
-  //           workload.message ||
-  //           'Unable to validate the selected date range.';
-
-  //         this.users = [];
-  //         this.workloadList = [];
-  //         this.isLoadingAssignUsers = false;
-  //         return;
-  //       }
-
-  //       const workloadUsers: any[] = Array.isArray(workload)
-  //         ? workload
-  //         : Array.isArray(workload?.data)
-  //           ? workload.data
-  //           : [];
-
-  //       this.workloadList = workloadUsers;
-
-  //       const workloadUserIds = new Set(
-  //         workloadUsers.map((item: any) => Number(item.assignedTo))
-  //       );
-
-  //       const allUsers: any[] = Array.isArray(userResponse?.assignedUsers)
-  //         ? userResponse.assignedUsers
-  //         : [];
-
-  //       // Exclude only the task's original assignee.
-  //       // Do not exclude the newly selected recommended employee.
-  //       this.users = allUsers
-  //         .filter(
-  //           (user: any) =>
-  //             Number(user.userId) !== Number(currentAssignedUserId)
-  //         )
-  //         .map((user: any) => ({
-  //           ...user,
-  //           hasWorkload: workloadUserIds.has(Number(user.userId))
-  //         }));
-
-  //       this.selectedAssignTask.maxHours = Number(
-  //         userResponse?.maxHours || 0
-  //       );
-
-  //       // Auto-select the first recommended employee each time
-  //       // the user/workload list is refreshed.
-  //       const recommendedUser = this.users.find(
-  //         (user: any) => user.hasWorkload
-  //       );
-
-  //       this.selectedAssignTask.assignedTo = recommendedUser
-  //         ? recommendedUser.userId
-  //         : 0;
-
-  //         this.clearAssignBuddyIfSame();      // ADD
-
-  //       if (this.users.length === 0) {
-  //         this.holidayError = '';
-  //       }
-
-  //       console.log('Recommended employee:', recommendedUser);
-  //       console.log(
-  //         'Selected employee ID:',
-  //         this.selectedAssignTask.assignedTo
-  //       );
-
-  //       this.isLoadingAssignUsers = false;
-  //     },
-
-  //     error: (error: any) => {
-  //       console.error('Error loading assignment users:', error);
-
-  //       this.users = [];
-  //       this.workloadList = [];
-
-  //       this.holidayError =
-  //         error?.error?.message ||
-  //         'Unable to load users or validate the selected date range.';
-
-  //       this.isLoadingAssignUsers = false;
-  //     }
-  //   });
-  // }
-
-  private lastAssignLoadKey = '';
   private loadAssignUsers(startDate: string | null, endDate: string | null, currentAssignedUserId: number): void {
     if (!this.selectedAssignTask || !startDate || !endDate) {
       this.assignUsersSub?.unsubscribe();
@@ -2130,7 +1926,6 @@ export class TaskIndex implements OnInit {
         }
 
         const workloadUsers: any[] = Array.isArray(workload) ? workload : Array.isArray(workload?.data) ? workload.data : [];
-
         this.workloadList = workloadUsers;
 
         // tolerate different key names from the backend
@@ -2138,7 +1933,9 @@ export class TaskIndex implements OnInit {
 
         const allUsers: any[] = Array.isArray(userResponse?.assignedUsers) ? userResponse.assignedUsers : [];
 
-        this.users = allUsers.filter((u: any) => Number(u.userId) !== Number(currentAssignedUserId)).map((u: any) => ({ ...u, hasWorkload: workloadUserIds.has(String(u.userId)) }));
+        this.users = allUsers
+          .filter((u: any) => Number(u.userId) !== Number(currentAssignedUserId))
+          .map((u: any) => ({ ...u, hasWorkload: workloadUserIds.has(String(u.userId)) }));
 
         // recommended user is the current assignee, so the filter removed them
         const recommendedWasOriginal = currentAssignedUserId !== 0 && workloadUserIds.has(String(currentAssignedUserId));
@@ -2146,21 +1943,6 @@ export class TaskIndex implements OnInit {
         if (recommendedWasOriginal && !this.users.some((u: any) => u.hasWorkload)) {
           this.recommendationNote = 'The system-recommended employee is the current assignee.';
         }
-
-        // ---- DEBUG: remove after the issue is found ----
-        console.log('[assign] request        :', { workloadStart, workloadEnd, cat: this.selectedAssignTask.taskCategoryId });
-        console.log('[assign] workload raw   :', workload);
-        console.log('[assign] workload ids   :', Array.from(workloadUserIds));
-        console.log(
-          '[assign] users returned :',
-          allUsers.map((u: any) => u.userId),
-        );
-        console.log('[assign] original user  :', currentAssignedUserId);
-        console.log(
-          '[assign] marked         :',
-          this.users.filter((u: any) => u.hasWorkload).map((u: any) => u.userId),
-        );
-        // -------------------------------------------------
 
         this.selectedAssignTask.maxHours = Number(userResponse?.maxHours || 0);
 
@@ -2176,7 +1958,6 @@ export class TaskIndex implements OnInit {
         this.clearAssignBuddyIfSame();
         this.isLoadingAssignUsers = false;
       },
-
       error: (error: any) => {
         this.lastAssignLoadKey = ''; // allow a retry after a failure
 
@@ -2200,36 +1981,83 @@ export class TaskIndex implements OnInit {
     return v === '' || v === '0' || v === 'null' || v === 'undefined' ? '' : v;
   }
 
-  private onNoteReceived(note: any): void {
-    // avoid duplicates (e.g. if you also reload after saving)
-    const exists = this.taskNotes.some((n) => n.noteId && n.noteId === note.noteId);
-    if (exists) {
+  getDueDateClass(dueDateTime: string): string {
+    const due = new Date(dueDateTime);
+    const now = new Date();
+
+    const dueDay = new Date(due.getFullYear(), due.getMonth(), due.getDate());
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    if (due < now) {
+      return 'due-overdue';
+    } else if (dueDay.getTime() === today.getTime()) {
+      return 'due-today';
+    }
+    return 'due-upcoming';
+  }
+
+  // ===================== CLIENT SEARCH =====================
+  clientSearchText: string = '';
+  showClientDropdown: boolean = false;
+  selectedClientId: number = 0;
+
+  filterClients(): void {
+    const search = this.clientSearchText.toLowerCase().trim();
+
+    if (search.length < 3) {
+      this.showClientDropdown = false;
+      this.filteredClients = [];
       return;
     }
 
-    // newest first; use push() if your list is oldest first
-    this.taskNotes = [note, ...this.taskNotes];
+    this.filteredClients = this.clients.filter((client: any) => client.name && client.name.toLowerCase().includes(search));
+    this.showClientDropdown = true;
   }
 
+  selectClient(client: any): void {
+    this.clientSearchText = client.name;
+    this.selectedClient = String(client.clientId);
+    this.showClientDropdown = false;
+
+    this.onSearch();
+  }
+
+  clearClientSearch(): void {
+    this.clientSearchText = '';
+    this.selectedClientId = 0;
+    this.selectedClient = '';
+    this.filteredClients = [];
+    this.showClientDropdown = false;
+
+    this.onSearch();
+  }
+
+  // ===================== TASK CATEGORY DROPDOWN =====================
+  showTaskCategoryDropdown = false;
+  categorySearchText = '';
   groupedCategories: { department: string; items: TaskCategory[] }[] = [];
 
-  // private buildGroupedCategories(): void {
-  //   const map = new Map<string, TaskCategory[]>();
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    const target = event.target as HTMLElement;
 
-  //   for (const c of this.taskCategories || []) {
-  //     const key = c.departmentName || 'Other';
-  //     if (!map.has(key)) {
-  //       map.set(key, []);
-  //     }
-  //     map.get(key)!.push(c);
-  //   }
+    if (!target.closest('.team-dropdown')) {
+      this.closeDropdowns();
+    }
 
-  //   this.groupedCategories = Array.from(map, ([department, items]) => ({ department, items })).sort((a, b) => {
-  //     if (a.department === 'Other') return 1;
-  //     if (b.department === 'Other') return -1;
-  //     return a.department.localeCompare(b.department, undefined, { sensitivity: 'base' });
-  //   });
-  // }
+    if (!target.closest('.status-dropdown')) {
+      this.showStatusDropdown = false;
+    }
+
+    if (!target.closest('.client-dropdown-container')) {
+      this.showClientDropdown = false;
+    }
+
+    if (!target.closest('.task-category-dropdown')) {
+      this.showTaskCategoryDropdown = false;
+      this.categorySearchText = '';
+    }
+  }
 
   private buildGroupedCategories(): void {
     const opts = { numeric: true, sensitivity: 'base' } as const;
@@ -2245,7 +2073,6 @@ export class TaskIndex implements OnInit {
 
     this.groupedCategories = Array.from(map, ([department, items]) => ({
       department,
-      // category A-Z inside each department
       items: [...items].sort((a, b) => (a.name || '').localeCompare(b.name || '', undefined, opts)),
     })).sort((a, b) => {
       // department A-Z, "Other" always last
@@ -2254,8 +2081,6 @@ export class TaskIndex implements OnInit {
       return a.department.localeCompare(b.department, undefined, opts);
     });
   }
-
-  categorySearchText = '';
 
   get selectedTaskCategoryLabel(): string {
     if (!this.selectedTaskCategory) return '--All Task Categories--';
@@ -2302,8 +2127,7 @@ export class TaskIndex implements OnInit {
     this.onSearch();
   }
 
-  //Rating
-  // ---------- Rating (Assignor Closure) ----------
+  // ===================== RATING (Assignor Closure) =====================
   stars: number[] = [1, 2, 3, 4, 5];
   selectedRating = 0; // 0 = not rated, otherwise 0.5 - 5
   hoverRating = 0;
@@ -2345,7 +2169,7 @@ export class TaskIndex implements OnInit {
     return 'Excellent';
   }
 
-  //buddy
+  // ===================== BUDDY =====================
   showBuddyModal = false;
   selectedBuddyTask: any = null;
   buddyOptions: any[] = [];
@@ -2374,7 +2198,6 @@ export class TaskIndex implements OnInit {
     this.loadBuddyUsers();
   }
 
-  // Same behaviour as onAssignEndDateChange: reload users + holiday validation
   onBuddyEndDateChange(value: any): void {
     this.buddyEndDate = value;
     this.loadBuddyUsers();
@@ -2440,11 +2263,11 @@ export class TaskIndex implements OnInit {
         const assigneeId = Number(task.assignedTo || 0);
         const currentBuddyId = Number(task.buddyId || 0);
 
-        // Add    -> exclude assignee
-        // Change -> exclude assignee AND the already-added buddy
-        this.buddyOptions = all.filter((u: any) => Number(u.userId) !== assigneeId && (!currentBuddyId || Number(u.userId) !== currentBuddyId) && String(u.isHod ?? 'N').toUpperCase() !== 'Y');
+        // Add: exclude assignee. Change: exclude assignee and the current buddy.
+        this.buddyOptions = all.filter(
+          (u: any) => Number(u.userId) !== assigneeId && (!currentBuddyId || Number(u.userId) !== currentBuddyId) && String(u.isHod ?? 'N').toUpperCase() !== 'Y',
+        );
 
-        // keep manual selection only if still available
         if (this.selectedBuddyId && !this.buddyOptions.some((u: any) => Number(u.userId) === Number(this.selectedBuddyId))) {
           this.selectedBuddyId = null;
         }
@@ -2522,24 +2345,13 @@ export class TaskIndex implements OnInit {
         },
       });
   }
-  // canManageBuddy(task: any): boolean {
-  //   if (Number(task.status) !== 1) return false; // active only
-  //   if (!task.assignedToName || task.assignedToName === '0') return false; // needs an assignee first
-  //   if (Number(task.taskStatus) === 5) return false; // closed
-  //   const uid = Number(this.userId);
-  //   return this.isAdmin === 'Y' || Number(task.addedBy) === uid || Number(task.assignedTo) === uid;
-  // }
 
   canManageBuddy(task: any): boolean {
     if (Number(task.status) !== 1) return false; // Active only
-
     if (!task.assignedToName || task.assignedToName === '0') return false;
 
-    // Hide Add / Change Buddy for:
-    // 2 = Assignee Closure
-    // 4 = Assignee Re-Closure
-    // 5 = Assignor Closure
-    if ([2, 4, 5].includes(Number(task.taskStatus))) return false;
+    // locked: Assignee Closure, Assignee Re-Closure, Assignor Closure
+    if (this.buddyLockedStatuses.includes(Number(task.taskStatus))) return false;
 
     const uid = Number(this.userId);
 
@@ -2548,22 +2360,19 @@ export class TaskIndex implements OnInit {
 
   onTaskIdInput(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const digitsOnly = input.value.replace(/\D/g, ''); // strip everything except 0-9
+    const digitsOnly = input.value.replace(/\D/g, '');
 
     if (input.value !== digitsOnly) {
-      input.value = digitsOnly; // fix what the user sees
+      input.value = digitsOnly;
     }
-    this.taskIdQuery = digitsOnly; // keep the model in sync
+    this.taskIdQuery = digitsOnly;
   }
 
-  // Hide Assign / Re-assign when the logged-in user is the buddy of this task.
-  // Replace this.userId with whatever holds the logged-in user's id in your component.
+  // Hide Assign / Re-assign when the logged-in user is the buddy of this task
   canAssignUser(task: any): boolean {
     return Number(task.buddyId) !== Number(this.userId);
   }
-  // Hide Assign / Re-assign when the logged-in user is the buddy of this task.
 
-  // Statuses where buddy can't be added or changed:
   // 2 = Assignee Closure, 4 = Assignee Re-Closure, 5 = Assignor Closure
   private readonly buddyLockedStatuses = [2, 4, 5];
 
@@ -2578,10 +2387,10 @@ export class TaskIndex implements OnInit {
     return this.sortDirection === 'asc' ? 'fa-sort-up' : 'fa-sort-down';
   }
 
+  // ===================== TASK ASSIGNMENT FILTER =====================
   AssignuserId = sessionStorage.getItem('userId');
 
   assignStatusList = [
-    // { id: 0, name: 'All' },
     { id: 1, name: 'Assign to me' },
     { id: 2, name: 'Assign by me' },
   ];
@@ -2597,8 +2406,8 @@ export class TaskIndex implements OnInit {
   private getAssignmentIds(): { assignedToMe: number; assignedByMe: number } {
     const uid = Number(this.userId) || 0;
     return {
-      assignedToMe: this.selectedAssignmentFilter === 1 ? uid : 0, // Assign to Me -> task.assignedTo == userId
-      assignedByMe: this.selectedAssignmentFilter === 2 ? uid : 0, // Assign by Me -> task.addedBy == userId
+      assignedToMe: this.selectedAssignmentFilter === 1 ? uid : 0,
+      assignedByMe: this.selectedAssignmentFilter === 2 ? uid : 0,
     };
   }
 }

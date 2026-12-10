@@ -261,7 +261,7 @@ export class Sidebar implements OnInit, OnDestroy {
             route: "/setting-master",
           },
           {
-            moduleId: 27,
+            moduleId: 28,
             label: "Site Setting Master",
             icon: "settings",
             route: "/site-setting-index",
@@ -321,6 +321,7 @@ export class Sidebar implements OnInit, OnDestroy {
             icon: "money",
             route: "/reimbursement-index",
           },
+          { moduleId: 27, label: 'TL Allotment Report', icon: 'assignment_ind', route: '/tl-allotment-report' },
         ],
       },
 

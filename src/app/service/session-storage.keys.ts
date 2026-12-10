@@ -53,4 +53,6 @@ export const SESSION_KEYS = {
   ROLE_MODULE_FILTER: "userModuleDetail",
 
   SITE_SETTING_FILTER: "siteSetting",
+
+  TL_ALLotment_REPORT_FILTER: "tlAllotmentReportFilter",
 };
