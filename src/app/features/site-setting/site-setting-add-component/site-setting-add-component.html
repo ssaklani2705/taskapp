@@ -1,0 +1,66 @@
+<div class="container-fluid user-page-wrapper">
+  <div class="card user-portlet">
+    <div class="user-portlet-title">
+      <span class="user-page-title">Site Setting</span>
+    </div>
+
+    <div class="user-form-body">
+      <div class="rights-section">
+        <div class="rights-title">SERVICES AND CATEGORIES</div>
+
+        <div class="text-muted p-2" *ngIf="services.length === 0">
+          No services found.
+        </div>
+
+        <div class="row g-3">
+          <div class="col-12 col-md-6 col-xl-4" *ngFor="let s of services">
+            <div class="card h-100 service-card">
+              <div
+                class="card-header d-flex align-items-center justify-content-between"
+              >
+                <mat-checkbox
+                  [checked]="isServiceAllSelected(s)"
+                  [indeterminate]="isServicePartiallySelected(s)"
+                  (change)="toggleService(s, $event.checked)"
+                >
+                  <strong>{{ s.serviceName }}</strong>
+                </mat-checkbox>
+                <small class="text-muted">
+                  {{ selected[s.serviceId]?.length || 0 }} / {{
+                  s.categories.length }}
+                </small>
+              </div>
+
+              <div class="card-body category-list">
+                <div *ngFor="let c of s.categories" class="category-item">
+                  <mat-checkbox
+                    [checked]="isCategorySelected(s.serviceId, c.taskcategoryId)"
+                    (change)="
+                      toggleCategory(s.serviceId, c.taskcategoryId, $event.checked)
+                    "
+                  >
+                    {{ c.name }}
+                  </mat-checkbox>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-center gap-2 mt-4 pt-2">
+        <button type="button" class="btn btn-outline-navy" (click)="onReset()">
+          Reset
+        </button>
+        <button
+          type="button"
+          class="btn btn-navy"
+          [disabled]="isSubmitting"
+          (click)="onSubmit()"
+        >
+          {{ isSubmitting ? "Submitting..." : "Update" }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

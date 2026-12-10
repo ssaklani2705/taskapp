@@ -1,54 +1,56 @@
 export const SESSION_KEYS = {
-  PRODUCT_MASTER_FILTER: 'productMasterFilter',
+  PRODUCT_MASTER_FILTER: "productMasterFilter",
 
-  DISPATCH_MASTER_FILTER: 'dispatchMasterFilter',
+  DISPATCH_MASTER_FILTER: "dispatchMasterFilter",
 
-  QUOTATION_MASTER_FILTER: 'quotationMasterFilter',
+  QUOTATION_MASTER_FILTER: "quotationMasterFilter",
 
-  CLIENT_MASTER_FILTER: 'clientMasterFilter',
+  CLIENT_MASTER_FILTER: "clientMasterFilter",
 
-  STATE_MASTER_FILTER: 'stateMasterFilter',
+  STATE_MASTER_FILTER: "stateMasterFilter",
 
-  UNIT_MASTER_FILTER: 'unitMasterFilter',
+  UNIT_MASTER_FILTER: "unitMasterFilter",
 
-  VENDOR_MASTER_FILTER: 'vendorMasterFilter',
+  VENDOR_MASTER_FILTER: "vendorMasterFilter",
 
-  PURCHASE_MASTER_FILTER: 'purchaseMasterFilter',
+  PURCHASE_MASTER_FILTER: "purchaseMasterFilter",
 
-  OPENING_BALANCE_MASTER_FILTER: 'openingBalanceMasterFilter',
+  OPENING_BALANCE_MASTER_FILTER: "openingBalanceMasterFilter",
 
-  USER_MODULE_FILTER: 'userModuleDetail',
+  USER_MODULE_FILTER: "userModuleDetail",
 
-  DEPARTMENT_MASTER_FILTER: 'departmentMasterFilter',
+  DEPARTMENT_MASTER_FILTER: "departmentMasterFilter",
 
-  DESIGNATION_MASTER_FILTER: 'designationMasterFilter',
+  DESIGNATION_MASTER_FILTER: "designationMasterFilter",
 
-  TASK_CATEGORY_MASTER_FILTER: 'taskcategoryMasterFilter',
+  TASK_CATEGORY_MASTER_FILTER: "taskcategoryMasterFilter",
 
-  TASK_MASTER_FILTER: 'taskMasterFilter',
+  TASK_MASTER_FILTER: "taskMasterFilter",
 
-  STATE_FILTER: 'stateFilter',
-  PLAN_FILTER: 'planFilter',
-  RECURRING_FILTER: 'recurringFilter',
+  STATE_FILTER: "stateFilter",
+  PLAN_FILTER: "planFilter",
+  RECURRING_FILTER: "recurringFilter",
 
-  HOLIDAY_MASTER_FILTER: 'holidayFilter',
+  HOLIDAY_MASTER_FILTER: "holidayFilter",
 
-  ACCESS_REPORT_FILTER: 'accessreportFilter',
-  MAIL_LOG_FILTER: 'maillogFilter',
+  ACCESS_REPORT_FILTER: "accessreportFilter",
+  MAIL_LOG_FILTER: "maillogFilter",
 
-  SERVICE_FILTER: 'serviceFilter',
+  SERVICE_FILTER: "serviceFilter",
 
-  GENERIC_RECURRING_FILTER: 'genericRecurringFilter',
+  GENERIC_RECURRING_FILTER: "genericRecurringFilter",
 
-  RATING_REPORT_FILTER: 'ratingReportFinter',
+  RATING_REPORT_FILTER: "ratingReportFinter",
 
-  REASSIGN_SUMMARY_REPORT: 'reassignSummaryReport',
+  REASSIGN_SUMMARY_REPORT: "reassignSummaryReport",
 
-  TRANSACTION_REPORT_FILTER: 'transactionReportFilter',
+  TRANSACTION_REPORT_FILTER: "transactionReportFilter",
 
-  REOPEN_REPORT_FILTER: 'reopenReportFilter',
+  REOPEN_REPORT_FILTER: "reopenReportFilter",
 
-  REOPEN_SUMMARY_REPORT_FILTER: 'reopenSummaryReportFilter',
+  REOPEN_SUMMARY_REPORT_FILTER: "reopenSummaryReportFilter",
 
-  ROLE_MODULE_FILTER: 'userModuleDetail',
+  ROLE_MODULE_FILTER: "userModuleDetail",
+
+  SITE_SETTING_FILTER: "siteSetting",
 };
