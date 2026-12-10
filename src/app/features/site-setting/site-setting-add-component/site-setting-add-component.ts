@@ -1,30 +1,21 @@
-import {
-  Component,
-  Inject,
-  OnInit,
-  PLATFORM_ID,
-  ViewEncapsulation,
-} from "@angular/core";
-import { CommonModule } from "@angular/common";
-import { Router } from "@angular/router";
-import { MatCheckboxModule } from "@angular/material/checkbox";
-import { MatIconModule } from "@angular/material/icon";
-import Swal from "sweetalert2";
+import { Component, Inject, OnInit, PLATFORM_ID, ViewEncapsulation } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatIconModule } from '@angular/material/icon';
+import Swal from 'sweetalert2';
 
-import {
-  DataProviderService,
-  ServiceWithCategories,
-  SiteSettingSelection,
-} from "../../../service/data-provider.service";
+import { DataProviderService, ServiceWithCategories, SiteSettingSelection } from '../../../service/data-provider.service';
 
 @Component({
-  selector: "app-site-setting-add-component",
+  selector: 'app-site-setting-add-component',
   imports: [CommonModule, MatCheckboxModule, MatIconModule],
-  templateUrl: "./site-setting-add-component.html",
-  styleUrl: "./site-setting-add-component.scss",
+  templateUrl: './site-setting-add-component.html',
+  styleUrl: './site-setting-add-component.scss',
   encapsulation: ViewEncapsulation.Emulated,
 })
 export class SiteSettingAddComponent implements OnInit {
+  serviceId: any;
   // single settings record, always id 1
   readonly siteSettingId = 1;
   isEditMode = true;
@@ -39,23 +30,25 @@ export class SiteSettingAddComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.loadServices();
+    const serviceId = sessionStorage.getItem('serviceId');
+    this.serviceId = serviceId;
+    this.loadServices(serviceId);
   }
 
   // ================= LOAD =================
 
-  private loadServices(): void {
-    this.dataProvider.getServiceCategoryList().subscribe({
+  private loadServices(serviceId: any): void {
+    this.dataProvider.getServiceCategoryList(serviceId).subscribe({
       next: (res) => {
         this.services = res.data ?? [];
         this.loadSelections(); // tick the saved checkboxes
       },
       error: (err) => {
-        console.error("Failed to load services", err);
+        console.error('Failed to load services', err);
         Swal.fire({
-          icon: "error",
-          title: "Error",
-          text: err?.error?.message || "Failed to load services.",
+          icon: 'error',
+          title: 'Error',
+          text: err?.error?.message || 'Failed to load services.',
         });
       },
     });
@@ -72,7 +65,7 @@ export class SiteSettingAddComponent implements OnInit {
       },
       error: (err) => {
         // nothing saved yet or load failed: stay on the page with empty boxes
-        console.error("Failed to load selections", err);
+        console.error('Failed to load selections', err);
         this.selected = {};
       },
     });
@@ -95,22 +88,12 @@ export class SiteSettingAddComponent implements OnInit {
   }
 
   toggleService(s: ServiceWithCategories, checked: boolean): void {
-    this.selected[s.serviceId] = checked
-      ? s.categories.map((c) => c.taskcategoryId)
-      : [];
+    this.selected[s.serviceId] = checked ? s.categories.map((c) => c.taskcategoryId) : [];
   }
 
-  toggleCategory(
-    serviceId: number,
-    categoryId: number,
-    checked: boolean,
-  ): void {
+  toggleCategory(serviceId: number, categoryId: number, checked: boolean): void {
     const list = this.selected[serviceId] ?? [];
-    this.selected[serviceId] = checked
-      ? list.includes(categoryId)
-        ? list
-        : [...list, categoryId]
-      : list.filter((id) => id !== categoryId);
+    this.selected[serviceId] = checked ? (list.includes(categoryId) ? list : [...list, categoryId]) : list.filter((id) => id !== categoryId);
   }
 
   // ================= SUBMIT =================
@@ -120,41 +103,39 @@ export class SiteSettingAddComponent implements OnInit {
       .filter((sid) => this.selected[+sid].length > 0)
       .map((sid) => ({
         serviceId: +sid,
-        categoryIds: this.selected[+sid].join(","),
+        categoryIds: this.selected[+sid].join(','),
       }));
 
     if (selections.length === 0) {
       Swal.fire({
-        icon: "warning",
-        title: "Select category",
-        text: "Select at least one service and category.",
+        icon: 'warning',
+        title: 'Select category',
+        text: 'Select at least one service and category.',
       });
       return;
     }
 
     this.isSubmitting = true;
-    this.dataProvider
-      .saveSiteSetting({ siteSettingId: this.siteSettingId, selections })
-      .subscribe({
-        next: (res) => {
-          this.isSubmitting = false;
-          Swal.fire({
-            icon: "success",
-            title: "Success",
-            text: res?.message || "Site setting saved successfully.",
-            timer: 1500,
-            showConfirmButton: false,
-          });
-        },
-        error: (err) => {
-          this.isSubmitting = false;
-          Swal.fire({
-            icon: "error",
-            title: "Error",
-            text: err?.error?.message || "Unable to save site setting.",
-          });
-        },
-      });
+    this.dataProvider.saveSiteSetting({ siteSettingId: this.siteSettingId, selections }).subscribe({
+      next: (res) => {
+        this.isSubmitting = false;
+        Swal.fire({
+          icon: 'success',
+          title: 'Success',
+          text: res?.message || 'Site setting saved successfully.',
+          timer: 1500,
+          showConfirmButton: false,
+        });
+      },
+      error: (err) => {
+        this.isSubmitting = false;
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: err?.error?.message || 'Unable to save site setting.',
+        });
+      },
+    });
   }
 
   // ================= RESET =================

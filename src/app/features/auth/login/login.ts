@@ -20,7 +20,6 @@ import { TabSyncService } from '../../../service/tab-sync.service';
   styleUrl: './login.scss',
 })
 export class Login {
-
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
@@ -30,9 +29,9 @@ export class Login {
   hidePassword = true;
   // captchaText = '';
   // captchaError = false;
-  captchaImage = '';   // base64 image shown to the user
-captchaId = '';      // id sent back to the server on login
-captchaError = false;
+  captchaImage = ''; // base64 image shown to the user
+  captchaId = ''; // id sent back to the server on login
+  captchaError = false;
   loginForm = this.fb.nonNullable.group({
     username: ['', Validators.required],
     password: ['', Validators.required],
@@ -44,22 +43,22 @@ captchaError = false;
     this.loadCaptcha();
   }
 
-loadCaptcha() {
-  this.loginForm.get('captcha')?.reset('');
-  this.captchaImage = '';
-  this.captchaId = '';
-  this.authService.getCaptcha().subscribe({
-    next: (res: { success: boolean; message: string; data: { captchaId: string; image: string } }) => {
-      if (res.success) {
-        this.captchaId = res.data.captchaId;
-        this.captchaImage = res.data.image;
-      }
-    },
-    error: (err: any) => {
-      console.error('Error loading captcha:', err);
-    },
-  });
-}
+  loadCaptcha() {
+    this.loginForm.get('captcha')?.reset('');
+    this.captchaImage = '';
+    this.captchaId = '';
+    this.authService.getCaptcha().subscribe({
+      next: (res: { success: boolean; message: string; data: { captchaId: string; image: string } }) => {
+        if (res.success) {
+          this.captchaId = res.data.captchaId;
+          this.captchaImage = res.data.image;
+        }
+      },
+      error: (err: any) => {
+        console.error('Error loading captcha:', err);
+      },
+    });
+  }
 
   // validateCaptcha(): boolean {
   //   const enteredCaptcha = this.loginForm.controls.captcha.value.trim().toUpperCase();
@@ -116,36 +115,31 @@ loadCaptcha() {
           sessionStorage.setItem('modules', JSON.stringify(res.data.modules));
           sessionStorage.setItem('designationName', res.data.designationName);
           sessionStorage.setItem('loginType', loginType);
-          sessionStorage.setItem('isHod',  res.data.isHod);
-          sessionStorage.setItem('emailId',  res.data.emailId);
-          sessionStorage.setItem(
-  'subordinates',
-  JSON.stringify(res.data.subordinates || {loginType: 4, dids: [], tlids: [], eids: [] }),
-);
+          sessionStorage.setItem('isHod', res.data.isHod);
+          sessionStorage.setItem('emailId', res.data.emailId);
+          sessionStorage.setItem('subordinates', JSON.stringify(res.data.subordinates || { loginType: 4, dids: [], tlids: [], eids: [] }));
+          sessionStorage.setItem('serviceId', res.data.serviceId);
 
- // Store subordinate details
-  // const subordinates = res.data.subordinates || {
-  //   loginType: 4,
-  //   dids: [],
-  //   tlids: [],
-  //   eids: []
-  // };
+          // Store subordinate details
+          // const subordinates = res.data.subordinates || {
+          //   loginType: 4,
+          //   dids: [],
+          //   tlids: [],
+          //   eids: []
+          // };
 
-  // sessionStorage.setItem(
-  //   'subordinates',
-  //   JSON.stringify(subordinates)
-  // );
+          // sessionStorage.setItem(
+          //   'subordinates',
+          //   JSON.stringify(subordinates)
+          // );
 
-  // // Store loginType from subordinate response
-  // sessionStorage.setItem(
-  //   'loginType',
-  //   String(subordinates.loginType ?? 4)
-  // );
-          sessionStorage.setItem(
-            'categoryIds',
-            JSON.stringify(res.data.categoryIds || [])
-          );
-          
+          // // Store loginType from subordinate response
+          // sessionStorage.setItem(
+          //   'loginType',
+          //   String(subordinates.loginType ?? 4)
+          // );
+          sessionStorage.setItem('categoryIds', JSON.stringify(res.data.categoryIds || []));
+
           this.tabSync.announceLogin(res.data.userId);
 
           sessionStorage.removeItem('selectedModuleDetail');
