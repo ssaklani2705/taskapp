@@ -118,7 +118,7 @@ export class Login {
           sessionStorage.setItem('isHod', res.data.isHod);
           sessionStorage.setItem('emailId', res.data.emailId);
           sessionStorage.setItem('subordinates', JSON.stringify(res.data.subordinates || { loginType: 4, dids: [], tlids: [], eids: [] }));
-          sessionStorage.setItem('serviceId', res.data.serviceId);
+          sessionStorage.setItem('serviceId', String(res.data.serviceId ?? 0));
 
           // Store subordinate details
           // const subordinates = res.data.subordinates || {

@@ -30,8 +30,8 @@ export class SiteSettingAddComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const serviceId = sessionStorage.getItem('serviceId');
-    this.serviceId = serviceId;
+    const raw = sessionStorage.getItem('serviceId');
+    const serviceId = raw && raw !== 'null' && raw !== 'undefined' ? Number(raw) : 0;
     this.loadServices(serviceId);
   }
 

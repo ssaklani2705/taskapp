@@ -1416,33 +1416,29 @@ export class DataProviderService {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/transaction/getTransactionActionUsers`);
   }
 
-  getReopenReport(page: number, size: number, search?: string, fromDate?: string, toDate?: string, assignedToId?: number | null, reopenById?: number | null) {
-    let params = new HttpParams().set('page', page.toString()).set('size', size.toString());
+  // getReopenReport(page: number, size: number, search?: string, fromDate?: string, toDate?: string, assignedToId?: number | null, reopenById?: number | null) {
+  //   let params = new HttpParams().set('page', page.toString()).set('size', size.toString());
 
-    if (search) {
-      params = params.set('search', search);
-    }
+  //   if (search) {
+  //     params = params.set('search', search);
+  //   }
 
-    if (fromDate) {
-      params = params.set('fromDate', fromDate);
-    }
+  //   if (fromDate) {
+  //     params = params.set('fromDate', fromDate);
+  //   }
 
-    if (toDate) {
-      params = params.set('toDate', toDate);
-    }
+  //   if (toDate) {
+  //     params = params.set('toDate', toDate);
+  //   }
 
-    if (assignedToId != null && assignedToId !== 0) {
-      params = params.set('assignedToId', assignedToId.toString());
-    }
+  //   if (reopenById != null && reopenById !== 0) {
+  //     params = params.set('reopenById', reopenById.toString());
+  //   }
 
-    if (reopenById != null && reopenById !== 0) {
-      params = params.set('reopenById', reopenById.toString());
-    }
-
-    return this.http.get<any>(`${environment.apiBaseUrl}admin/reopen-report`, {
-      params,
-    });
-  }
+  //   return this.http.get<any>(`${environment.apiBaseUrl}admin/reopen-report`, {
+  //     params,
+  //   });
+  // }
 
   getReopenReportAssignedUsers() {
     return this.http.get<any[]>(`${environment.apiBaseUrl}admin/reopen-report/assigned-users`);
@@ -1650,7 +1646,10 @@ export class DataProviderService {
   // inside DataProviderService (HttpClient is already injected as this.http)
 
   getServiceCategoryList(serviceId: any): Observable<ApiResponse<ServiceWithCategories[]>> {
-    const params = new HttpParams().set('serviceId', serviceId);
+    const parsed = Number(serviceId);
+    const id = Number.isNaN(parsed) ? 0 : parsed; // "null", "undefined", "abc" → 0
+
+    const params = new HttpParams().set('serviceId', id);
 
     return this.http.get<ApiResponse<ServiceWithCategories[]>>(`${environment.apiBaseUrl}admin/site-setting/service-list`, { params });
   }
@@ -1672,5 +1671,35 @@ export class DataProviderService {
     };
 
     return this.http.get<any>(`${environment.apiBaseUrl}admin/user-client-counts`, { params });
+  }
+
+  getReopenReport(
+    page: number,
+    size: number,
+    search?: string,
+    fromDate?: string,
+    toDate?: string,
+    reopenById?: number | null,
+    scope?: { ids: number[] | null; includeTeam: boolean; isAdmin: string },
+  ) {
+    let params = new HttpParams().set('page', page.toString()).set('size', size.toString());
+
+    if (search) params = params.set('search', search);
+    if (fromDate) params = params.set('fromDate', fromDate);
+    if (toDate) params = params.set('toDate', toDate);
+
+    if (reopenById != null && reopenById !== 0) {
+      params = params.set('reopenById', reopenById.toString()); // old, unchanged
+    }
+
+    if (scope) {
+      params = params.set('includeTeam', scope.includeTeam).set('isAdmin', scope.isAdmin);
+
+      if (scope.ids && scope.ids.length > 0) {
+        params = params.set('addedByIds', scope.ids.join(',')); // was 'scopeIds'
+      }
+    }
+
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/reopen-report`, { params });
   }
 }
