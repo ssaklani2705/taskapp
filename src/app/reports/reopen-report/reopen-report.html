@@ -36,35 +36,7 @@
           </div>
         </div>
 
-        <!-- ASSIGNED TO -->
-        <div class="col-12 col-md-6 col-xl-4">
-          <div class="status-wrapper task-category-dropdown assigned-to-dropdown">
-            <label class="field-label">Assigned To</label>
-
-            <button type="button" class="status-select cat-trigger" (click)="toggleAssignedToDropdown()">
-              <span class="cat-trigger-text">
-                {{ selectedAssignedToLabel }}
-              </span>
-              <span class="cat-caret">&#9662;</span>
-            </button>
-
-            <div class="cat-panel" *ngIf="showAssignedToDropdown">
-              <input type="text" class="cat-search" placeholder="Search assigned user..." [(ngModel)]="assignedToSearchText" autocomplete="off" />
-
-              <div class="cat-list">
-                <div class="cat-item cat-all" [class.active]="!selectedAssignedTo" (click)="clearAssignedTo()">--All Assigned To--</div>
-
-                <div class="cat-item" *ngFor="let item of filteredAssignedToUsers" [class.active]="selectedAssignedTo === item.userId" (click)="selectAssignedTo(item)">
-                  {{ item.userName }}
-                </div>
-
-                <div class="cat-empty" *ngIf="filteredAssignedToUsers.length === 0">No assigned user found</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- RE-OPENED BY -->
+        <!-- RE-OPENED BY (existing, unchanged) -->
         <div class="col-12 col-md-6 col-xl-4">
           <div class="status-wrapper task-category-dropdown reopen-by-dropdown">
             <label class="field-label">Re-Opened By</label>
@@ -92,6 +64,88 @@
           </div>
         </div>
 
+        <!-- ADDED BY (new) -->
+        @if (showAddedBy) {
+          <div class="col-12 col-md-6 col-xl-4">
+            <div class="status-wrapper task-category-dropdown" (click)="$event.stopPropagation()">
+              <label class="field-label">Added By</label>
+              <button type="button" class="status-select cat-trigger" (click)="toggleDropdown('addedBy')">
+                <span class="cat-trigger-text">{{ selectedName(addedByUsers, selAddedBy, 'All') }}</span>
+                <span class="cat-caret">&#9662;</span>
+              </button>
+
+              @if (openDropdown === 'addedBy') {
+                <div class="cat-panel">
+                  <input type="text" class="cat-search" placeholder="Search..." [(ngModel)]="dropdownSearch" autocomplete="off" />
+                  <div class="cat-list">
+                    <div class="cat-item" [class.active]="selAddedBy === -1" (click)="selectAddedBy(-1)">All</div>
+                    <div class="cat-item" [class.active]="selAddedBy === -2" (click)="selectAddedBy(-2)">Self</div>
+                    @for (u of filterUsers(addedByUsers); track u.userId) {
+                      <div class="cat-item" [class.active]="selAddedBy === u.userId" (click)="selectAddedBy(u.userId)">{{ u.name }}</div>
+                    } @empty {
+                      <div class="cat-empty">No results found</div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- TL (new) -->
+        @if (showTl) {
+          <div class="col-12 col-md-6 col-xl-4">
+            <div class="status-wrapper task-category-dropdown" (click)="$event.stopPropagation()">
+              <label class="field-label">TL</label>
+              <button type="button" class="status-select cat-trigger" [disabled]="childDisabled" (click)="toggleDropdown('tl')">
+                <span class="cat-trigger-text">{{ selectedName(tlUsers, selTl, 'All TL') }}</span>
+                <span class="cat-caret">&#9662;</span>
+              </button>
+
+              @if (openDropdown === 'tl' && !childDisabled) {
+                <div class="cat-panel">
+                  <input type="text" class="cat-search" placeholder="Search TL..." [(ngModel)]="dropdownSearch" autocomplete="off" />
+                  <div class="cat-list">
+                    <div class="cat-item" [class.active]="selTl === -1" (click)="selectTl(-1)">All TL</div>
+                    @for (u of filterUsers(tlUsers); track u.userId) {
+                      <div class="cat-item" [class.active]="selTl === u.userId" (click)="selectTl(u.userId)">{{ u.name }}</div>
+                    } @empty {
+                      <div class="cat-empty">No results found</div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- EXECUTIVES (new) -->
+        @if (showExec) {
+          <div class="col-12 col-md-6 col-xl-4">
+            <div class="status-wrapper task-category-dropdown" (click)="$event.stopPropagation()">
+              <label class="field-label">Executives</label>
+              <button type="button" class="status-select cat-trigger" [disabled]="childDisabled" (click)="toggleDropdown('exec')">
+                <span class="cat-trigger-text">{{ selectedName(execUsers, selExec, 'All Executives') }}</span>
+                <span class="cat-caret">&#9662;</span>
+              </button>
+
+              @if (openDropdown === 'exec' && !childDisabled) {
+                <div class="cat-panel">
+                  <input type="text" class="cat-search" placeholder="Search executive..." [(ngModel)]="dropdownSearch" autocomplete="off" />
+                  <div class="cat-list">
+                    <div class="cat-item" [class.active]="selExec === -1" (click)="selectExec(-1)">All Executives</div>
+                    @for (u of filterUsers(execUsers); track u.userId) {
+                      <div class="cat-item" [class.active]="selExec === u.userId" (click)="selectExec(u.userId)">{{ u.name }}</div>
+                    } @empty {
+                      <div class="cat-empty">No results found</div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
         <!-- FROM DATE -->
         <div class="col-12 col-md-6 col-xl-3">
           <div class="status-wrapper date-filter-wrapper">
@@ -116,7 +170,6 @@
                 <mat-icon>calendar_today</mat-icon>
               </button>
 
-              <!-- <mat-datepicker #fromPicker></mat-datepicker> -->
               <mat-datepicker #fromPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
             </div>
           </div>
@@ -146,7 +199,6 @@
                 <mat-icon>calendar_today</mat-icon>
               </button>
 
-              <!-- <mat-datepicker #toPicker></mat-datepicker> -->
               <mat-datepicker #toPicker panelClass="user-date-datepicker" startView="month"></mat-datepicker>
             </div>
           </div>

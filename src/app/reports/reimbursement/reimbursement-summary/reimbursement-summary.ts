@@ -9,12 +9,12 @@ import { environment } from '../../../../environments/environment';
 import { DataProviderService } from '../../../service/data-provider.service';
 import { MyDateAdapter } from '../../../classes/my-date-adapter';
 
-interface NamedUser {
+export interface NamedUser {
   userId: number;
   name: string;
 }
 
-interface SummaryRow {
+export interface SummaryRow {
   addedBy: number;
   addedByName: string;
   totalRequest: number;
@@ -28,7 +28,7 @@ interface SummaryRow {
 }
 
 // subordinates.loginType: 1 = CGM & Admin, 2 = Director, 3 = TL, 4 = Executive
-type LoginLevel = 1 | 2 | 3 | 4;
+export type LoginLevel = 1 | 2 | 3 | 4;
 
 @Component({
   selector: 'app-reimbursement-summary',
@@ -498,8 +498,6 @@ export class ReimbursementSummary implements OnInit {
   //   return key.toLowerCase().endsWith('amount');
   // }
 
-
-
   back(): void {
     this.router.navigate(['/reimbursement']);
   }
@@ -553,15 +551,15 @@ export class ReimbursementSummary implements OnInit {
     XLSX.writeFile(wb, `Reimbursement_Summary_${stamp}.xlsx`);
   }
 
-isAmountKey(key: string): boolean {
-  return (key ?? '').toLowerCase().includes('amount');
-}
+  isAmountKey(key: string): boolean {
+    return (key ?? '').toLowerCase().includes('amount');
+  }
 
-isCountKey(key: string): boolean {
-  return (key ?? '').toLowerCase().includes('count');
-}
+  isCountKey(key: string): boolean {
+    return (key ?? '').toLowerCase().includes('count');
+  }
 
-isTotalKey(key: string): boolean {
-  return (key ?? '').toLowerCase().includes('total');
-}
+  isTotalKey(key: string): boolean {
+    return (key ?? '').toLowerCase().includes('total');
+  }
 }

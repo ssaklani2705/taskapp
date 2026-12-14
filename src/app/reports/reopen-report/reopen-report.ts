@@ -19,6 +19,8 @@ import { MatInputModule } from '@angular/material/input';
 import * as XLSX from 'xlsx';
 import Swal from 'sweetalert2';
 import { MY_DATE_TIME_FORMATS } from '../../features/task/task-index/task-index';
+// NOTE: both must be exported from reimbursement-summary.ts
+import { LoginLevel, NamedUser } from '../reimbursement/reimbursement-summary/reimbursement-summary';
 
 export interface ReOpenRecord {
   taskId: number;
@@ -70,7 +72,7 @@ export class ReopenReport implements OnInit {
   searchQuery = '';
   search = '';
 
-  selectedAssignedTo: number | null = 0;
+  // OLD Re-Opened By filter (unchanged)
   selectedReopenBy: number | null = 0;
 
   currentPage = 1;
@@ -97,17 +99,36 @@ export class ReopenReport implements OnInit {
   exportExcel = 'N';
   moduleName = '';
 
-  assignedToUsers: ReopenUser[] = [];
+  // OLD Re-Opened By dropdown state (unchanged)
   reopenByUsers: ReopenUser[] = [];
-
-  showAssignedToDropdown = false;
-  assignedToSearchText = '';
-
   showReopenByDropdown = false;
   reopenBySearchText = '';
-
-  selectedAssignedToLabel = '--All Assigned To--';
   selectedReopenByLabel = '--All Re-Opened By--';
+
+  // NEW Added By / TL / Executives state
+  userId: number | null = null;
+  isSystemAdmin = false;
+  level: LoginLevel = 4;
+
+  selAddedBy = -1; // -1 All, -2 Self, or user id
+  selTl = -1;
+  selExec = -1;
+
+  private dids: number[] = [];
+  private tlids: number[] = [];
+  private eids: number[] = [];
+  private teamIds: number[] = [];
+  private addedByIds: number[] = [];
+
+  private usersById = new Map<number, NamedUser>();
+  private childrenOf = new Map<number, number[]>();
+
+  addedByUsers: NamedUser[] = [];
+  tlUsers: NamedUser[] = [];
+  execUsers: NamedUser[] = [];
+
+  openDropdown: 'addedBy' | 'tl' | 'exec' | null = null;
+  dropdownSearch = '';
 
   constructor(
     private dataprovider: DataProviderService,
@@ -136,6 +157,27 @@ export class ReopenReport implements OnInit {
           console.error('Invalid selectedModuleDetail:', error);
         }
       }
+
+      // login level + team ids (for Added By / TL / Executives)
+      this.userId = Number(sessionStorage.getItem('userId')) || null;
+      this.isSystemAdmin = sessionStorage.getItem('isAdmin') === 'Y';
+
+      let sub: any = {};
+      try {
+        sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
+      } catch {
+        sub = {};
+      }
+      this.dids = sub.dids || [];
+      this.tlids = sub.tlids || [];
+      this.eids = sub.eids || [];
+      this.teamIds = [...this.dids, ...this.tlids, ...this.eids];
+
+      const lt = Number(sub.loginType);
+      this.level = (lt >= 1 && lt <= 4 ? lt : 4) as LoginLevel;
+      if (this.isSystemAdmin) this.level = 1;
+
+      this.addedByIds = this.level === 1 ? this.dids : this.level === 2 ? this.tlids : this.level === 3 ? this.eids : [];
     }
 
     if (s) {
@@ -145,14 +187,19 @@ export class ReopenReport implements OnInit {
       this.recordsPerPage = this.size;
       this.search = s.searchText ?? '';
       this.searchQuery = this.search;
-      this.selectedAssignedTo = s.assignedTo ?? 0;
+
       this.selectedReopenBy = s.reopenBy ?? 0;
+
+      this.selAddedBy = s.selAddedBy ?? -1;
+      this.selTl = s.selTl ?? -1;
+      this.selExec = s.selExec ?? -1;
+
       this.fromDate = s.fromDate ? new Date(s.fromDate) : null;
       this.toDate = s.toDate ? new Date(s.toDate) : null;
     }
 
-    this.loadAssignedToUsers();
-    this.loadReopenByUsers();
+    this.loadReopenByUsers(); // old
+    this.loadTeamTree(); // new
     this.getReOpenReport();
   }
 
@@ -160,35 +207,41 @@ export class ReopenReport implements OnInit {
     this.isLoading = true;
 
     const formattedFromDate = this.fromDate ? this.formatDateForApi(this.fromDate, false) : undefined;
-
     const formattedToDate = this.toDate ? this.formatDateForApi(this.toDate, true) : undefined;
 
-    this.dataprovider.getReopenReport(this.page, this.size, this.search?.trim() || '', formattedFromDate, formattedToDate, this.selectedAssignedTo, this.selectedReopenBy).subscribe({
-      next: (response: any) => {
-        this.isLoading = false;
+    const scope = this.buildScope();
 
-        if (response.success) {
-          this.rows = response.data || [];
+    this.dataprovider
+      .getReopenReport(
+        this.page,
+        this.size,
+        this.search?.trim() || '',
+        formattedFromDate,
+        formattedToDate,
+        this.selectedReopenBy, // old, unchanged
+        { ids: scope.ids, includeTeam: scope.includeTeam, isAdmin: this.canSeeAll ? 'Y' : 'N' }, // new
+      )
+      .subscribe({
+        next: (response: any) => {
+          this.isLoading = false;
 
-          this.totalItems = response.totalItems ?? 0;
-
-          this.currentPage = this.page + 1;
-          this.recordsPerPage = this.size;
-        } else {
+          if (response.success) {
+            this.rows = response.data || [];
+            this.totalItems = response.totalItems ?? 0;
+            this.currentPage = this.page + 1;
+            this.recordsPerPage = this.size;
+          } else {
+            this.rows = [];
+            this.totalItems = 0;
+          }
+        },
+        error: (error) => {
+          this.isLoading = false;
+          console.error('Error fetching reopen report:', error);
           this.rows = [];
           this.totalItems = 0;
-        }
-      },
-
-      error: (error) => {
-        this.isLoading = false;
-
-        console.error('Error fetching reopen report:', error);
-
-        this.rows = [];
-        this.totalItems = 0;
-      },
-    });
+        },
+      });
   }
 
   onFinanceChange(type: number): void {
@@ -199,16 +252,13 @@ export class ReopenReport implements OnInit {
       this.toDate = null;
     } else {
       const dates = this.getFromDateToDate(this.financeType);
-
       this.fromDate = dates[0];
       this.toDate = dates[1];
     }
 
-    // Reset pagination
     this.currentPage = 1;
     this.page = 0;
 
-    // Save updated filters and reload report
     this.saveFilterState();
     this.getReOpenReport();
   }
@@ -216,7 +266,7 @@ export class ReopenReport implements OnInit {
   private getFromDateToDate(type: number): [Date, Date] {
     const now = new Date();
 
-    // Determine current financial year's starting year.
+    // Current financial year's starting year.
     const financialYearStart = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
 
     let startDate: Date;
@@ -262,70 +312,7 @@ export class ReopenReport implements OnInit {
     return [startDate, endDate];
   }
 
-  loadAssignedToUsers(): void {
-    this.dataprovider.getReopenReportAssignedUsers().subscribe({
-      next: (response: any[]) => {
-        this.assignedToUsers = response || [];
-
-        if (this.selectedAssignedTo) {
-          const selected = this.assignedToUsers.find((user) => user.userId === this.selectedAssignedTo);
-
-          this.selectedAssignedToLabel = selected ? selected.userName : '--All Assigned To--';
-        }
-      },
-      error: (error) => {
-        console.error('Error loading assigned users:', error);
-        this.assignedToUsers = [];
-      },
-    });
-  }
-
-  toggleAssignedToDropdown(): void {
-    this.showAssignedToDropdown = !this.showAssignedToDropdown;
-
-    if (!this.showAssignedToDropdown) {
-      this.assignedToSearchText = '';
-    }
-  }
-
-  get filteredAssignedToUsers(): ReopenUser[] {
-    const search = this.assignedToSearchText.trim().toLowerCase();
-
-    if (!search) {
-      return this.assignedToUsers;
-    }
-
-    return this.assignedToUsers.filter((user) => user.userName?.toLowerCase().includes(search));
-  }
-
-  selectAssignedTo(item: ReopenUser): void {
-    this.selectedAssignedTo = item.userId;
-    this.selectedAssignedToLabel = item.userName;
-
-    this.showAssignedToDropdown = false;
-    this.assignedToSearchText = '';
-
-    this.currentPage = 1;
-    this.page = 0;
-
-    this.saveFilterState();
-    this.getReOpenReport();
-  }
-
-  clearAssignedTo(): void {
-    this.selectedAssignedTo = 0;
-    this.selectedAssignedToLabel = '--All Assigned To--';
-
-    this.showAssignedToDropdown = false;
-    this.assignedToSearchText = '';
-
-    this.currentPage = 1;
-    this.page = 0;
-
-    this.saveFilterState();
-    this.getReOpenReport();
-  }
-
+  // ===================== OLD RE-OPENED BY DROPDOWN (unchanged) =====================
   loadReopenByUsers(): void {
     this.dataprovider.getReopenReportReopenedByUsers().subscribe({
       next: (response: any[]) => {
@@ -333,7 +320,6 @@ export class ReopenReport implements OnInit {
 
         if (this.selectedReopenBy) {
           const selected = this.reopenByUsers.find((user) => user.userId === this.selectedReopenBy);
-
           this.selectedReopenByLabel = selected ? selected.userName : '--All Re Opened By--';
         }
       },
@@ -390,6 +376,176 @@ export class ReopenReport implements OnInit {
     this.getReOpenReport();
   }
 
+  @HostListener('document:click', ['$event'])
+  closeReopenByDropdown(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+
+    if (!target.closest('.reopen-by-dropdown')) {
+      this.showReopenByDropdown = false;
+      this.reopenBySearchText = '';
+    }
+  }
+
+  // ===================== NEW ADDED BY / TL / EXECUTIVES =====================
+  get showAddedBy(): boolean {
+    return this.level <= 3;
+  }
+  get showTl(): boolean {
+    return this.level === 1;
+  }
+  get showExec(): boolean {
+    return this.level <= 2;
+  }
+  get canSeeAll(): boolean {
+    return this.level === 1;
+  }
+  get childDisabled(): boolean {
+    return this.selAddedBy === -2;
+  }
+
+  private loadTeamTree(): void {
+    if (!this.teamIds.length) return;
+    this.dataprovider.getReimbursementTeamTree(this.teamIds).subscribe({
+      next: (res: any) => {
+        const rows: any[] = Array.isArray(res?.data) ? res.data : [];
+        this.usersById.clear();
+        this.childrenOf.clear();
+        rows.forEach((u) => {
+          if (u?.userId == null) return;
+          const id = Number(u.userId);
+          this.usersById.set(id, { userId: id, name: (u.name || '').trim() || `User ${id}` });
+          if (u.reportingId != null) {
+            const parent = Number(u.reportingId);
+            const list = this.childrenOf.get(parent) || [];
+            list.push(id);
+            this.childrenOf.set(parent, list);
+          }
+        });
+        this.refreshDropdowns();
+      },
+      error: (err) => console.error('Failed to load team tree', err),
+    });
+  }
+
+  private descendants(rootId: number): Set<number> {
+    const out = new Set<number>();
+    let lvl = [rootId];
+    while (lvl.length) {
+      const next: number[] = [];
+      for (const id of lvl) {
+        for (const c of this.childrenOf.get(id) || []) {
+          if (!out.has(c)) {
+            out.add(c);
+            next.push(c);
+          }
+        }
+      }
+      lvl = next;
+    }
+    return out;
+  }
+
+  private toUsers(ids: number[]): NamedUser[] {
+    return ids
+      .map((id) => this.usersById.get(id))
+      .filter((u): u is NamedUser => !!u)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  private refreshDropdowns(): void {
+    this.addedByUsers = this.toUsers(this.addedByIds);
+    if (this.selAddedBy === -2) {
+      this.tlUsers = [];
+      this.execUsers = [];
+      return;
+    }
+
+    let tlIds = this.tlids;
+    if (this.selAddedBy > 0) {
+      const under = this.descendants(this.selAddedBy);
+      tlIds = this.tlids.filter((id) => under.has(id));
+    }
+    this.tlUsers = this.toUsers(tlIds);
+
+    let execIds = this.eids;
+    const parent = this.selTl > 0 ? this.selTl : this.selAddedBy > 0 ? this.selAddedBy : 0;
+    if (parent > 0) {
+      const under = this.descendants(parent);
+      execIds = this.eids.filter((id) => under.has(id));
+    }
+    this.execUsers = this.toUsers(execIds);
+  }
+
+  toggleDropdown(name: 'addedBy' | 'tl' | 'exec'): void {
+    this.openDropdown = this.openDropdown === name ? null : name;
+    this.dropdownSearch = '';
+  }
+
+  filterUsers(users: NamedUser[]): NamedUser[] {
+    const q = this.dropdownSearch.trim().toLowerCase();
+    return q ? users.filter((u) => u.name.toLowerCase().includes(q)) : users;
+  }
+
+  selectedName(users: NamedUser[], id: number, allLabel: string): string {
+    if (id === -2) return 'Self';
+    return users.find((u) => u.userId === id)?.name ?? allLabel;
+  }
+
+  selectAddedBy(id: number): void {
+    this.closeDropdowns();
+    if (id !== this.selAddedBy) {
+      this.selAddedBy = id;
+      this.selTl = -1;
+      this.selExec = -1;
+      this.refreshDropdowns();
+      this.applyFilter();
+    }
+  }
+
+  selectTl(id: number): void {
+    this.closeDropdowns();
+    if (id !== this.selTl) {
+      this.selTl = id;
+      this.selExec = -1;
+      this.refreshDropdowns();
+      this.applyFilter();
+    }
+  }
+
+  selectExec(id: number): void {
+    this.closeDropdowns();
+    if (id !== this.selExec) {
+      this.selExec = id;
+      this.applyFilter();
+    }
+  }
+
+  private applyFilter(): void {
+    this.currentPage = 1;
+    this.page = 0;
+    this.saveFilterState();
+    this.getReOpenReport();
+  }
+
+  @HostListener('document:click')
+  @HostListener('document:keydown.escape')
+  closeDropdowns(): void {
+    this.openDropdown = null;
+    this.dropdownSearch = '';
+  }
+
+  // most specific dropdown wins: Executive > TL > Added By
+  private buildScope(): { ids: number[] | null; includeTeam: boolean } {
+    const me = this.userId as number;
+    if (this.showExec && this.selExec > 0) return { ids: [this.selExec], includeTeam: false };
+    if (this.showTl && this.selTl > 0) return { ids: [this.selTl], includeTeam: true };
+    if (this.showAddedBy && this.selAddedBy === -2) return { ids: [me], includeTeam: false };
+    if (this.showAddedBy && this.selAddedBy > 0) return { ids: [this.selAddedBy], includeTeam: true };
+    if (this.canSeeAll) return { ids: null, includeTeam: false };
+    return { ids: [me, ...this.teamIds], includeTeam: false };
+  }
+
+  // ===================== COMMON =====================
   formatDateForApi(date: Date, isToDate: boolean): string {
     const formattedDate = new Date(date);
 
@@ -472,8 +628,10 @@ export class ReopenReport implements OnInit {
       searchText: this.search.trim(),
       fromDate: this.fromDate,
       toDate: this.toDate,
-      assignedTo: this.selectedAssignedTo,
-      reopenBy: this.selectedReopenBy,
+      reopenBy: this.selectedReopenBy, // old
+      selAddedBy: this.selAddedBy, // new
+      selTl: this.selTl,
+      selExec: this.selExec,
     });
   }
 
@@ -485,46 +643,14 @@ export class ReopenReport implements OnInit {
     label: string;
     sortable: boolean;
   }[] = [
-    {
-      key: 'taskId',
-      label: 'Task Id',
-      sortable: true,
-    },
-    {
-      key: 'title',
-      label: 'Title',
-      sortable: true,
-    },
-    {
-      key: 'taskStartDate',
-      label: 'Task Start Date',
-      sortable: true,
-    },
-    {
-      key: 'taskEndDate',
-      label: 'Task End Date',
-      sortable: true,
-    },
-    {
-      key: 'assignedToName',
-      label: 'Assigned To',
-      sortable: true,
-    },
-    {
-      key: 'reopenByName',
-      label: 'Re-open By',
-      sortable: true,
-    },
-    {
-      key: 'reopenDate',
-      label: 'Re-open Date',
-      sortable: true,
-    },
-    {
-      key: 'description',
-      label: 'Description',
-      sortable: true,
-    },
+    { key: 'taskId', label: 'Task Id', sortable: true },
+    { key: 'title', label: 'Title', sortable: true },
+    { key: 'taskStartDate', label: 'Task Start Date', sortable: true },
+    { key: 'taskEndDate', label: 'Task End Date', sortable: true },
+    { key: 'assignedToName', label: 'Assigned To', sortable: true },
+    { key: 'reopenByName', label: 'Re-open By', sortable: true },
+    { key: 'reopenDate', label: 'Re-open Date', sortable: true },
+    { key: 'description', label: 'Description', sortable: true },
   ];
 
   sortData(column: string): void {
@@ -573,22 +699,26 @@ export class ReopenReport implements OnInit {
     this.fromDate = null;
     this.toDate = null;
     this.financeType = -1;
-    this.selectedAssignedTo = 0;
+
+    // old
     this.selectedReopenBy = 0;
+    this.selectedReopenByLabel = '--All Re Opened By--';
+    this.reopenBySearchText = '';
+    this.showReopenByDropdown = false;
+
+    // new
+    this.selAddedBy = -1;
+    this.selTl = -1;
+    this.selExec = -1;
+    this.openDropdown = null;
+    this.dropdownSearch = '';
+    this.refreshDropdowns();
 
     this.currentPage = 1;
     this.page = 0;
 
     this.sortColumn = '';
     this.sortDirection = 'asc';
-
-    this.selectedAssignedToLabel = '--All Assigned To--';
-    this.assignedToSearchText = '';
-    this.showAssignedToDropdown = false;
-
-    this.selectedReopenByLabel = '--All Re Opened By--';
-    this.reopenBySearchText = '';
-    this.showReopenByDropdown = false;
 
     this.sessionService.removeItem(this.filterKey);
 
@@ -606,32 +736,43 @@ export class ReopenReport implements OnInit {
     this.isExporting = true;
 
     const formattedFromDate = this.fromDate ? this.formatDateForApi(this.fromDate, false) : undefined;
-
     const formattedToDate = this.toDate ? this.formatDateForApi(this.toDate, true) : undefined;
 
-    this.dataprovider.getReopenReport(0, this.totalRecords, this.search?.trim() || '', formattedFromDate, formattedToDate, this.selectedAssignedTo, this.selectedReopenBy).subscribe({
-      next: (response: any) => {
-        this.isExporting = false;
+    const scope = this.buildScope();
 
-        const result = response?.data ?? response;
+    this.dataprovider
+      .getReopenReport(
+        0,
+        this.totalRecords, // export everything
+        this.search?.trim() || '',
+        formattedFromDate,
+        formattedToDate,
+        this.selectedReopenBy, // old, unchanged
+        { ids: scope.ids, includeTeam: scope.includeTeam, isAdmin: this.canSeeAll ? 'Y' : 'N' }, // new
+      )
+      .subscribe({
+        next: (response: any) => {
+          this.isExporting = false;
 
-        const allRows: ReOpenRecord[] = Array.isArray(result) ? result : (result?.content ?? []);
+          const result = response?.data ?? response;
 
-        if (!allRows.length) {
-          Swal.fire('No Data', 'No records available for export.', 'info');
-          return;
-        }
+          const allRows: ReOpenRecord[] = Array.isArray(result) ? result : (result?.content ?? []);
 
-        this.downloadReopenCSV(allRows);
-      },
-      error: (err) => {
-        this.isExporting = false;
+          if (!allRows.length) {
+            Swal.fire('No Data', 'No records available for export.', 'info');
+            return;
+          }
 
-        console.error('Error exporting reopen report:', err);
+          this.downloadReopenCSV(allRows);
+        },
+        error: (err) => {
+          this.isExporting = false;
 
-        Swal.fire('Error', 'Unable to export reopen report.', 'error');
-      },
-    });
+          console.error('Error exporting reopen report:', err);
+
+          Swal.fire('Error', 'Unable to export reopen report.', 'error');
+        },
+      });
   }
 
   private downloadReopenCSV(rows: ReOpenRecord[]): void {
@@ -657,8 +798,6 @@ export class ReopenReport implements OnInit {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
 
-    const stamp = this.datePipe.transform(new Date(), 'dd-MM-yyyy_HHmm');
-
     link.href = url;
     link.download = `Reopen_Report.csv`;
 
@@ -667,20 +806,5 @@ export class ReopenReport implements OnInit {
 
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-  }
-
-  @HostListener('document:click', ['$event'])
-  closeDropdowns(event: MouseEvent): void {
-    const target = event.target as HTMLElement;
-
-    if (!target.closest('.assigned-to-dropdown')) {
-      this.showAssignedToDropdown = false;
-      this.assignedToSearchText = '';
-    }
-
-    if (!target.closest('.reopen-by-dropdown')) {
-      this.showReopenByDropdown = false;
-      this.reopenBySearchText = '';
-    }
   }
 }
