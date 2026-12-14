@@ -145,7 +145,7 @@ export class AddIndexComponent implements OnInit {
 
       this.task = {
         taskId: null,
-        userType: 1, // 1 = Employee, 2 = Manager
+        userType: 2, // 1 = Employee, 2 = Manager
         title: '',
         clientId: null,
         date: null,

@@ -40,14 +40,14 @@
                   required
                   #userTypeCtrl="ngModel"
                 />
-                <label class="form-check-label" for="typeEmployee">Employee</label>
+                <label class="form-check-label" for="typeEmployee">Internal</label>
               </div>
               <div class="form-check mb-0">
                 <input class="form-check-input" type="radio" id="typeManager" name="userType" [value]="2" (ngModelChange)="onUserTypeChange($event)" [(ngModel)]="task.userType" required />
-                <label class="form-check-label" for="typeManager">{{ loginType === 'manager' ? 'Self' : 'Manager' }}</label>
+                <label class="form-check-label" for="typeManager">{{ loginType === 'manager' ? 'Self' : 'External' }}</label>
               </div>
             </div>
-            <div class="text-danger small mt-1" *ngIf="userTypeCtrl.invalid && (userTypeCtrl.touched || taskForm.submitted)">Please select Employee or Manager</div>
+            <div class="text-danger small mt-1" *ngIf="userTypeCtrl.invalid && (userTypeCtrl.touched || taskForm.submitted)">Please select Internal or External</div>
           </div>
 
           <!-- Client -->

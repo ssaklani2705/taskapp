@@ -68,25 +68,21 @@ interface Client {
   emails: string;
   monthlyCharge: number;
 
-  // Chairman
   contactName1: string;
   contactFlat1: string;
   contactMobile1: string;
   contactEmail1: string;
 
-  // Secretary
   contactName2: string;
   contactFlat2: string;
   contactMobile2: string;
   contactEmail2: string;
 
-  // Treasurer
   contactName3: string;
   contactFlat3: string;
   contactMobile3: string;
   contactEmail3: string;
 
-  // Committee Members 1 to 16
   [key: `contactName${number}`]: string;
   [key: `contactFlat${number}`]: string;
   [key: `contactMobile${number}`]: string;
@@ -123,7 +119,6 @@ export class ClientIndex {
 
   currentPage = 1;
   page = 0;
-  // size = 5;
 
   totalRecords = 0;
   totalPages = 1;
@@ -157,9 +152,6 @@ export class ClientIndex {
 
   selectedGstFlag: string = '';
   selectedTaxFlag: string = '';
-
-  // selectedCrmFlag: string = '';
-  // SelectedAccountsFlag: string = '';
 
   gstFlag: number | null = null;
   taxFlag: number | null = null;
@@ -222,6 +214,7 @@ export class ClientIndex {
     this.loadStates();
     this.loadManagers();
     this.loadPlan();
+    this.loadAssignmentTls();
     this.getClientDetails();
   }
 
@@ -236,11 +229,12 @@ export class ClientIndex {
         this.page,
         this.size,
         this.statusIndex,
-        this.managerId,
         this.stateId,
         this.gstFlag,
         this.taxFlag,
         this.planId,
+        this.selectedTlId,
+        this.selectedExecutiveId,
         this.formatDate(this.fromDate),
         this.formatDate(this.toDate),
         clientName,
@@ -279,7 +273,6 @@ export class ClientIndex {
       next: (response: any) => {
         console.log('States:', response);
 
-        // this.states = response?.data || response || [];
         this.states = [...(response?.data || response || [])].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
       },
       error: (error) => {
@@ -306,7 +299,6 @@ export class ClientIndex {
   loadPlan(): void {
     this.dataprovider.getPlan().subscribe({
       next: (response: any) => {
-        //this.plans = response?.data || response || [];
         this.plans = [...(response?.data || response || [])].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' }));
       },
       error: (error) => {
@@ -397,6 +389,11 @@ export class ClientIndex {
     this.managerId = 0;
     this.planId = 0;
 
+    this.selectedTlId = 0;
+    this.selectedExecutiveId = 0;
+
+    this.assignmentExecutives = [];
+
     this.currentPage = 1;
     this.page = 0;
 
@@ -420,6 +417,8 @@ export class ClientIndex {
       taxFlag: this.taxFlag,
       fromDate: this.formatDate(this.fromDate),
       toDate: this.formatDate(this.toDate),
+      selectedTlId: this.selectedTlId,
+      selectedExecutiveId: this.selectedExecutiveId,
     };
 
     sessionStorage.setItem(this.filterKey, JSON.stringify(filterState));
@@ -442,6 +441,8 @@ export class ClientIndex {
       taxFlag: this.taxFlag,
       fromDate: this.formatDate(this.fromDate),
       toDate: this.formatDate(this.toDate),
+      selectedTlId: this.selectedTlId,
+      selectedExecutiveId: this.selectedExecutiveId,
     };
 
     sessionStorage.setItem(this.filterKey, JSON.stringify(filterState));
@@ -464,6 +465,8 @@ export class ClientIndex {
       taxFlag: this.taxFlag,
       fromDate: this.formatDate(this.fromDate),
       toDate: this.formatDate(this.toDate),
+      selectedTlId: this.selectedTlId,
+      selectedExecutiveId: this.selectedExecutiveId,
     };
 
     sessionStorage.setItem(this.filterKey, JSON.stringify(filterState));
@@ -581,6 +584,8 @@ export class ClientIndex {
       taxFlag: this.taxFlag,
       fromDate: this.formatDate(this.fromDate),
       toDate: this.formatDate(this.toDate),
+      selectedTlId: this.selectedTlId,
+      selectedExecutiveId: this.selectedExecutiveId,
     };
 
     sessionStorage.setItem(this.filterKey, JSON.stringify(filterState));
@@ -841,11 +846,12 @@ export class ClientIndex {
         0,
         999999,
         this.statusIndex,
-        this.managerId,
         this.stateId,
         this.gstFlag,
         this.taxFlag,
         this.planId,
+        this.selectedTlId,
+        this.selectedExecutiveId,
         this.formatDate(this.fromDate),
         this.formatDate(this.toDate),
         '',
@@ -873,77 +879,6 @@ export class ClientIndex {
           }
 
           const exportData = allClients.map((client: any, index: number) => {
-            // const row: any = {
-            //   'Sr. No.': index + 1,
-
-            //   // 'Client ID': client.clientId ?? '',
-            //   'Client Name': client.name || '',
-            //   'Client Code(Tally)': client.code || '',
-
-            //   PAN: client.pan || '',
-            //   TAN: client.tan || '',
-
-            //   'GST Applicable': Number(client.gstFlag) === 1 ? 'Yes' : 'No',
-            //   'GST Number': client.gstNo || '',
-            //   'TDS Applicable': Number(client.taxFlag) === 1 ? 'Yes' : 'No',
-
-            //   State: client.stateName || '',
-
-            //   'Address Line 1': client.addressLine1 || '',
-            //   'Address Line 2': client.addressLine2 || '',
-            //   City: client.city || '',
-            //   Pincode: client.pincode || '',
-            //   Location: client.location || '',
-
-            //   'Contact Name': client.contactName || '',
-            //   'Contact Email': client.contactEmail || '',
-
-            //   'Start Date': client.startDate || '',
-            //   Outstanding: client.outstanding ?? '',
-
-            //   'Plan Name': client.planName || '',
-
-            //   'Last Election Date': client.lastElection || '',
-            //   'Co-op Date': client.coopDate || '',
-            //   'Next Election Due Date': client.nextElectionDue || '',
-            //   'Society Registration Date': client.societyDate || '',
-            //   'Society Registration No.': client.registrationNo || '',
-            //   'No. of Members': client.noOfMembers ?? '',
-
-            //   CRM: Number(client.crmFlag) === 1 ? 'Yes' : 'No',
-            //   'CRM - TL': client.crmTlName || '',
-            //   'CRM - Executive': client.crmExecutiveName || '',
-            //   Accounts: Number(client.accountsFlag) === 1 ? 'Yes' : 'No',
-            //   'Accounts - TL': client.accTlName || '',
-            //   'Accounts - Executive': client.accExecutiveName || '',
-            // };
-
-            // // Committee Member Details
-            // for (let i = 1; i <= 19; i++) {
-            //   let designation = '';
-
-            //   if (i === 1) {
-            //     designation = 'Chairman';
-            //   } else if (i === 2) {
-            //     designation = 'Secretary';
-            //   } else if (i === 3) {
-            //     designation = 'Treasurer';
-            //   } else {
-            //     designation = `Committee Member - ${i - 3}`;
-            //   }
-
-            //   row[`${designation} - Name`] = client[`contactName${i}`] || '';
-
-            //   row[`${designation} - Flat No`] = client[`contactFlat${i}`] || '';
-
-            //   row[`${designation} - Mobile`] = client[`contactMobile${i}`] || '';
-
-            //   row[`${designation} - Email Id`] = client[`contactEmail${i}`] || '';
-            // }
-
-            // row['CC Email'] = client.emails || '';
-            // row['Status'] = this.getStatusLabel(client.status);
-
             const row: any = {
               // 1. Basic Details
               'Sr. No.': index + 1,
@@ -1159,6 +1094,14 @@ export class ClientIndex {
       if (filterState.toDate) {
         this.toDate = this.parseDate(filterState.toDate);
       }
+
+      if (filterState.selectedTlId !== undefined) {
+        this.selectedTlId = Number(filterState.selectedTlId);
+      }
+
+      if (filterState.selectedExecutiveId !== undefined) {
+        this.selectedExecutiveId = Number(filterState.selectedExecutiveId);
+      }
     } catch (error) {
       console.error('Error restoring filter state:', error);
     }
@@ -1329,7 +1272,6 @@ export class ClientIndex {
     });
   }
 
-  // ===================== SEARCHABLE DROPDOWNS =====================
   planOpen = false;
   stateOpen = false;
   planSearch = '';
@@ -1382,10 +1324,80 @@ export class ClientIndex {
     this.onStateChange();
   }
 
-  // Close both dropdowns when clicking anywhere outside
   @HostListener('document:click')
   closeDropdowns(): void {
     this.planOpen = false;
     this.stateOpen = false;
+  }
+
+  assignmentTls: any[] = [];
+  assignmentExecutives: any[] = [];
+
+  selectedTlId: number = 0;
+  selectedExecutiveId: number = 0;
+
+  loadAssignmentTls(): void {
+    this.dataprovider.getAssignmentTeamLeaders().subscribe({
+      next: (response: any) => {
+        this.assignmentTls = response?.data || response || [];
+
+        // Load executives if a TL was restored from session storage.
+        if (this.selectedTlId) {
+          this.loadAssignmentExecutives(this.selectedTlId);
+        }
+      },
+      error: (error) => {
+        console.error('Error loading assignment TLs:', error);
+        this.assignmentTls = [];
+        this.assignmentExecutives = [];
+      },
+    });
+  }
+
+  loadAssignmentExecutives(tlId: number): void {
+    if (!tlId) {
+      this.assignmentExecutives = [];
+      this.selectedExecutiveId = 0;
+      return;
+    }
+
+    this.dataprovider.getAssignmentExecutives(tlId).subscribe({
+      next: (response: any) => {
+        this.assignmentExecutives = response?.data || response || [];
+
+        // Clear executive if it doesn't belong to the selected TL.
+        if (this.selectedExecutiveId && !this.assignmentExecutives.some((executive: any) => Number(executive.userId) === Number(this.selectedExecutiveId))) {
+          this.selectedExecutiveId = 0;
+        }
+      },
+      error: (error) => {
+        console.error('Error loading assignment executives:', error);
+        this.assignmentExecutives = [];
+        this.selectedExecutiveId = 0;
+      },
+    });
+  }
+
+  onAssignmentTlChange(): void {
+    this.selectedExecutiveId = 0;
+    this.assignmentExecutives = [];
+
+    if (this.selectedTlId) {
+      this.loadAssignmentExecutives(this.selectedTlId);
+    }
+
+    this.applyAssignmentFilter();
+  }
+
+  onAssignmentExecutiveChange(): void {
+    this.applyAssignmentFilter();
+  }
+
+  private applyAssignmentFilter(): void {
+    this.currentPage = 1;
+    this.page = 0;
+
+    this.saveFilterState();
+    this.getClientDetails();
   }
 }
