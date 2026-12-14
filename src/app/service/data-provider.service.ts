@@ -486,11 +486,12 @@ export class DataProviderService {
     page: any,
     size: any,
     status: any,
-    managerId: any,
     stateId: any,
     gstFlag: any,
     taxFlag: any,
     planId: any,
+    tlId: any,
+    executiveId: any,
     fromDate: any,
     toDate: any,
     clientName: any,
@@ -502,49 +503,51 @@ export class DataProviderService {
     sortDirection: string,
   ): Observable<any> {
     let params = new HttpParams()
-      .set("page", page.toString())
-      .set("size", size.toString())
-      .set("status", status.toString())
-      .set("managerId", managerId.toString())
-      .set("stateId", stateId.toString())
-      .set("planId", planId?.toString())
-      .set("sortColumn", sortColumn)
-      .set("sortDirection", sortDirection);
-    if (clientName && clientName.trim() !== "") {
-      params = params.set("clientName", clientName.trim());
+      .set('page', page.toString())
+      .set('size', size.toString())
+      .set('status', status.toString())
+      .set('stateId', stateId.toString())
+      .set('planId', planId?.toString())
+      .set('tlId', (tlId || 0).toString())
+      .set('executiveId', (executiveId || 0).toString())
+      .set('sortColumn', sortColumn)
+      .set('sortDirection', sortDirection);
+    if (clientName && clientName.trim() !== '') {
+      params = params.set('clientName', clientName.trim());
     }
-    if (clientCode && clientCode.trim() !== "") {
-      params = params.set("clientCode", clientCode.trim());
+    if (clientCode && clientCode.trim() !== '') {
+      params = params.set('clientCode', clientCode.trim());
     }
-    if (contactName && contactName.trim() !== "") {
-      params = params.set("contactName", contactName.trim());
+    if (contactName && contactName.trim() !== '') {
+      params = params.set('contactName', contactName.trim());
     }
-    if (contactEmail && contactEmail.trim() !== "") {
-      params = params.set("contactEmail", contactEmail.trim());
+    if (contactEmail && contactEmail.trim() !== '') {
+      params = params.set('contactEmail', contactEmail.trim());
     }
-    if (search && search.trim() !== "") {
-      params = params.set("search", search.trim());
+    if (search && search.trim() !== '') {
+      params = params.set('search', search.trim());
     }
+
 
     if (gstFlag !== null && gstFlag !== undefined) {
-      params = params.set("gstFlag", gstFlag.toString());
+      params = params.set('gstFlag', gstFlag.toString());
     }
+
 
     if (taxFlag !== null && taxFlag !== undefined) {
-      params = params.set("taxFlag", taxFlag.toString());
+      params = params.set('taxFlag', taxFlag.toString());
     }
 
-    if (fromDate && fromDate.trim() !== "") {
-      params = params.set("fromDate", fromDate.trim());
+
+    if (fromDate && fromDate.trim() !== '') {
+      params = params.set('fromDate', fromDate.trim());
     }
 
-    if (toDate && toDate.trim() !== "") {
-      params = params.set("toDate", toDate.trim());
+
+    if (toDate && toDate.trim() !== '') {
+      params = params.set('toDate', toDate.trim());
     }
-    return this.http.get<any>(
-      `${environment.apiBaseUrl}admin/getClientDetails`,
-      { params },
-    );
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/getClientDetails`, { params });
   }
 
   saveClient(client: any): Observable<any> {
@@ -743,60 +746,65 @@ export class DataProviderService {
     );
   }
 
-  // getTaskDetails(
-  //   page: number,
-  //   size: number,
-  //   statusIndex: number,
-  //   search: string,
-  //   clientId: number,
-  //   taskCategoryId: number,
-  //   assignedTo: number,
-  //   priority: number,
-  //   fromDate: string,
-  //   toDate: string,
-  //   isAdmin: string,
-  //   userId: any,
-  //   taskStatusIds: string[],
-  //   loginType: string,
-  //   dashboardFilter: string,
-  //   isHod: any,
-  //   taskId: number = 0,
-  //   assignedToMe: number = 0,
-  //   assignedByMe: number = 0,
-  // ): Observable<any> {
-  //   let params = new HttpParams()
-  //     .set("page", page.toString())
-  //     .set("size", size.toString())
-  //     .set("statusIndex", statusIndex.toString())
-  //     .set("search", search || "")
-  //     .set("clientId", (clientId || 0).toString())
-  //     .set("taskCategoryId", (taskCategoryId || 0).toString())
-  //     .set("assignedTo", (assignedTo || 0).toString())
-  //     .set("priority", (priority || 0).toString())
-  //     .set("fromDate", fromDate || "")
-  //     .set("toDate", toDate || "")
-  //     .set("isAdmin", isAdmin || "")
-  //     .set("userId", userId ? userId.toString() : "0")
-  //     .set("loginType", loginType || "")
-  //     .set("dashboardFilter", dashboardFilter || "")
-  //     .set("isHod", isHod || "")
-  //     .set("taskId", String(taskId))
-  //     .set("assignedToMe", assignedToMe)
-  //     .set("assignedByMe", assignedByMe);
+// getTaskDetails(
+//   page: number,
+//   size: number,
+//   statusIndex: number,
+//   search: string,
+//   clientId: number,
+//   taskCategoryId: number,
+//   assignedTo: number,
+//   priority: number,
+//   fromDate: string,
+//   toDate: string,
+//   isAdmin: string,
+//   userId: any,
+//   taskStatusIds: string[],
+//   loginType: string,
+//   dashboardFilter: string,
+//   isHod: any,
+//   taskId: number = 0,
+//   assignedToMe: number = 0,
+//   assignedByMe: number = 0,
+//   assignedToIds: number[] = [],
+//   teamIds: number[] = [],
+// ): Observable<any> {
+//   let params = new HttpParams()
+//     .set('page', page.toString())
+//     .set('size', size.toString())
+//     .set('statusIndex', statusIndex.toString())
+//     .set('search', search || '')
+//     .set('clientId', (clientId || 0).toString())
+//     .set('taskCategoryId', (taskCategoryId || 0).toString())
+//     .set('assignedTo', (assignedTo || 0).toString())
+//     .set('priority', (priority || 0).toString())
+//     .set('fromDate', fromDate || '')
+//     .set('toDate', toDate || '')
+//     .set('isAdmin', isAdmin || '')
+//     .set('userId', userId ? userId.toString() : '0')
+//     .set('loginType', loginType || '')
+//     .set('dashboardFilter', dashboardFilter || '')
+//     .set('isHod', isHod || '')
+//     .set('taskId', String(taskId))
+//     .set('assignedToMe', assignedToMe)
+//     .set('assignedByMe', assignedByMe);
 
-  //   if (taskStatusIds && taskStatusIds.length > 0) {
-  //     params = params.set("taskStatusIds", taskStatusIds.join(","));
-  //   }
+//   if (taskStatusIds && taskStatusIds.length > 0) {
+//     params = params.set('taskStatusIds', taskStatusIds.join(','));
+//   }
 
-  //   console.log("Task API Params:", params.toString());
+//   if (assignedToIds && assignedToIds.length > 0) {
+//     params = params.set('assignedToIds', assignedToIds.join(','));
+//   }
 
-  //   return this.http.get<any>(
-  //     `${environment.apiBaseUrl}admin/task/getTaskDetails`,
-  //     { params },
-  //   );
-  // }
+//   if (teamIds && teamIds.length > 0) {
+//     params = params.set('teamIds', teamIds.join(','));
+//   }
 
-  // data-provider.service.ts : replace the existing getTaskDetails()
+//   return this.http.get<any>(`${environment.apiBaseUrl}admin/task/getTaskDetails`, { params });
+// }
+
+// data-provider.service.ts : replace the existing getTaskDetails()
 getTaskDetails(
   page: number,
   size: number,
@@ -818,6 +826,8 @@ getTaskDetails(
   assignedToMe: number = 0,
   assignedByMe: number = 0,
   assignedToIds: number[] = [],
+  teamIds: number[] = [],
+  loginLevel: number = 0,
 ): Observable<any> {
   let params = new HttpParams()
     .set('page', page.toString())
@@ -837,7 +847,8 @@ getTaskDetails(
     .set('isHod', isHod || '')
     .set('taskId', String(taskId))
     .set('assignedToMe', assignedToMe)
-    .set('assignedByMe', assignedByMe);
+    .set('assignedByMe', assignedByMe)
+    .set('loginLevel', String(loginLevel));
 
   if (taskStatusIds && taskStatusIds.length > 0) {
     params = params.set('taskStatusIds', taskStatusIds.join(','));
@@ -845,6 +856,10 @@ getTaskDetails(
 
   if (assignedToIds && assignedToIds.length > 0) {
     params = params.set('assignedToIds', assignedToIds.join(','));
+  }
+
+  if (teamIds && teamIds.length > 0) {
+    params = params.set('teamIds', teamIds.join(','));
   }
 
   return this.http.get<any>(`${environment.apiBaseUrl}admin/task/getTaskDetails`, { params });
@@ -2306,5 +2321,16 @@ getTaskDetails(
 
 
     return this.http.get<any>(`${environment.apiBaseUrl}admin/user-client-counts`, { params });
+  }
+
+  getAssignmentTeamLeaders(): Observable<any> {
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/assignment-tls`);
+  }
+  getAssignmentExecutives(tlId: number): Observable<any> {
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/assignment-executives`, {
+      params: {
+        tlId: tlId.toString(),
+      },
+    });
   }
 }

@@ -28,7 +28,7 @@
     <div class="search-section" *ngIf="isPanelVisible">
       <div class="row g-2 g-lg-3 align-items-center">
         <!-- Search -->
-        <div class="col-12 col-xl-6">
+        <div class="col-12 col-sm-6 col-xl-3">
           <div class="input-group">
             <input type="text" class="form-control" [(ngModel)]="searchQuery" placeholder="Search Client Name / Code / Contact Name / Contact Email / City / Location" (keyup.enter)="onSearch()" />
             <button type="button" class="btn btn-theme search-btn" (click)="onSearch()" title="Search">
@@ -59,14 +59,6 @@
             </div>
           </div>
         </div>
-
-        <!-- Society Manager -->
-        <!-- <div class="col-12 col-sm-6 col-xl-3">
-          <select class="form-select" [(ngModel)]="managerId" (change)="onManagerChange()">
-            <option [ngValue]="0">--All Society Managers--</option>
-            <option *ngFor="let manager of managers" [ngValue]="manager.userId">{{ manager.firstName }}</option>
-          </select>
-        </div> -->
 
         <!-- GST -->
         <div class="col-12 col-sm-6 col-lg-3">
@@ -109,6 +101,26 @@
           </div>
         </div>
 
+        <!-- Team Leader -->
+        <div class="col-12 col-sm-6 col-lg-3">
+          <select class="form-select" [(ngModel)]="selectedTlId" (ngModelChange)="onAssignmentTlChange()">
+            <option [ngValue]="0">--All TLs--</option>
+            <option *ngFor="let tl of assignmentTls" [ngValue]="tl.userId">
+              {{ tl.firstName }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Executive -->
+        <div class="col-12 col-sm-6 col-lg-3">
+          <select class="form-select" [(ngModel)]="selectedExecutiveId" (ngModelChange)="onAssignmentExecutiveChange()" [disabled]="!selectedTlId">
+            <option [ngValue]="0">--All Executives--</option>
+            <option *ngFor="let executive of assignmentExecutives" [ngValue]="executive.userId">
+              {{ executive.firstName }}
+            </option>
+          </select>
+        </div>
+
         <!-- Status -->
         <div class="col-12 col-sm-6 col-lg-3">
           <select class="form-select" [(ngModel)]="selectedStatus" (change)="onStatusChange()">
@@ -120,7 +132,7 @@
         </div>
 
         <!-- From Date -->
-        <div class="col-12 col-sm-6 col-lg-3 col-xl-2">
+        <div class="col-12 col-sm-6 col-lg-3 col-xl-">
           <div class="status-wrapper date-filter-wrapper">
             <div class="date-filter-input">
               <input
@@ -464,14 +476,6 @@
                 </ol>
               </div>
             </div>
-
-            <!-- <div class="upload-info">
-              <i class="fa fa-info-circle"></i>
-              <div>
-                <strong>Excel Upload</strong>
-                <p>Upload a client Excel file in the required format. Invalid or duplicate records will be reported separately.</p>
-              </div>
-            </div> -->
           </div>
 
           <div class="modal-footer">

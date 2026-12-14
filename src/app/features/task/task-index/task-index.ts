@@ -229,6 +229,10 @@ export class TaskIndex implements OnInit {
 
       const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
       this.loginTypenew = Number(sub.loginType ?? 0);
+      // Director, TL and Executive never get admin view on the task screen
+      if (this.loginTypenew >= 2) {
+        this.isAdmin = 'N';
+      }
 
       this.dids = (sub.dids || []).map(Number);
       this.tlids = (sub.tlids || []).map(Number);
@@ -660,6 +664,14 @@ export class TaskIndex implements OnInit {
     return [];
   }
 
+  // whose tasks the server may return: TL = self + executives, Director / CGM = team
+  private get visibilityTeamIds(): number[] {
+    if (this.level === 3) {
+      return [Number(this.userId), ...this.teamIds];
+    }
+    return this.level <= 2 ? this.teamIds : [];
+  }
+
   // Executive login: Assigned To list
   private loadAssignedToOptions(): void {
     if (this.showAssignedTo) {
@@ -690,6 +702,9 @@ export class TaskIndex implements OnInit {
         0, // taskIdFilter
         0, // assignedToMe
         0, // assignedByMe
+        [], // assignedToIds
+        this.visibilityTeamIds,
+        this.level,
       )
       .subscribe({
         next: (response: any) => {
@@ -766,6 +781,8 @@ export class TaskIndex implements OnInit {
         assignedToMe,
         assignedByMe,
         this.getAssigneeIds(),
+        this.visibilityTeamIds,
+        this.level,
       )
       .subscribe({
         next: (response: any) => {
@@ -1226,6 +1243,7 @@ export class TaskIndex implements OnInit {
   openChangeManagerModal(taskObject: any): void {
     this.descriptionValidationError = false;
     this.selectedTaskStatusIdForCondition = taskObject.taskStatus;
+    this.selectedTaskStatusId = 5; // reset, so a previous Re-Open is not carried over
 
     this.task = {
       taskId: taskObject.taskId,
@@ -1421,6 +1439,7 @@ export class TaskIndex implements OnInit {
     const isAssignor = Number(task.addedBy) === userId;
     const isAssignee = Number(task.assignedTo) === userId;
     const isManager = Number(task.managerId) === userId;
+    const isTeamLead = this.level <= 3 && (this.teamIds.includes(Number(task.assignedTo)) || this.teamIds.includes(Number(task.addedBy)));
 
     if (isAssignor && isAssignee) {
       return false;
@@ -1432,7 +1451,7 @@ export class TaskIndex implements OnInit {
     if (taskStatus === 1 || taskStatus === 3) {
       canAct = isAssignee;
     } else if (taskStatus === 2 || taskStatus === 4) {
-      canAct = isAssignor || isManager;
+      canAct = isAssignor || isManager || isTeamLead;
     }
 
     return !canAct;
@@ -1486,6 +1505,8 @@ export class TaskIndex implements OnInit {
         assignedToMe,
         assignedByMe,
         this.getAssigneeIds(),
+        this.visibilityTeamIds,
+        this.level,
       )
       .subscribe({
         next: (response: any) => {
