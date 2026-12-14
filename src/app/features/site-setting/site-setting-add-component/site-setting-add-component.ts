@@ -65,14 +65,9 @@ export class SiteSettingAddComponent implements OnInit {
   // ================= CLIENT =================
 
   private loadClients(): void {
-    const isAdmin: any = sessionStorage.getItem('isAdmin');
-    const userId: any = sessionStorage.getItem('userId');
-    const loginType: any = sessionStorage.getItem('loginType') || 'other';
-    const isHod: any = sessionStorage.getItem('isHod') || 'N';
-
-    this.dataProvider.getTaskFilterDataForIndex(isAdmin, userId, loginType, isHod).subscribe({
+    this.dataProvider.findByActiveClient().subscribe({
       next: (response: any) => {
-        this.clients = response?.clients || [];
+        this.clients = response || [];
         this.filteredClients = [];
       },
       error: (err) => {
