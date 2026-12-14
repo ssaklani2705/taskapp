@@ -5,62 +5,84 @@
     </div>
 
     <div class="user-form-body">
-      <div class="rights-section">
-        <div class="rights-title">SERVICES AND CATEGORIES</div>
-
-        <div class="text-muted p-2" *ngIf="services.length === 0">
-          No services found.
-        </div>
+      <!-- CLIENT (same dropdown as task index) -->
+      <div class="rights-section mb-3">
+        <div class="rights-title">CLIENT</div>
 
         <div class="row g-3">
-          <div class="col-12 col-md-6 col-xl-4" *ngFor="let s of services">
-            <div class="card h-100 service-card">
-              <div
-                class="card-header d-flex align-items-center justify-content-between"
-              >
-                <mat-checkbox
-                  [checked]="isServiceAllSelected(s)"
-                  [indeterminate]="isServicePartiallySelected(s)"
-                  (change)="toggleService(s, $event.checked)"
-                >
-                  <strong>{{ s.serviceName }}</strong>
-                </mat-checkbox>
-                <small class="text-muted">
-                  {{ selected[s.serviceId]?.length || 0 }} / {{
-                  s.categories.length }}
-                </small>
-              </div>
+          <div class="col-12 col-md-6 col-xl-4">
+            <div class="position-relative client-dropdown-container">
+              <input
+                type="text"
+                class="form-control pe-5"
+                placeholder="Search Client..."
+                [(ngModel)]="clientSearchText"
+                (input)="filterClients()"
+                (focus)="showClientDropdown = true"
+                autocomplete="off"
+              />
+              <button *ngIf="clientSearchText" type="button" class="btn-close position-absolute top-50 end-0 translate-middle-y me-2" aria-label="Clear" (click)="clearClientSearch()"></button>
 
-              <div class="card-body category-list">
-                <div *ngFor="let c of s.categories" class="category-item">
-                  <mat-checkbox
-                    [checked]="isCategorySelected(s.serviceId, c.taskcategoryId)"
-                    (change)="
-                      toggleCategory(s.serviceId, c.taskcategoryId, $event.checked)
-                    "
-                  >
-                    {{ c.name }}
-                  </mat-checkbox>
-                </div>
+              <div class="list-group position-absolute w-100 shadow mt-1 client-dropdown-list" *ngIf="showClientDropdown && clientSearchText.trim().length >= 3">
+                <button type="button" class="list-group-item list-group-item-action" *ngFor="let client of filteredClients" (click)="selectClient(client)">
+                  {{ client.name }}
+                </button>
+                <div class="list-group-item text-muted" *ngIf="filteredClients.length === 0">No Client Found</div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="d-flex flex-wrap justify-content-center gap-2 mt-4 pt-2">
-        <button type="button" class="btn btn-outline-navy" (click)="onReset()">
-          Reset
-        </button>
-        <button
-          type="button"
-          class="btn btn-navy"
-          [disabled]="isSubmitting"
-          (click)="onSubmit()"
-        >
-          {{ isSubmitting ? "Submitting..." : "Update" }}
-        </button>
-      </div>
+      <div class="text-muted p-2" *ngIf="!selectedClientId">Select a client to see its services and categories.</div>
+
+      <ng-container *ngIf="selectedClientId">
+        <!-- ACCESS TYPES -->
+        <div class="rights-section mb-3">
+          <div class="rights-title">Email Send To</div>
+
+          <div class="d-flex flex-wrap gap-4 p-2">
+            <mat-checkbox *ngFor="let a of accessOptions" [checked]="isAccessSelected(a.id)" (change)="toggleAccess(a.id, $event.checked)">
+              {{ a.label }}
+            </mat-checkbox>
+          </div>
+        </div>
+
+        <!-- SERVICES AND CATEGORIES (for the selected client) -->
+        <div class="rights-section">
+          <div class="rights-title">SERVICES AND CATEGORIES</div>
+
+          <div class="text-muted p-2" *ngIf="services.length === 0">No services found for this client.</div>
+
+          <div class="row g-3">
+            <div class="col-12 col-md-6 col-xl-4" *ngFor="let s of services">
+              <div class="card h-100 service-card">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                  <mat-checkbox [checked]="isServiceAllSelected(s)" [indeterminate]="isServicePartiallySelected(s)" (change)="toggleService(s, $event.checked)">
+                    <strong>{{ s.serviceName }}</strong>
+                  </mat-checkbox>
+                  <small class="text-muted"> {{ selected[s.serviceId]?.length || 0 }} / {{ s.categories.length }} </small>
+                </div>
+
+                <div class="card-body category-list">
+                  <div *ngFor="let c of s.categories" class="category-item">
+                    <mat-checkbox [checked]="isCategorySelected(s.serviceId, c.taskcategoryId)" (change)="toggleCategory(s.serviceId, c.taskcategoryId, $event.checked)">
+                      {{ c.name }}
+                    </mat-checkbox>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-4 pt-2">
+          <button type="button" class="btn btn-outline-navy" (click)="onReset()">Reset</button>
+          <button type="button" class="btn btn-navy" [disabled]="isSubmitting" (click)="onSubmit()">
+            {{ isSubmitting ? 'Submitting...' : 'Update' }}
+          </button>
+        </div>
+      </ng-container>
     </div>
   </div>
 </div>

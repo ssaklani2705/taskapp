@@ -243,7 +243,7 @@ export class Sidebar implements OnInit, OnDestroy {
           },
           {
             moduleId: 28,
-            label: 'Site Setting Master',
+            label: 'Email Setting Master',
             icon: 'settings',
             route: '/site-setting-index',
           },

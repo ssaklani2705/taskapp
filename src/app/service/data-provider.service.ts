@@ -135,6 +135,8 @@ export interface SiteSettingSelection {
 export interface SiteSettingRequest {
   siteSettingId: number; // 0 = add, otherwise update
   selections: SiteSettingSelection[];
+  clientId: any;
+  accessTypes: any;
 }
 
 @Injectable({
@@ -1645,11 +1647,11 @@ export class DataProviderService {
 
   // inside DataProviderService (HttpClient is already injected as this.http)
 
-  getServiceCategoryList(serviceId: any): Observable<ApiResponse<ServiceWithCategories[]>> {
-    const parsed = Number(serviceId);
+  getServiceCategoryList(clientId: any): Observable<ApiResponse<ServiceWithCategories[]>> {
+    const parsed = Number(clientId);
     const id = Number.isNaN(parsed) ? 0 : parsed; // "null", "undefined", "abc" → 0
 
-    const params = new HttpParams().set('serviceId', id);
+    const params = new HttpParams().set('clientId', id);
 
     return this.http.get<ApiResponse<ServiceWithCategories[]>>(`${environment.apiBaseUrl}admin/site-setting/service-list`, { params });
   }
@@ -1658,8 +1660,8 @@ export class DataProviderService {
     return this.http.post<ApiResponse<number>>(`${environment.apiBaseUrl}admin/site-setting/save`, payload);
   }
 
-  getSiteSettingSelections(siteSettingId: number): Observable<ApiResponse<ServiceWithCategories[]>> {
-    return this.http.get<ApiResponse<ServiceWithCategories[]>>(`${environment.apiBaseUrl}admin/site-setting/view/${siteSettingId}`);
+  getSiteSettingSelections(clientId: any): Observable<ApiResponse<ServiceWithCategories[]>> {
+    return this.http.get<ApiResponse<ServiceWithCategories[]>>(`${environment.apiBaseUrl}admin/site-setting/view/${clientId}`);
   }
 
   getUserClientCounts(page: number, size: number, search: string = '', serviceId: number | null = null) {
