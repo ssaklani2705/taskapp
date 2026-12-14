@@ -436,22 +436,20 @@ export class DataProviderService {
       params = params.set('search', search.trim());
     }
 
-
     if (gstFlag !== null && gstFlag !== undefined) {
       params = params.set('gstFlag', gstFlag.toString());
     }
-
 
     if (taxFlag !== null && taxFlag !== undefined) {
       params = params.set('taxFlag', taxFlag.toString());
     }
 
-    if (fromDate && fromDate.trim() !== "") {
-      params = params.set("fromDate", fromDate.trim());
+    if (fromDate && fromDate.trim() !== '') {
+      params = params.set('fromDate', fromDate.trim());
     }
 
-    if (toDate && toDate.trim() !== "") {
-      params = params.set("toDate", toDate.trim());
+    if (toDate && toDate.trim() !== '') {
+      params = params.set('toDate', toDate.trim());
     }
     return this.http.get<any>(`${environment.apiBaseUrl}admin/getClientDetails`, { params });
   }
@@ -587,121 +585,122 @@ export class DataProviderService {
     });
   }
 
-// getTaskDetails(
-//   page: number,
-//   size: number,
-//   statusIndex: number,
-//   search: string,
-//   clientId: number,
-//   taskCategoryId: number,
-//   assignedTo: number,
-//   priority: number,
-//   fromDate: string,
-//   toDate: string,
-//   isAdmin: string,
-//   userId: any,
-//   taskStatusIds: string[],
-//   loginType: string,
-//   dashboardFilter: string,
-//   isHod: any,
-//   taskId: number = 0,
-//   assignedToMe: number = 0,
-//   assignedByMe: number = 0,
-//   assignedToIds: number[] = [],
-//   teamIds: number[] = [],
-// ): Observable<any> {
-//   let params = new HttpParams()
-//     .set('page', page.toString())
-//     .set('size', size.toString())
-//     .set('statusIndex', statusIndex.toString())
-//     .set('search', search || '')
-//     .set('clientId', (clientId || 0).toString())
-//     .set('taskCategoryId', (taskCategoryId || 0).toString())
-//     .set('assignedTo', (assignedTo || 0).toString())
-//     .set('priority', (priority || 0).toString())
-//     .set('fromDate', fromDate || '')
-//     .set('toDate', toDate || '')
-//     .set('isAdmin', isAdmin || '')
-//     .set('userId', userId ? userId.toString() : '0')
-//     .set('loginType', loginType || '')
-//     .set('dashboardFilter', dashboardFilter || '')
-//     .set('isHod', isHod || '')
-//     .set('taskId', String(taskId))
-//     .set('assignedToMe', assignedToMe)
-//     .set('assignedByMe', assignedByMe);
+  // getTaskDetails(
+  //   page: number,
+  //   size: number,
+  //   statusIndex: number,
+  //   search: string,
+  //   clientId: number,
+  //   taskCategoryId: number,
+  //   assignedTo: number,
+  //   priority: number,
+  //   fromDate: string,
+  //   toDate: string,
+  //   isAdmin: string,
+  //   userId: any,
+  //   taskStatusIds: string[],
+  //   loginType: string,
+  //   dashboardFilter: string,
+  //   isHod: any,
+  //   taskId: number = 0,
+  //   assignedToMe: number = 0,
+  //   assignedByMe: number = 0,
+  //   assignedToIds: number[] = [],
+  //   teamIds: number[] = [],
+  // ): Observable<any> {
+  //   let params = new HttpParams()
+  //     .set('page', page.toString())
+  //     .set('size', size.toString())
+  //     .set('statusIndex', statusIndex.toString())
+  //     .set('search', search || '')
+  //     .set('clientId', (clientId || 0).toString())
+  //     .set('taskCategoryId', (taskCategoryId || 0).toString())
+  //     .set('assignedTo', (assignedTo || 0).toString())
+  //     .set('priority', (priority || 0).toString())
+  //     .set('fromDate', fromDate || '')
+  //     .set('toDate', toDate || '')
+  //     .set('isAdmin', isAdmin || '')
+  //     .set('userId', userId ? userId.toString() : '0')
+  //     .set('loginType', loginType || '')
+  //     .set('dashboardFilter', dashboardFilter || '')
+  //     .set('isHod', isHod || '')
+  //     .set('taskId', String(taskId))
+  //     .set('assignedToMe', assignedToMe)
+  //     .set('assignedByMe', assignedByMe);
 
-//   if (taskStatusIds && taskStatusIds.length > 0) {
-//     params = params.set('taskStatusIds', taskStatusIds.join(','));
-//   }
+  //   if (taskStatusIds && taskStatusIds.length > 0) {
+  //     params = params.set('taskStatusIds', taskStatusIds.join(','));
+  //   }
 
-//   if (assignedToIds && assignedToIds.length > 0) {
-//     params = params.set('assignedToIds', assignedToIds.join(','));
-//   }
+  //   if (assignedToIds && assignedToIds.length > 0) {
+  //     params = params.set('assignedToIds', assignedToIds.join(','));
+  //   }
 
-//   if (teamIds && teamIds.length > 0) {
-//     params = params.set('teamIds', teamIds.join(','));
-//   }
+  //   if (teamIds && teamIds.length > 0) {
+  //     params = params.set('teamIds', teamIds.join(','));
+  //   }
 
-//   return this.http.get<any>(`${environment.apiBaseUrl}admin/task/getTaskDetails`, { params });
-// }
+  //   return this.http.get<any>(`${environment.apiBaseUrl}admin/task/getTaskDetails`, { params });
+  // }
 
-// data-provider.service.ts : replace the existing getTaskDetails()
-getTaskDetails(
-  page: number,
-  size: number,
-  statusIndex: number,
-  search: string,
-  clientId: number,
-  taskCategoryId: number,
-  assignedTo: number,
-  priority: number,
-  fromDate: string,
-  toDate: string,
-  isAdmin: string,
-  userId: any,
-  taskStatusIds: string[],
-  loginType: string,
-  dashboardFilter: string,
-  isHod: any,
-  taskId: number = 0,
-  assignedToMe: number = 0,
-  assignedByMe: number = 0,
-  assignedToIds: number[] = [],
-  teamIds: number[] = [],
-  loginLevel: number = 0,
-): Observable<any> {
-  let params = new HttpParams()
-    .set('page', page.toString())
-    .set('size', size.toString())
-    .set('statusIndex', statusIndex.toString())
-    .set('search', search || '')
-    .set('clientId', (clientId || 0).toString())
-    .set('taskCategoryId', (taskCategoryId || 0).toString())
-    .set('assignedTo', (assignedTo || 0).toString())
-    .set('priority', (priority || 0).toString())
-    .set('fromDate', fromDate || '')
-    .set('toDate', toDate || '')
-    .set('isAdmin', isAdmin || '')
-    .set('userId', userId ? userId.toString() : '0')
-    .set('loginType', loginType || '')
-    .set('dashboardFilter', dashboardFilter || '')
-    .set('isHod', isHod || '')
-    .set('taskId', String(taskId))
-    .set('assignedToMe', assignedToMe)
-    .set('assignedByMe', assignedByMe)
-    .set('loginLevel', String(loginLevel));
+  // data-provider.service.ts : replace the existing getTaskDetails()
+  getTaskDetails(
+    page: number,
+    size: number,
+    statusIndex: number,
+    search: string,
+    clientId: number,
+    taskCategoryId: number,
+    assignedTo: number,
+    priority: number,
+    fromDate: string,
+    toDate: string,
+    isAdmin: string,
+    userId: any,
+    taskStatusIds: string[],
+    loginType: string,
+    dashboardFilter: string,
+    isHod: any,
+    taskId: number = 0,
+    assignedToMe: number = 0,
+    assignedByMe: number = 0,
+    assignedToIds: number[] = [],
+    teamIds: number[] = [],
+    loginLevel: number = 0,
+  ): Observable<any> {
+    let params = new HttpParams()
+
+      .set('page', page.toString())
+      .set('size', size.toString())
+      .set('statusIndex', statusIndex.toString())
+      .set('search', search || '')
+      .set('clientId', (clientId || 0).toString())
+      .set('taskCategoryId', (taskCategoryId || 0).toString())
+      .set('assignedTo', (assignedTo || 0).toString())
+      .set('priority', (priority || 0).toString())
+      .set('fromDate', fromDate || '')
+      .set('toDate', toDate || '')
+      .set('isAdmin', isAdmin || '')
+      .set('userId', userId ? userId.toString() : '0')
+      .set('loginType', loginType || '')
+      .set('dashboardFilter', dashboardFilter || '')
+      .set('isHod', isHod || '')
+      .set('taskId', String(taskId))
+      .set('assignedToMe', assignedToMe)
+      .set('assignedByMe', assignedByMe)
+      .set('loginLevel', String(loginLevel));
 
     if (taskStatusIds && taskStatusIds.length > 0) {
       params = params.set('taskStatusIds', taskStatusIds.join(','));
     }
 
-  if (assignedToIds && assignedToIds.length > 0) {
-    params = params.set('assignedToIds', assignedToIds.join(','));
-  }
+    if (assignedToIds && assignedToIds.length > 0) {
+      params = params.set('assignedToIds', assignedToIds.join(','));
+    }
 
-  if (teamIds && teamIds.length > 0) {
-    params = params.set('teamIds', teamIds.join(','));
-  }
+    if (teamIds && teamIds.length > 0) {
+      params = params.set('teamIds', teamIds.join(','));
+    }
 
     return this.http.get<any>(`${environment.apiBaseUrl}admin/task/getTaskDetails`, { params });
   }

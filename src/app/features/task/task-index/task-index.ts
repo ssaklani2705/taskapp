@@ -139,7 +139,8 @@ export class TaskIndex implements OnInit {
 
   selAddedBy = -1; // -1 All, -2 Self, or user id
   selTl = -1;
-  selExec = -1;
+  selExecIds: number[] = []; // Executives applied filter (empty = all)
+  execDraft: number[] = []; // Executives ticked in the open dropdown, not applied yet
 
   openDropdown: 'addedBy' | 'tl' | 'exec' | null = null;
   dropdownSearch = '';
@@ -353,13 +354,14 @@ export class TaskIndex implements OnInit {
       this.taskIdQuery = '';
       this.selAddedBy = -1;
       this.selTl = -1;
-      this.selExec = -1;
+      this.selExecIds = [];
       return;
     }
 
     this.selAddedBy = Number(stateData.selAddedBy ?? -1);
     this.selTl = Number(stateData.selTl ?? -1);
-    this.selExec = Number(stateData.selExec ?? -1);
+    // new format: a list. Old saved format: a single id (selExec)
+    this.selExecIds = Array.isArray(stateData.selExecIds) ? stateData.selExecIds.map(Number).filter((x: number) => x > 0) : Number(stateData.selExec) > 0 ? [Number(stateData.selExec)] : [];
     this.taskIdFilter = Number(stateData.taskId) || 0;
     this.taskIdQuery = this.taskIdFilter ? String(this.taskIdFilter) : '';
     this.currentPage = Number(stateData.currentPage) || 1;
@@ -412,7 +414,7 @@ export class TaskIndex implements OnInit {
       assignmentFilter: this.selectedAssignmentFilter,
       selAddedBy: this.selAddedBy,
       selTl: this.selTl,
-      selExec: this.selExec,
+      selExecIds: this.selExecIds,
     };
 
     sessionStorage.setItem(SESSION_KEYS.TASK_MASTER_FILTER, JSON.stringify(filterState));
@@ -591,8 +593,14 @@ export class TaskIndex implements OnInit {
   }
 
   toggleDropdown(name: 'addedBy' | 'tl' | 'exec'): void {
-    this.openDropdown = this.openDropdown === name ? null : name;
+    const opening = this.openDropdown !== name;
+    this.openDropdown = opening ? name : null;
     this.dropdownSearch = '';
+
+    // Executives: start the draft from the applied selection
+    if (opening && name === 'exec') {
+      this.execDraft = [...this.selExecIds];
+    }
   }
 
   filterUsers(users: NamedUser[]): NamedUser[] {
@@ -620,7 +628,7 @@ export class TaskIndex implements OnInit {
     }
     this.selAddedBy = userId;
     this.selTl = -1;
-    this.selExec = -1;
+    this.selExecIds = [];
     this.refreshDropdowns();
     this.onSearch();
   }
@@ -631,17 +639,55 @@ export class TaskIndex implements OnInit {
       return;
     }
     this.selTl = userId;
-    this.selExec = -1;
+    this.selExecIds = [];
     this.refreshDropdowns();
     this.onSearch();
   }
 
-  selectExec(userId: number): void {
-    this.closeDropdowns();
-    if (userId === this.selExec) {
-      return;
+  // ---- Executives: checkbox multi-select with search ----
+  get execLabel(): string {
+    const n = this.selExecIds.length;
+    if (n === 0) {
+      return '--All Executives--';
     }
-    this.selExec = userId;
+    if (n === 1) {
+      return this.execUsers.find((u) => u.userId === this.selExecIds[0])?.name ?? '1 Executive Selected';
+    }
+    return `${n} Executives Selected`;
+  }
+
+  isExecChecked(id: number): boolean {
+    return this.selExecIds.includes(id);
+  }
+
+  toggleExec(id: number): void {
+    this.selExecIds = this.selExecIds.includes(id) ? this.selExecIds.filter((x) => x !== id) : [...this.selExecIds, id];
+    this.onSearch();
+  }
+  toggleExecDraft(id: number): void {
+    this.selExecIds = this.selExecIds.includes(id) ? this.selExecIds.filter((x) => x !== id) : [...this.selExecIds, id];
+    this.onSearch();
+  }
+
+  // "Select all" works on the names currently shown by the search box
+  isAllExecFilteredChecked(): boolean {
+    const list = this.filterUsers(this.execUsers);
+    return list.length > 0 && list.every((u) => this.selExecIds.includes(u.userId));
+  }
+
+  toggleAllExecFiltered(checked: boolean): void {
+    const ids = this.filterUsers(this.execUsers).map((u) => u.userId);
+    this.selExecIds = checked ? Array.from(new Set([...this.selExecIds, ...ids])) : this.selExecIds.filter((x) => !ids.includes(x));
+    this.onSearch();
+  }
+
+  clearExec(): void {
+    this.execDraft = [];
+  }
+
+  applyExec(): void {
+    this.selExecIds = [...this.execDraft];
+    this.closeDropdowns();
     this.onSearch();
   }
 
@@ -649,9 +695,17 @@ export class TaskIndex implements OnInit {
   private getAssigneeIds(): number[] {
     const withTeam = (id: number) => [id, ...this.descendants(id)];
 
-    if (this.showExec && this.selExec > 0) {
-      return [this.selExec];
+    if (this.showExec) {
+      // some ticked: send only those
+      if (this.selExecIds.length > 0) {
+        return this.selExecIds;
+      }
+      // none ticked ("All Executives"): send every executive in the list
+      if (this.execUsers.length > 0) {
+        return this.execUsers.map((u) => u.userId);
+      }
     }
+
     if (this.showTl && this.selTl > 0) {
       return withTeam(this.selTl);
     }
@@ -1033,7 +1087,8 @@ export class TaskIndex implements OnInit {
     this.selectedAssignmentFilter = -1;
     this.selAddedBy = -1;
     this.selTl = -1;
-    this.selExec = -1;
+    this.selExecIds = [];
+    this.execDraft = [];
     this.closeDropdowns();
     this.refreshDropdowns();
     this.saveFilterState();
@@ -1546,20 +1601,7 @@ export class TaskIndex implements OnInit {
 
     const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(exportData);
 
-    worksheet['!cols'] = [
-      { wch: 8 },
-      { wch: 35 },
-      { wch: 25 },
-      { wch: 20 },
-      { wch: 20 },
-      { wch: 25 },
-      { wch: 25 },
-      { wch: 25 },
-      { wch: 25 },
-      { wch: 15 },
-      { wch: 20 },
-      { wch: 15 },
-    ];
+    worksheet['!cols'] = [{ wch: 8 }, { wch: 35 }, { wch: 25 }, { wch: 20 }, { wch: 20 }, { wch: 25 }, { wch: 25 }, { wch: 25 }, { wch: 25 }, { wch: 15 }, { wch: 20 }, { wch: 15 }];
 
     const workbook: XLSX.WorkBook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Tasks');
@@ -1954,9 +1996,7 @@ export class TaskIndex implements OnInit {
 
         const allUsers: any[] = Array.isArray(userResponse?.assignedUsers) ? userResponse.assignedUsers : [];
 
-        this.users = allUsers
-          .filter((u: any) => Number(u.userId) !== Number(currentAssignedUserId))
-          .map((u: any) => ({ ...u, hasWorkload: workloadUserIds.has(String(u.userId)) }));
+        this.users = allUsers.filter((u: any) => Number(u.userId) !== Number(currentAssignedUserId)).map((u: any) => ({ ...u, hasWorkload: workloadUserIds.has(String(u.userId)) }));
 
         // recommended user is the current assignee, so the filter removed them
         const recommendedWasOriginal = currentAssignedUserId !== 0 && workloadUserIds.has(String(currentAssignedUserId));
@@ -2285,9 +2325,7 @@ export class TaskIndex implements OnInit {
         const currentBuddyId = Number(task.buddyId || 0);
 
         // Add: exclude assignee. Change: exclude assignee and the current buddy.
-        this.buddyOptions = all.filter(
-          (u: any) => Number(u.userId) !== assigneeId && (!currentBuddyId || Number(u.userId) !== currentBuddyId) && String(u.isHod ?? 'N').toUpperCase() !== 'Y',
-        );
+        this.buddyOptions = all.filter((u: any) => Number(u.userId) !== assigneeId && (!currentBuddyId || Number(u.userId) !== currentBuddyId) && String(u.isHod ?? 'N').toUpperCase() !== 'Y');
 
         if (this.selectedBuddyId && !this.buddyOptions.some((u: any) => Number(u.userId) === Number(this.selectedBuddyId))) {
           this.selectedBuddyId = null;

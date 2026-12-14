@@ -5,14 +5,11 @@ import { Router } from '@angular/router';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
 import Swal from 'sweetalert2';
-
 import { DataProviderService, ServiceWithCategories, SiteSettingSelection } from '../../../service/data-provider.service';
-
 interface Client {
   clientId: number;
   name: string;
 }
-
 @Component({
   selector: 'app-site-setting-add-component',
   imports: [CommonModule, FormsModule, MatCheckboxModule, MatIconModule],
@@ -21,23 +18,20 @@ interface Client {
   encapsulation: ViewEncapsulation.Emulated,
 })
 export class SiteSettingAddComponent implements OnInit {
+  selExecIds: number[] = []; // applied
+  execDraft: number[] = [];
   serviceId: any = 0;
-  // single settings record, always id 1
   readonly siteSettingId = 1;
   isEditMode = true;
   isSubmitting = false;
 
   services: ServiceWithCategories[] = [];
   selected: { [serviceId: number]: number[] } = {};
-
-  // ---- client dropdown (same behaviour as task index) ----
   clients: Client[] = [];
   filteredClients: Client[] = [];
   clientSearchText = '';
   showClientDropdown = false;
-  selectedClientId = 0; // 0 = no client chosen
-
-  // ---- access checkboxes: values stored as 1,2,3 ----
+  selectedClientId = 0;
   readonly accessOptions = [
     { id: 1, label: 'Chairman' },
     { id: 2, label: 'Security' },
@@ -55,15 +49,10 @@ export class SiteSettingAddComponent implements OnInit {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
-
     const raw = sessionStorage.getItem('serviceId');
     this.serviceId = raw && raw !== 'null' && raw !== 'undefined' ? Number(raw) : 0;
-
     this.loadClients();
   }
-
-  // ================= CLIENT =================
-
   private loadClients(): void {
     this.dataProvider.findByActiveClient().subscribe({
       next: (response: any) => {
