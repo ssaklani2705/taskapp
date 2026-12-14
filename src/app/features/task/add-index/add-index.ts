@@ -862,7 +862,17 @@ private refreshAssigneesForClient(): void {
     return this.taskCategories.find((x: any) => Number(x.taskcategoryId ?? x.taskCategoryId) === Number(this.task.taskCategoryId));
   }
 
-  get isClientOptional(): boolean {
+  // get isClientOptional(): boolean {
+  //   const category = this.getSelectedCategory();
+  //   if (!category) return false; // no category selected yet: Client stays mandatory
+  //   return this.CLIENT_OPTIONAL_DEPARTMENTS.includes(Number(category.departmentId));
+  // }
+    get isClientOptional(): boolean {
+    // Internal task: Client is never required (non-manager login)
+    if (this.loginType !== 'manager' && Number(this.task.userType) === 1) {
+      return true;
+    }
+
     const category = this.getSelectedCategory();
     if (!category) return false; // no category selected yet: Client stays mandatory
     return this.CLIENT_OPTIONAL_DEPARTMENTS.includes(Number(category.departmentId));
