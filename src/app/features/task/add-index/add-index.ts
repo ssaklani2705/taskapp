@@ -45,11 +45,7 @@ export const MY_DATE_TIME_FORMATS = {
   templateUrl: './add-index.html',
   styleUrl: './add-index.scss',
   encapsulation: ViewEncapsulation.Emulated,
-  providers: [
-    DatePipe,
-    { provide: OWL_DATE_TIME_LOCALE, useValue: 'en-GB' },
-    { provide: OWL_DATE_TIME_FORMATS, useValue: MY_DATE_TIME_FORMATS },
-  ],
+  providers: [DatePipe, { provide: OWL_DATE_TIME_LOCALE, useValue: 'en-GB' }, { provide: OWL_DATE_TIME_FORMATS, useValue: MY_DATE_TIME_FORMATS }],
 })
 export class AddIndexComponent implements OnInit {
   @ViewChild('pdfInput') pdfInput!: ElementRef<HTMLInputElement>;
@@ -495,59 +491,59 @@ export class AddIndexComponent implements OnInit {
   // DROPDOWN DATA
   // ============================================================
 
- onchangeloadDropdownData(): void {
-  const typeAtRequest = Number(this.task.userType);
+  onchangeloadDropdownData(): void {
+    const typeAtRequest = Number(this.task.userType);
 
-  // Task Category does not depend on Client: pass 0
-  this.dataprovider.changesClientIdgetTaskFilterData(this.isAdmin, this.userId, this.loginType, 0, this.isHod, this.task.userType).subscribe({
-    next: (res: any) => {
-      // Ignore the response if the user already switched Type
-      if (typeAtRequest !== Number(this.task.userType)) {
-        return;
-      }
-
-      const data = res?.data || res;
-      this.taskCategories = data?.taskCategories || [];
-      this.buildGroupedCategories();
-
-      const selected = this.taskCategories.find((x: any) => Number(x.taskcategoryId ?? x.taskCategoryId) === Number(this.task.taskCategoryId));
-
-      if (selected) {
-        this.task.taskCategoryId = selected.taskcategoryId ?? selected.taskCategoryId;
-        this.selectedTaskCategoryName = selected.name;
-
-        // Refresh the employee dropdown after the category data is loaded
-        if (this.task.taskCategoryId) {
-          this.onchangeloadUserDropdownData();
+    // Task Category does not depend on Client: pass 0
+    this.dataprovider.changesClientIdgetTaskFilterData(this.isAdmin, this.userId, this.loginType, 0, this.isHod, this.task.userType).subscribe({
+      next: (res: any) => {
+        // Ignore the response if the user already switched Type
+        if (typeAtRequest !== Number(this.task.userType)) {
+          return;
         }
-      } else {
-        this.task.taskCategoryId = null;
+
+        const data = res?.data || res;
+        this.taskCategories = data?.taskCategories || [];
+        this.buildGroupedCategories();
+
+        const selected = this.taskCategories.find((x: any) => Number(x.taskcategoryId ?? x.taskCategoryId) === Number(this.task.taskCategoryId));
+
+        if (selected) {
+          this.task.taskCategoryId = selected.taskcategoryId ?? selected.taskCategoryId;
+          this.selectedTaskCategoryName = selected.name;
+
+          // Refresh the employee dropdown after the category data is loaded
+          if (this.task.taskCategoryId) {
+            this.onchangeloadUserDropdownData();
+          }
+        } else {
+          this.task.taskCategoryId = null;
+          this.selectedTaskCategoryName = '';
+          this.task.assignedTo = null;
+          this.task.buddyId = null;
+          this.users = [];
+        }
+
+        // Categories that belong to the logged-in user's session (categoryIds from login)
+        const sessionCategories = this.categoryIds.length ? this.taskCategories.filter((c: any) => this.categoryIds.includes(Number(c.taskcategoryId ?? c.taskCategoryId))) : this.taskCategories;
+
+        // No auto-select for admin or manager
+        const isAdminOrManager = String(this.isAdmin).toUpperCase() === 'Y' || String(this.loginType).toLowerCase() === 'manager';
+
+        // Auto-select when exactly one category matches and none is chosen yet
+        if (!isAdminOrManager && sessionCategories.length === 1 && !this.task.taskCategoryId) {
+          this.selectTaskCategory(sessionCategories[0]);
+          this.cdr.detectChanges();
+        }
+      },
+      error: (error: any) => {
+        console.error('Error loading task dropdown data:', error);
+        this.taskCategories = [];
+        this.groupedCategories = [];
         this.selectedTaskCategoryName = '';
-        this.task.assignedTo = null;
-        this.task.buddyId = null;
-        this.users = [];
-      }
-
-      // Categories that belong to the logged-in user's session (categoryIds from login)
-      const sessionCategories = this.categoryIds.length ? this.taskCategories.filter((c: any) => this.categoryIds.includes(Number(c.taskcategoryId ?? c.taskCategoryId))) : this.taskCategories;
-
-      // No auto-select for admin or manager
-      const isAdminOrManager = String(this.isAdmin).toUpperCase() === 'Y' || String(this.loginType).toLowerCase() === 'manager';
-
-      // Auto-select when exactly one category matches and none is chosen yet
-      if (!isAdminOrManager && sessionCategories.length === 1 && !this.task.taskCategoryId) {
-        this.selectTaskCategory(sessionCategories[0]);
-        this.cdr.detectChanges();
-      }
-    },
-    error: (error: any) => {
-      console.error('Error loading task dropdown data:', error);
-      this.taskCategories = [];
-      this.groupedCategories = [];
-      this.selectedTaskCategoryName = '';
-    },
-  });
-}
+      },
+    });
+  }
 
   // Assigned To list: depends on Task Category and Start/End date (weekly off).
   // Employee workload is NOT checked any more.
@@ -565,29 +561,27 @@ export class AddIndexComponent implements OnInit {
 
     const clientId = userType === 1 ? 0 : Number(this.task.clientId || 0);
 
-    this.dataprovider
-      .changesCategoryIdgetUserFilterData(this.isAdmin, this.userId, this.loginType, clientId, this.task.taskCategoryId, 0, startDate, endDate, userType)
-      .subscribe({
-        next: (res: any) => {
-          const data = res?.data || res;
-          this.users = data?.assignedUsers || [];
+    this.dataprovider.changesCategoryIdgetUserFilterData(this.isAdmin, this.userId, this.loginType, clientId, this.task.taskCategoryId, 0, startDate, endDate, userType).subscribe({
+      next: (res: any) => {
+        const data = res?.data || res;
+        this.users = data?.assignedUsers || [];
 
-          // Selected assignee is no longer in the list (e.g. weekly off): clear it
-          if (this.task.assignedTo && !this.users.some((u: any) => Number(u.userId) === Number(this.task.assignedTo))) {
-            this.task.assignedTo = null;
-          }
+        // Selected assignee is no longer in the list (e.g. weekly off): clear it
+        if (this.task.assignedTo && !this.users.some((u: any) => Number(u.userId) === Number(this.task.assignedTo))) {
+          this.task.assignedTo = null;
+        }
 
-          this.clearBuddyIfSameAsAssignee();
+        this.clearBuddyIfSameAsAssignee();
 
-          this.noEmployeeError = this.users.length === 0 ? 'No employee available for the selected category.' : '';
+        this.noEmployeeError = this.users.length === 0 ? 'No employee available for the selected category.' : '';
 
-          onLoaded?.();
-        },
-        error: (error: any) => {
-          console.error('Error loading assigned users:', error);
-          this.users = [];
-        },
-      });
+        onLoaded?.();
+      },
+      error: (error: any) => {
+        console.error('Error loading assigned users:', error);
+        this.users = [];
+      },
+    });
   }
 
   loadDropdownData(): void {
@@ -622,31 +616,31 @@ export class AddIndexComponent implements OnInit {
   showClientDropdown = false;
   clientTouched = false;
 
- onClientChange(clientId: number | null): void {
-  this.task.clientId = clientId;
-  this.refreshAssigneesForClient();
-}
-onManagerClientChange(clientId: number | null): void {
-  this.task.clientId = clientId;
-  this.refreshAssigneesForClient();
-}
-
-// Task Category, dates and category list do not depend on Client.
-// Only the Manager-type assignee list uses the client (client's manager).
-private refreshAssigneesForClient(): void {
-  if (Number(this.task.userType) !== 2) {
-    return; // Employee list ignores the client
+  onClientChange(clientId: number | null): void {
+    this.task.clientId = clientId;
+    this.refreshAssigneesForClient();
+  }
+  onManagerClientChange(clientId: number | null): void {
+    this.task.clientId = clientId;
+    this.refreshAssigneesForClient();
   }
 
-  this.task.assignedTo = null;
-  this.task.buddyId = null;
-  this.users = [];
-  this.noEmployeeError = '';
+  // Task Category, dates and category list do not depend on Client.
+  // Only the Manager-type assignee list uses the client (client's manager).
+  private refreshAssigneesForClient(): void {
+    if (Number(this.task.userType) !== 2) {
+      return; // Employee list ignores the client
+    }
 
-  if (this.task.taskCategoryId) {
-    this.onchangeloadUserDropdownData();
+    this.task.assignedTo = null;
+    this.task.buddyId = null;
+    this.users = [];
+    this.noEmployeeError = '';
+
+    if (this.task.taskCategoryId) {
+      this.onchangeloadUserDropdownData();
+    }
   }
-}
 
   filterClients(): void {
     this.clientTouched = true;
@@ -689,8 +683,6 @@ private refreshAssigneesForClient(): void {
     this.showClientDropdown = false;
     this.onClientChange(null);
   }
-
-
 
   // ============================================================
   // DATES
@@ -972,22 +964,26 @@ private refreshAssigneesForClient(): void {
         if (g.department.toLowerCase().includes(q)) return g;
         return {
           department: g.department,
-          items: g.items.filter((c: any) => String(c.name || '').toLowerCase().includes(q)),
+          items: g.items.filter((c: any) =>
+            String(c.name || '')
+              .toLowerCase()
+              .includes(q),
+          ),
         };
       })
       .filter((g) => g.items.length > 0);
   }
 
   toggleCategoryDropdown(): void {
-  this.showCategoryDropdown = !this.showCategoryDropdown;
-  this.categorySearchText = '';
+    this.showCategoryDropdown = !this.showCategoryDropdown;
+    this.categorySearchText = '';
 
-  if (this.showCategoryDropdown) {
-    setTimeout(() => {
-      document.getElementById('addTaskCategorySearchInput')?.focus();
-    }, 0);
+    if (this.showCategoryDropdown) {
+      setTimeout(() => {
+        document.getElementById('addTaskCategorySearchInput')?.focus();
+      }, 0);
+    }
   }
-}
 
   get isEmployeeType(): boolean {
     return Number(this.task.userType) === 1;
@@ -1010,9 +1006,13 @@ private refreshAssigneesForClient(): void {
   }
 
   get filteredCategories(): any[] {
-  const q = this.categorySearchText.trim().toLowerCase();
-  const list = this.taskCategories || [];
-  if (!q) return list;
-  return list.filter((c: any) => String(c.name || '').toLowerCase().includes(q));
-}
+    const q = this.categorySearchText.trim().toLowerCase();
+    const list = this.taskCategories || [];
+    if (!q) return list;
+    return list.filter((c: any) =>
+      String(c.name || '')
+        .toLowerCase()
+        .includes(q),
+    );
+  }
 }
