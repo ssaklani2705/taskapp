@@ -87,14 +87,11 @@
               <div class="cat-list">
                 <div class="cat-item cat-all" [class.active]="!selectedTaskCatId" (click)="clearTaskCategory()">--All Task Categories--</div>
 
-                <ng-container *ngFor="let group of filteredGroupedCategories">
-                  <div class="cat-group">{{ group.department }}</div>
-                  <div class="cat-item" *ngFor="let category of group.items" [class.active]="selectedTaskCatId === category.taskcategoryId" (click)="selectTaskCategory(category)">
-                    {{ category.name }}
-                  </div>
-                </ng-container>
+                <div class="cat-item" *ngFor="let category of filteredTaskCategories" [class.active]="selectedTaskCatId === category.taskcategoryId" (click)="selectTaskCategory(category)">
+                  {{ category.name }}
+                </div>
 
-                <div class="cat-empty" *ngIf="filteredGroupedCategories.length === 0">No category found</div>
+                <div class="cat-empty" *ngIf="filteredTaskCategories.length === 0">No category found</div>
               </div>
             </div>
           </div>
@@ -261,8 +258,7 @@
 
               <tr *ngIf="!recurring || recurring.length === 0">
                 <td colspan="8" class="no-records no-record-center">
-                   <div class="no-record-content">
-                    
+                  <div class="no-record-content">
                     <mat-icon class="align-middle me-1">info_outline</mat-icon>
                     <span class="align-middle">No records found</span>
                   </div>

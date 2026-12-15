@@ -120,6 +120,11 @@ export class Login {
           sessionStorage.setItem('subordinates', JSON.stringify(res.data.subordinates || { loginType: 4, dids: [], tlids: [], eids: [] }));
           sessionStorage.setItem('serviceId', String(res.data.serviceId ?? 0));
 
+          // sessionStorage.setItem('userId', String(res.data.userId));
+          // sessionStorage.setItem('designationId', String(res.data.designationId));
+          sessionStorage.setItem('serviceId', String(res.data.serviceId));
+          sessionStorage.setItem('sessionId', String(res.data.sessionId));
+
           // Store subordinate details
           // const subordinates = res.data.subordinates || {
           //   loginType: 4,

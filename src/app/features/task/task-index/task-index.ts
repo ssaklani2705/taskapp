@@ -692,31 +692,51 @@ export class TaskIndex implements OnInit {
   }
 
   // assignee ids for the API, most specific wins: Executive > TL > Assigned To. Empty = no filter
+  // private getAssigneeIds(): number[] {
+  //   const withTeam = (id: number) => [id, ...this.descendants(id)];
+
+  //   if (this.showExec) {
+  //     // some ticked: send only those
+  //     if (this.selExecIds.length > 0) {
+  //       return this.selExecIds;
+  //     }
+  //     // none ticked ("All Executives"): send every executive in the list
+  //     if (this.execUsers.length > 0) {
+  //       return this.execUsers.map((u) => u.userId);
+  //     }
+  //   }
+
+  //   if (this.showTl && this.selTl > 0) {
+  //     return withTeam(this.selTl);
+  //   }
+  //   if (this.showAddedBy && this.selAddedBy === -2) {
+  //     return [Number(this.userId)];
+  //   }
+  //   if (this.showAddedBy && this.selAddedBy > 0) {
+  //     return withTeam(this.selAddedBy);
+  //   }
+  //   return [];
+  // }
+
   private getAssigneeIds(): number[] {
-    const withTeam = (id: number) => [id, ...this.descendants(id)];
+  const withTeam = (id: number) => [id, ...this.descendants(id)];
 
-    if (this.showExec) {
-      // some ticked: send only those
-      if (this.selExecIds.length > 0) {
-        return this.selExecIds;
-      }
-      // none ticked ("All Executives"): send every executive in the list
-      if (this.execUsers.length > 0) {
-        return this.execUsers.map((u) => u.userId);
-      }
-    }
-
-    if (this.showTl && this.selTl > 0) {
-      return withTeam(this.selTl);
-    }
-    if (this.showAddedBy && this.selAddedBy === -2) {
-      return [Number(this.userId)];
-    }
-    if (this.showAddedBy && this.selAddedBy > 0) {
-      return withTeam(this.selAddedBy);
-    }
-    return [];
+  // Executives ticked: send only those
+  if (this.showExec && this.selExecIds.length > 0) {
+    return this.selExecIds;
   }
+
+  if (this.showTl && this.selTl > 0) {
+    return withTeam(this.selTl);
+  }
+  if (this.showAddedBy && this.selAddedBy === -2) {
+    return [Number(this.userId)];
+  }
+  if (this.showAddedBy && this.selAddedBy > 0) {
+    return withTeam(this.selAddedBy);
+  }
+  return []; // no filter: the backend access control decides what he sees
+}
 
   // whose tasks the server may return: TL = self + executives, Director / CGM = team
   private get visibilityTeamIds(): number[] {

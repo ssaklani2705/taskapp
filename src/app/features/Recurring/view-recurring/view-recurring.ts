@@ -24,6 +24,7 @@ interface Recurring {
   modDate?: string | null;
   priority: any;
   time: any;
+  recurringGst: any;
 
   transactionHistory?: any[];
 }
@@ -247,37 +248,6 @@ export class ViewRecurring implements OnInit {
     }
   }
 
-  // getSchedule(): string {
-  //   if (!this.recurring) {
-  //     return '-';
-  //   }
-
-  //   switch (Number(this.recurring.type)) {
-  //     case 1:
-  //       return 'Daily';
-
-  //     case 2:
-  //       return this.getDayLabel(this.recurring.day);
-
-  //     case 3:
-  //       return this.recurring.date
-  //         ? `On the ${this.recurring.date}${this.getOrdinalSuffix(this.recurring.date)} of each month`
-  //         : '-';
-
-  //     case 4:
-  //       if (this.recurring.date && this.recurring.month) {
-  //         return `Every ${this.recurring.date}${this.getOrdinalSuffix(
-  //           this.recurring.date,
-  //         )} ${this.getMonthLabel(this.recurring.month)}`;
-  //       }
-
-  //       return '-';
-
-  //     default:
-  //       return '-';
-  //   }
-  // }
-
   private getOrdinalSuffix(date: number): string {
     if (date >= 11 && date <= 13) {
       return 'th';
@@ -368,21 +338,16 @@ export class ViewRecurring implements OnInit {
     }
 
     const day = String(date.getDate()).padStart(2, '0');
-
     const month = String(date.getMonth() + 1).padStart(2, '0');
-
     const year = date.getFullYear();
 
     let hours = date.getHours();
 
     const minutes = String(date.getMinutes()).padStart(2, '0');
-
     const seconds = String(date.getSeconds()).padStart(2, '0');
-
     const ampm = hours >= 12 ? 'PM' : 'AM';
 
     hours = hours % 12;
-
     hours = hours || 12;
 
     const hourString = String(hours).padStart(2, '0');
@@ -472,10 +437,6 @@ export class ViewRecurring implements OnInit {
     }
   }
 
-  // =========================================================
-  // PRIORITY CSS CLASS
-  // =========================================================
-
   getPriorityClass(priority: number | null | undefined): string {
     if (priority === null || priority === undefined) {
       return '';
@@ -497,5 +458,9 @@ export class ViewRecurring implements OnInit {
       default:
         return '';
     }
+  }
+
+  isRecurringGstEnabled(value: number | string | null | undefined): boolean {
+    return Number(value) === 1;
   }
 }

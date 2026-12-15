@@ -98,11 +98,7 @@
             <label class="form-label">Task Category <span class="required">*</span></label>
 
             <div class="category-dropdown-container position-relative">
-              <div
-                class="form-select category-dropdown-selected"
-                (click)="toggleCategoryDropdown()"
-                
-              >
+              <div class="form-select category-dropdown-selected" (click)="toggleCategoryDropdown()">
                 <span>{{ selectedTaskCategoryName || 'Select Task Category' }}</span>
               </div>
 
@@ -120,12 +116,12 @@
                   />
                 </div>
 
-               <div class="category-dropdown-item" *ngFor="let category of filteredCategories" (click)="onCategoryPicked(category)">
-  {{ category.name }}
-</div>
+                <div class="category-dropdown-item" *ngFor="let category of filteredCategories" (click)="onCategoryPicked(category)">
+                  {{ category.name }}
+                </div>
 
-              <div class="category-no-data" *ngIf="taskCategories.length === 0">No Task Category available</div>
-<div class="category-no-data" *ngIf="taskCategories.length > 0 && filteredCategories.length === 0">No category found</div>
+                <div class="category-no-data" *ngIf="taskCategories.length === 0">No Task Category available</div>
+                <div class="category-no-data" *ngIf="taskCategories.length > 0 && filteredCategories.length === 0">No category found</div>
               </div>
 
               <input type="hidden" [(ngModel)]="task.taskCategoryId" name="taskCategoryId" required #categoryCtrl="ngModel" />
@@ -194,7 +190,10 @@
               required
             >
               <option [ngValue]="null">Select User</option>
-              <option *ngFor="let user of users" [ngValue]="user.userId">{{ user.firstName }}</option>
+              <!-- <option *ngFor="let user of users" [ngValue]="user.userId">{{ user.firstName }}</option> -->
+              <option *ngFor="let user of users" [ngValue]="user.userId">
+                {{ loginType !== 'manager' && user.userId == userId ? 'Self' : user.firstName }}
+              </option>
             </select>
             <div class="text-danger small mt-1" *ngIf="assignedCtrl.invalid && assignedCtrl.touched">Assigned To is required</div>
           </div>
@@ -204,7 +203,10 @@
             <label class="form-label">Buddy</label>
             <select class="form-select" [(ngModel)]="task.buddyId" name="buddyId" [disabled]="!task.taskCategoryId || !task.assignedTo">
               <option [ngValue]="null">Select Buddy</option>
-              <option *ngFor="let user of buddyUsers" [ngValue]="user.userId">{{ user.firstName }}</option>
+              <!-- <option *ngFor="let user of buddyUsers" [ngValue]="user.userId">{{ user.firstName }}</option> -->
+              <option *ngFor="let user of buddyUsers" [ngValue]="user.userId">
+                {{ loginType !== 'manager' && user.userId == userId ? 'Self' : user.firstName }}
+              </option>
             </select>
           </div>
 

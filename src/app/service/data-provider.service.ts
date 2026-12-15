@@ -745,13 +745,14 @@ export class DataProviderService {
     return this.http.post(`${environment.apiBaseUrl}admin/task/update_task_status`, formData);
   }
 
-  getRecurringClients(userId: number, isAdmin: string, loginType: string, isHod: any) {
+  getRecurringClients(userId: number, isAdmin: string, loginType: string, isHod: any,recurringGst: any) {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/getRecurringClients`, {
       params: {
         userId: userId,
         isAdmin: isAdmin,
         loginType: loginType,
         isHod: isHod,
+        recurringGst: recurringGst,
       },
     });
   }
@@ -832,7 +833,7 @@ export class DataProviderService {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/taskcategory/active`);
   }
 
-  getActiveTaskCategoriesForRecurring(userId: any, isAdmin: any, loginType: any, isHod: any, clientId: any) {
+  getActiveTaskCategoriesForRecurring(userId: any, isAdmin: any, loginType: any, isHod: any, clientId: any,recurringGst: any) {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/taskcategory/recurring/active`, {
       params: {
         userId: userId,
@@ -840,6 +841,7 @@ export class DataProviderService {
         loginType: loginType,
         isHod: isHod,
         clientId: clientId,
+        recurringGst: String(recurringGst),//New
       },
     });
   }

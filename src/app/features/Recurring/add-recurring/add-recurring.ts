@@ -37,8 +37,6 @@ export class AddRecurring implements OnInit {
   isEditMode = false;
   recurringId: number | null = null;
 
-  // userId!: number;
-
   isSubmitting = false;
   isLoading = false;
 
@@ -62,7 +60,10 @@ export class AddRecurring implements OnInit {
   userId: any;
 
   categoryIds: number[] = [];
-  groupedCategories: { department: string; items: TaskCategory[] }[] = [];
+  designationId: number | null = null;
+  serviceId: number | null = null;
+
+  showRecurringGst = false;
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
@@ -70,6 +71,15 @@ export class AddRecurring implements OnInit {
       this.loginType = sessionStorage.getItem('loginType') || 'other';
       this.isHod = sessionStorage.getItem('isHod') || 'N';
       this.userId = sessionStorage.getItem('userId');
+      this.designationId = Number(sessionStorage.getItem('designationId')) || null;
+      this.serviceId = Number(sessionStorage.getItem('serviceId')) || null;
+      this.showRecurringGst = this.designationId === 10 || this.designationId === 11 ? this.serviceId === 4 : false;
+
+      console.log({
+        designationId: this.designationId,
+        serviceId: this.serviceId,
+        showRecurringGst: this.showRecurringGst,
+      });
 
       try {
         const saved = sessionStorage.getItem('categoryIds');
@@ -78,47 +88,47 @@ export class AddRecurring implements OnInit {
         this.categoryIds = [];
       }
     }
+
     this.initializeForm();
     this.getUserId();
-    this.recurringForm.get('clientId')?.valueChanges.subscribe(clientId => {
-  this.onClientChange(clientId);
-});
+
+    this.recurringForm.get('clientId')?.valueChanges.subscribe((clientId) => {
+      this.onClientChange(clientId);
+    });
+
     this.checkEditMode();
     this.loadClients();
-    // this.loadTaskCategories();
+
+    this.loadTaskCategories(null);
   }
 
   private onClientChange(clientId: number | null): void {
+    this.recurringForm.patchValue(
+      {
+        taskCatId: null,
+      },
+      { emitEvent: false },
+    );
 
-  // Clear previously selected category
-  this.recurringForm.patchValue({
-    taskCatId: null
-  }, { emitEvent: false });
+    this.taskCategories = [];
+    this.showTaskCategoryDropdown = false;
+    this.categorySearchText = '';
 
-  this.taskCategories = [];
-  this.groupedCategories = [];
-  this.taskCategoryEmployeeError = false;
-  this.showTaskCategoryDropdown = false;
-  this.categorySearchText = '';
-
-  if (!clientId) {
-    return;
+    this.loadTaskCategories(clientId || null);
   }
-
-  this.loadTaskCategories(clientId);
-}
 
   private initializeForm(): void {
     this.recurringForm = this.fb.group({
       recurringId: [null],
       clientId: [null, Validators.required],
+      recurringGst: [false],
       title: ['', [Validators.required, Validators.maxLength(500)]],
       description: ['', Validators.maxLength(5000)],
       type: [1, Validators.required],
       day: [null],
       date: [null],
       month: [null],
-      time: [null, Validators.required],   // <-- new
+      time: [null, Validators.required],
       taskCatId: [null, Validators.required],
       priority: [null, Validators.required],
       status: [1],
@@ -153,13 +163,31 @@ export class AddRecurring implements OnInit {
     }
   }
 
+  onRecurringGstChange(): void {
+    this.recurringForm.patchValue({
+      clientId: null,
+      taskCatId: null,
+    });
+
+    this.clientSearchText = '';
+    this.filteredClients = [];
+    this.showClientDropdown = false;
+
+    this.taskCategories = [];
+    this.categorySearchText = '';
+    this.showTaskCategoryDropdown = false;
+
+    this.loadClients();
+  }
+
   private loadClients(): void {
-    this.dataprovider.getRecurringClients(this.userId, this.isAdmin, this.loginType,this.isHod).subscribe({
+    const recurringGst = this.showRecurringGst ? !!this.recurringForm.get('recurringGst')?.value : false;
+
+    this.dataprovider.getRecurringClients(this.userId, this.isAdmin, this.loginType, this.isHod, recurringGst).subscribe({
       next: (response: any) => {
         this.clients = response || [];
         this.filteredClients = [...this.clients];
 
-        // Edit case
         const selectedClientId = this.recurringForm.get('clientId')?.value;
 
         if (selectedClientId) {
@@ -167,6 +195,8 @@ export class AddRecurring implements OnInit {
 
           if (client) {
             this.clientSearchText = client.name;
+          } else {
+            this.clientSearchText = '';
           }
         }
       },
@@ -174,81 +204,52 @@ export class AddRecurring implements OnInit {
       error: (error) => {
         console.error('Error fetching recurring clients:', error);
         this.clients = [];
+        this.filteredClients = [];
       },
     });
   }
 
-  private loadTaskCategories(clientId: number): void {
+  private loadTaskCategories(clientId: number | null): void {
+    const recurringGst = this.showRecurringGst ? !!this.recurringForm.get('recurringGst')?.value : false;
 
-  this.dataprovider.getActiveTaskCategoriesForRecurring(
-    this.userId,
-    this.isAdmin,
-    this.loginType,
-    this.isHod,
-    clientId
-  ).subscribe({
+    this.dataprovider.getActiveTaskCategoriesForRecurring(this.userId, this.isAdmin, this.loginType, this.isHod, clientId, recurringGst).subscribe({
+      next: (response: any) => {
+        this.taskCategories = response || [];
 
-    next: (response: any) => {
-      this.taskCategories = response || [];
+        this.autoSelectSingleCategory();
+      },
 
-      this.buildGroupedCategories();
+      error: (error) => {
+        console.error('Error fetching task categories:', error);
 
-      this.autoSelectSingleCategory();
-    },
-
-    error: (error) => {
-      console.error('Error fetching task categories:', error);
-
-      this.taskCategories = [];
-      this.groupedCategories = [];
-    }
-  });
-}
-
-
-private buildGroupedCategories(): void {
-  const map = new Map<string, TaskCategory[]>();
-
-  for (const c of this.taskCategories) {
-    const key = c.departmentName || 'Other';
-    if (!map.has(key)) {
-      map.set(key, []);
-    }
-    map.get(key)!.push(c);
+        this.taskCategories = [];
+      },
+    });
   }
 
-  const asc = (x: string, y: string) => x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' });
+  get filteredTaskCategories(): TaskCategory[] {
+    const q = this.categorySearchText.trim().toLowerCase();
 
-  this.groupedCategories = Array.from(map, ([department, items]) => ({
-    department,
-    items: [...items],   // category A-Z
-  }));                  // department A-Z
-}
+    if (!q) {
+      return this.taskCategories;
+    }
 
-// Auto-select when exactly one category matches the login's categoryIds
-private autoSelectSingleCategory(): void {
+    return this.taskCategories.filter((category) => (category.name || '').toLowerCase().includes(q));
+  }
 
-  const isAdminOrManager =
-    String(this.isAdmin).toUpperCase() === 'Y' ||
-    String(this.loginType).toLowerCase() === 'manager';
+  private autoSelectSingleCategory(): void {
+    const isAdminOrManager = String(this.isAdmin).toUpperCase() === 'Y' || String(this.loginType).toLowerCase() === 'manager';
 
     if (isAdminOrManager || this.isEditMode || this.recurringForm.get('taskCatId')?.value) {
-    return;
+      return;
+    }
+
+    const matched = this.categoryIds.length ? this.taskCategories.filter((c) => this.categoryIds.includes(Number(c.taskcategoryId))) : this.taskCategories;
+
+    if (matched.length === 1) {
+      this.recurringForm.patchValue({ taskCatId: matched[0].taskcategoryId });
+    }
   }
-
-  // if (this.isEditMode || this.recurringForm.get('taskCatId')?.value) {
-  //   return;
-  // }
-
-  const matched = this.categoryIds.length
-    ? this.taskCategories.filter((c) => this.categoryIds.includes(Number(c.taskcategoryId)))
-    : this.taskCategories;
-
-  if (matched.length === 1) {
-    this.recurringForm.patchValue({ taskCatId: matched[0].taskcategoryId });
-    this.onTaskCategoryChange();
-  }
-}
 
   private getRecurringById(recurringId: number): void {
     this.isLoading = true;
@@ -274,6 +275,7 @@ private autoSelectSingleCategory(): void {
         this.recurringForm.patchValue({
           recurringId: recurring.recurringId,
           clientId: recurring.clientId,
+          recurringGst: Number(recurring.recurringGst) === 1,
           title: recurring.title || '',
           description: recurring.description || '',
           type: Number(recurring.type),
@@ -283,7 +285,6 @@ private autoSelectSingleCategory(): void {
           taskCatId: recurring.taskCatId,
           priority: recurring.priority !== null && recurring.priority !== undefined ? Number(recurring.priority) : null,
           status: recurring.status !== null && recurring.status !== undefined ? Number(recurring.status) : 1,
-          // time: this.normalizeTime(recurring.time),
           time: this.toTimeInput(recurring.time),
         });
 
@@ -318,87 +319,28 @@ private autoSelectSingleCategory(): void {
     });
   }
 
-//   private normalizeTime(value: string | null | undefined): string | null {
-//   if (!value) {
-//     return null;
-//   }
+  private toTimeInput(value: string | null | undefined): string | null {
+    if (!value) {
+      return null;
+    }
 
-//   const parts = value.split(':');
-//   const hh = (parts[0] || '00').padStart(2, '0');
-//   const mm = (parts[1] || '00').padStart(2, '0');
-//   const ss = (parts[2] || '00').substring(0, 2).padStart(2, '0');
+    const parts = value.split(':');
+    const hh = (parts[0] || '00').padStart(2, '0');
+    const mm = (parts[1] || '00').substring(0, 2).padStart(2, '0');
 
-//   return `${hh}:${mm}:${ss}`;
-// }
-
-private normalizeTime(value: string | null | undefined): string | null {
-  if (!value) {
-    return null;
+    return `${hh}:${mm}`;
   }
 
-  const parts = value.split(':');
-  const hh = (parts[0] || '00').padStart(2, '0');
-  const mm = (parts[1] || '00').substring(0, 2).padStart(2, '0');
-
-  return `${hh}:${mm}:00`;
-}
-
-// For the input: always HH:mm (no seconds shown)
-private toTimeInput(value: string | null | undefined): string | null {
-  if (!value) {
-    return null;
+  private toApiTime(value: string | null | undefined): string | null {
+    const t = this.toTimeInput(value);
+    return t ? `${t}:00` : null;
   }
-
-  const parts = value.split(':');
-  const hh = (parts[0] || '00').padStart(2, '0');
-  const mm = (parts[1] || '00').substring(0, 2).padStart(2, '0');
-
-  return `${hh}:${mm}`;
-}
-
-// For the API: always HH:mm:00
-private toApiTime(value: string | null | undefined): string | null {
-  const t = this.toTimeInput(value);
-  return t ? `${t}:00` : null;
-}
 
   onTypeChange(): void {
     const type = Number(this.recurringForm.get('type')?.value);
 
     this.updateTypeValidators(type);
   }
-
-  // private updateTypeValidators(type: number): void {
-  //   const dayControl = this.recurringForm.get('day');
-  //   const dateControl = this.recurringForm.get('date');
-  //   const monthControl = this.recurringForm.get('month');
-
-  //   dayControl?.clearValidators();
-  //   dateControl?.clearValidators();
-  //   monthControl?.clearValidators();
-
-  //   if (type === 1) {
-  //     dayControl?.setValue(null);
-  //     dateControl?.setValue(null);
-  //     monthControl?.setValue(null);
-  //   } else if (type === 2) {
-  //     dayControl?.setValidators(Validators.required);
-  //     dateControl?.setValue(null);
-  //     monthControl?.setValue(null);
-  //   } else if (type === 3) {
-  //     dateControl?.setValidators(Validators.required);
-  //     dayControl?.setValue(null);
-  //     monthControl?.setValue(null);
-  //   } else if (type === 4) {
-  //     dateControl?.setValidators(Validators.required);
-  //     monthControl?.setValidators(Validators.required);
-  //     dayControl?.setValue(null);
-  //   }
-
-  //   dayControl?.updateValueAndValidity();
-  //   dateControl?.updateValueAndValidity();
-  //   monthControl?.updateValueAndValidity();
-  // }
 
   private updateTypeValidators(type: number): void {
     const dayControl = this.recurringForm.get('day');
@@ -437,7 +379,7 @@ private toApiTime(value: string | null | undefined): string | null {
       } else {
         dateControl?.enable({ emitEvent: false });
       }
-    }else if (type === 5) {
+    } else if (type === 5) {
       dayControl?.setValue(null);
       dateControl?.setValue(null);
       monthControl?.setValue(null);
@@ -452,15 +394,6 @@ private toApiTime(value: string | null | undefined): string | null {
     if (this.isSubmitting) {
       return;
     }
-
-    // Do not submit while employee availability is being checked
-    if (this.checkingTaskCategoryEmployee) {
-      return;
-    }
-    // // Do not submit if selected task category has no employee
-    // if (this.taskCategoryEmployeeError) {
-    //   return;
-    // }
 
     const type = Number(this.recurringForm.get('type')?.value);
 
@@ -486,9 +419,9 @@ private toApiTime(value: string | null | undefined): string | null {
       taskCatId: Number(formValue.taskCatId),
       priority: Number(formValue.priority),
       status: this.isEditMode ? Number(formValue.status) : 1,
-      // time: this.normalizeTime(formValue.time),
       time: this.toApiTime(formValue.time),
       userId: this.userId,
+      recurringGst: formValue.recurringGst ? 1 : 0,
     };
 
     console.log('Recurring Request:', requestData);
@@ -496,51 +429,51 @@ private toApiTime(value: string | null | undefined): string | null {
     this.isSubmitting = true;
 
     this.dataprovider.addOrUpdateRecurring(requestData, this.userId).subscribe({
-     next: (response: any) => {
-  this.isSubmitting = false;
+      next: (response: any) => {
+        this.isSubmitting = false;
 
-  if (response?.success) {
-    Swal.fire({
-      icon: 'success',
-      title: 'Success',
-      text: response.message || (this.isEditMode ? 'Recurring updated successfully.' : 'Recurring added successfully.'),
-      timer: 1500,
-      showConfirmButton: false,
-    }).then(() => this.backToIndexPage());
-  } else {
-    Swal.fire({
-      icon: 'error',
-      title: 'Error',
-      text: this.getApiErrorMessage(response),
-    });
-  }
-},
+        if (response?.success) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: response.message || (this.isEditMode ? 'Recurring updated successfully.' : 'Recurring added successfully.'),
+            timer: 1500,
+            showConfirmButton: false,
+          }).then(() => this.backToIndexPage());
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: this.getApiErrorMessage(response),
+          });
+        }
+      },
 
-error: (error) => {
-  console.error('Error saving recurring:', error);
-  this.isSubmitting = false;
+      error: (error) => {
+        console.error('Error saving recurring:', error);
+        this.isSubmitting = false;
 
-  Swal.fire({
-    icon: 'error',
-    title: 'Error',
-    text: this.getApiErrorMessage(error?.error),
-  });
-},
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: this.getApiErrorMessage(error?.error),
+        });
+      },
     });
   }
 
   private getApiErrorMessage(body: any, fallback = 'Unable to save recurring.'): string {
-  if (typeof body === 'string') {
-    return body;
+    if (typeof body === 'string') {
+      return body;
+    }
+
+    if (typeof body?.data === 'string' && body.data.trim()) {
+      return body.data;
+    }
+
+    return body?.message || fallback;
   }
 
-  // backend catch-all puts the real text in `data`
-  if (typeof body?.data === 'string' && body.data.trim()) {
-    return body.data;
-  }
-
-  return body?.message || fallback;
-}
   onReset(): void {
     if (this.isEditMode) {
       if (this.recurringId) {
@@ -553,6 +486,7 @@ error: (error) => {
     this.recurringForm.reset({
       recurringId: null,
       clientId: null,
+      recurringGst: false,
       title: '',
       description: '',
       type: 1,
@@ -573,28 +507,6 @@ error: (error) => {
     this.recurringForm.markAsPristine();
     this.recurringForm.markAsUntouched();
   }
-
-  // onYearlyMonthChange(): void {
-  //   const month = Number(this.recurringForm.get('month')?.value);
-
-  //   let maxDays = 28;
-
-  //   if ([1, 3, 5, 7, 8, 10, 12].includes(month)) {
-  //     maxDays = 31;
-  //   } else if ([4, 6, 9, 11].includes(month)) {
-  //     maxDays = 30;
-  //   }
-
-  //   this.dates = Array.from({ length: maxDays }, (_, i) => i + 1);
-
-  //   const selectedDate = Number(this.recurringForm.get('date')?.value);
-
-  //   // If the previously selected date doesn't exist in the new month,
-  //   // clear it.
-  //   if (selectedDate > maxDays) {
-  //     this.recurringForm.get('date')?.setValue(null);
-  //   }
-  // }
 
   onYearlyMonthChange(): void {
     const monthValue = this.recurringForm.get('month')?.value;
@@ -617,8 +529,7 @@ error: (error) => {
     }
     this.dates = Array.from({ length: maxDays }, (_, i) => i + 1);
     const selectedDate = dateControl?.value;
-    // Clear previously selected date if it is invalid
-    // for the newly selected month.
+
     if (selectedDate !== null && selectedDate !== undefined && Number(selectedDate) > maxDays) {
       dateControl?.setValue(null);
     }
@@ -656,6 +567,7 @@ error: (error) => {
 
     this.showClientDropdown = true;
   }
+
   selectClient(client: Client): void {
     this.clientSearchText = client.name;
 
@@ -677,6 +589,7 @@ error: (error) => {
 
     this.showClientDropdown = false;
   }
+
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: Event): void {
     const target = event.target as HTMLElement;
@@ -684,86 +597,43 @@ error: (error) => {
     if (!target.closest('.client-dropdown-container')) {
       this.showClientDropdown = false;
     }
-     // NEW
+
     if (this.showTaskCategoryDropdown && !target.closest('.task-category-dropdown')) {
       this.showTaskCategoryDropdown = false;
       this.categorySearchText = '';
       this.recurringForm.get('taskCatId')?.markAsTouched();
     }
   }
-  taskCategoryEmployeeError = false;
-  checkingTaskCategoryEmployee = false;
-  
-   onTaskCategoryChange(): void {
-    const taskCategoryId = this.recurringForm.get('taskCatId')?.value;
-    this.taskCategoryEmployeeError = false;
-    if (!taskCategoryId) {
-      this.checkingTaskCategoryEmployee = false;
-      return;
-    }
-    this.checkingTaskCategoryEmployee = true;
-    this.dataprovider.isEmployeeAvailableForTaskCategory(Number(taskCategoryId)).subscribe({
-      next: (available: boolean) => {
-        console.log('Task Category:', taskCategoryId);
-        console.log('Usable employee available:', available);
-        this.checkingTaskCategoryEmployee = false;
-        this.taskCategoryEmployeeError = !available;
-      },
-      error: (error) => {
-        console.error('Error checking employee availability:', error);
-        this.checkingTaskCategoryEmployee = false;
-        this.taskCategoryEmployeeError = false;
-      },
-    });
-  }
 
   showTaskCategoryDropdown = false;
-categorySearchText = '';
+  categorySearchText = '';
 
-// Label for the trigger: works for edit mode, auto-select and reset
-get selectedTaskCategoryName(): string {
-  const id = this.recurringForm?.get('taskCatId')?.value;
-  if (id === null || id === undefined || id === '') return '';
-  const c = this.taskCategories.find((x) => Number(x.taskcategoryId) === Number(id));
-  return c ? c.name : '';
-}
-
-get filteredGroupedCategories(): { department: string; items: TaskCategory[] }[] {
-  const q = this.categorySearchText.trim().toLowerCase();
-  if (!q) return this.groupedCategories;
-
-  return this.groupedCategories
-    .map((g) => {
-      // department name matches: keep all its categories
-      if (g.department.toLowerCase().includes(q)) return g;
-      return {
-        department: g.department,
-        items: g.items.filter((c) => (c.name || '').toLowerCase().includes(q)),
-      };
-    })
-    .filter((g) => g.items.length > 0);
-}
-
-toggleTaskCategoryDropdown(): void {
-  this.showTaskCategoryDropdown = !this.showTaskCategoryDropdown;
-  this.categorySearchText = '';
-
-  if (this.showTaskCategoryDropdown) {
-    setTimeout(() => document.getElementById('addRecurringCategorySearchInput')?.focus(), 0);
-  } else {
-    this.recurringForm.get('taskCatId')?.markAsTouched();
+  get selectedTaskCategoryName(): string {
+    const id = this.recurringForm?.get('taskCatId')?.value;
+    if (id === null || id === undefined || id === '') return '';
+    const c = this.taskCategories.find((x) => Number(x.taskcategoryId) === Number(id));
+    return c ? c.name : '';
   }
-}
 
-selectTaskCategory(category: TaskCategory): void {
-  const control = this.recurringForm.get('taskCatId');
-  control?.setValue(category.taskcategoryId);
-  control?.markAsDirty();
-  control?.markAsTouched();
+  toggleTaskCategoryDropdown(): void {
+    this.showTaskCategoryDropdown = !this.showTaskCategoryDropdown;
+    this.categorySearchText = '';
 
-  this.showTaskCategoryDropdown = false;
-  this.categorySearchText = '';
+    if (this.showTaskCategoryDropdown) {
+      setTimeout(() => document.getElementById('addRecurringCategorySearchInput')?.focus(), 0);
+    } else {
+      this.recurringForm.get('taskCatId')?.markAsTouched();
+    }
+  }
 
-  this.onTaskCategoryChange();   // same employee-availability check as the old (change) handler
-}
+  selectTaskCategory(category: TaskCategory): void {
+    const control = this.recurringForm.get('taskCatId');
+
+    control?.setValue(category.taskcategoryId);
+    control?.markAsDirty();
+    control?.markAsTouched();
+
+    this.showTaskCategoryDropdown = false;
+    this.categorySearchText = '';
+  }
 }
