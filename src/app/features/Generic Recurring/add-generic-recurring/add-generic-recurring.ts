@@ -51,7 +51,7 @@ export class AddGenericRecurring implements OnInit {
   isHod = '';
 
   categoryIds: number[] = [];
-  groupedCategories: { department: string; items: TaskCategory[] }[] = [];
+  // groupedCategories: { department: string; items: TaskCategory[] }[] = [];
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
@@ -121,41 +121,35 @@ export class AddGenericRecurring implements OnInit {
     this.dataprovider.getActiveTaskCategoriesForGeneric(this.userId, this.isAdmin, this.loginType, this.isHod).subscribe({
       next: (response: any) => {
         this.taskCategories = response || [];
-        this.buildGroupedCategories();
+        // this.buildGroupedCategories();
         this.autoSelectSingleCategory();
       },
       error: (error) => {
         console.error('Error fetching task categories:', error);
         this.taskCategories = [];
-        this.groupedCategories = [];
+        // this.groupedCategories = [];
       },
     });
   }
 
-  private buildGroupedCategories(): void {
-    const map = new Map<string, TaskCategory[]>();
+  // private buildGroupedCategories(): void {
+  //   const map = new Map<string, TaskCategory[]>();
 
-    for (const c of this.taskCategories) {
-      const key = c.departmentName || 'Other';
-      if (!map.has(key)) {
-        map.set(key, []);
-      }
-      map.get(key)!.push(c);
-    }
+  //   for (const c of this.taskCategories) {
+  //     const key = c.departmentName || 'Other';
+  //     if (!map.has(key)) {
+  //       map.set(key, []);
+  //     }
+  //     map.get(key)!.push(c);
+  //   }
 
-    const asc = (x: string, y: string) => x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' });
+  //   const asc = (x: string, y: string) => x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' });
 
-    // this.groupedCategories = Array.from(map, ([department, items]) => ({
-    //   department,
-    //   items: [...items].sort((a, b) => asc(a.name || '', b.name || '')),
-    // })).sort((a, b) => asc(a.department, b.department));
-
-    
-    this.groupedCategories = Array.from(map, ([department, items]) => ({
-      department,
-      items: [...items],
-    }));
-  }
+  //   this.groupedCategories = Array.from(map, ([department, items]) => ({
+  //     department,
+  //     items: [...items],
+  //   }));
+  // }
 
   private autoSelectSingleCategory(): void {
     const isAdminOrManager = String(this.isAdmin).toUpperCase() === 'Y' || String(this.loginType).toLowerCase() === 'manager';
@@ -168,7 +162,7 @@ export class AddGenericRecurring implements OnInit {
 
     if (matched.length === 1) {
       this.recurringForm.patchValue({ taskCatId: matched[0].taskcategoryId });
-      this.onTaskCategoryChange();
+      // this.onTaskCategoryChange();
     }
   }
 
@@ -295,7 +289,7 @@ export class AddGenericRecurring implements OnInit {
       } else {
         dateControl?.enable({ emitEvent: false });
       }
-    }else if (type === 5) {
+    } else if (type === 5) {
       dayControl?.setValue(null);
       dateControl?.setValue(null);
       monthControl?.setValue(null);
@@ -371,7 +365,7 @@ export class AddGenericRecurring implements OnInit {
           });
         }
       },
-error: (error: any) => {
+      error: (error: any) => {
         console.error('Error saving generic recurring:', error);
         this.isSubmitting = false;
         const actualMessage = error?.error?.data || error?.error?.message || (typeof error?.error === 'string' ? error.error : '');
@@ -493,28 +487,28 @@ error: (error: any) => {
   taskCategoryEmployeeError = false;
   checkingTaskCategoryEmployee = false;
 
-  onTaskCategoryChange(): void {
-    const taskCategoryId = this.recurringForm.get('taskCatId')?.value;
-    this.taskCategoryEmployeeError = false;
-    if (!taskCategoryId) {
-      this.checkingTaskCategoryEmployee = false;
-      return;
-    }
-    this.checkingTaskCategoryEmployee = true;
-    this.dataprovider.isEmployeeAvailableForTaskCategory(Number(taskCategoryId)).subscribe({
-      next: (available: boolean) => {
-        console.log('Task Category:', taskCategoryId);
-        console.log('Usable employee available:', available);
-        this.checkingTaskCategoryEmployee = false;
-        this.taskCategoryEmployeeError = !available;
-      },
-      error: (error) => {
-        console.error('Error checking employee availability:', error);
-        this.checkingTaskCategoryEmployee = false;
-        this.taskCategoryEmployeeError = false;
-      },
-    });
-  }
+  // onTaskCategoryChange(): void {
+  //   const taskCategoryId = this.recurringForm.get('taskCatId')?.value;
+  //   this.taskCategoryEmployeeError = false;
+  //   if (!taskCategoryId) {
+  //     this.checkingTaskCategoryEmployee = false;
+  //     return;
+  //   }
+  //   this.checkingTaskCategoryEmployee = true;
+  //   this.dataprovider.isEmployeeAvailableForTaskCategory(Number(taskCategoryId)).subscribe({
+  //     next: (available: boolean) => {
+  //       console.log('Task Category:', taskCategoryId);
+  //       console.log('Usable employee available:', available);
+  //       this.checkingTaskCategoryEmployee = false;
+  //       this.taskCategoryEmployeeError = !available;
+  //     },
+  //     error: (error) => {
+  //       console.error('Error checking employee availability:', error);
+  //       this.checkingTaskCategoryEmployee = false;
+  //       this.taskCategoryEmployeeError = false;
+  //     },
+  //   });
+  // }
 
   showTaskCategoryDropdown = false;
   categorySearchText = '';
@@ -528,20 +522,30 @@ error: (error: any) => {
     return c ? c.name : '';
   }
 
-  get filteredGroupedCategories(): { department: string; items: TaskCategory[] }[] {
+  // get filteredGroupedCategories(): { department: string; items: TaskCategory[] }[] {
+  //   const q = this.categorySearchText.trim().toLowerCase();
+
+  //   if (!q) return this.groupedCategories;
+
+  //   return this.groupedCategories
+  //     .map((g) => {
+  //       if (g.department.toLowerCase().includes(q)) return g;
+  //       return {
+  //         department: g.department,
+  //         items: g.items.filter((c) => (c.name || '').toLowerCase().includes(q)),
+  //       };
+  //     })
+  //     .filter((g) => g.items.length > 0);
+  // }
+
+  get filteredTaskCategories(): TaskCategory[] {
     const q = this.categorySearchText.trim().toLowerCase();
 
-    if (!q) return this.groupedCategories;
+    if (!q) {
+      return this.taskCategories;
+    }
 
-    return this.groupedCategories
-      .map((g) => {
-        if (g.department.toLowerCase().includes(q)) return g;
-        return {
-          department: g.department,
-          items: g.items.filter((c) => (c.name || '').toLowerCase().includes(q)),
-        };
-      })
-      .filter((g) => g.items.length > 0);
+    return this.taskCategories.filter((category) => (category.name || '').toLowerCase().includes(q));
   }
 
   toggleTaskCategoryDropdown(): void {
@@ -564,6 +568,6 @@ error: (error: any) => {
     this.showTaskCategoryDropdown = false;
     this.categorySearchText = '';
 
-    this.onTaskCategoryChange();
+    // this.onTaskCategoryChange();
   }
 }

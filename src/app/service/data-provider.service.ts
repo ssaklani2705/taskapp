@@ -841,7 +841,7 @@ export class DataProviderService {
         loginType: loginType,
         isHod: isHod,
         clientId: clientId,
-        recurringGst: recurringGst,//New
+        recurringGst: String(recurringGst),//New
       },
     });
   }

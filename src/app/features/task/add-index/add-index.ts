@@ -607,7 +607,7 @@ export class AddIndexComponent implements OnInit {
       error: (error: any) => {
         console.error('Error loading task dropdown data:', error);
         this.clients = [];
-        Swal.fire('Error', 'Unable to load task dropdown data.', 'error');
+        // Swal.fire('Error', 'Unable to load task dropdown data.', 'error');
       },
     });
   }

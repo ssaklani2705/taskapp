@@ -42,7 +42,6 @@
                   <option [ngValue]="1">All</option>
                   <option [ngValue]="2">TDS</option>
                   <option [ngValue]="3">GST</option>
-                  
                 </select>
 
                 <div class="user-error" *ngIf="recurringForm.get('forValue')?.touched && recurringForm.get('forValue')?.invalid">For is required</div>
@@ -94,10 +93,7 @@
 
                 <select class="user-input user-select" formControlName="status">
                   <option [ngValue]="1">Active</option>
-
                   <option [ngValue]="2">Inactive</option>
-
-                  <!-- <option [ngValue]="3">Deleted</option> -->
                 </select>
 
                 <div class="user-error" *ngIf="recurringForm.get('status')?.touched && recurringForm.get('status')?.invalid">Status is required</div>
@@ -305,26 +301,23 @@
                     />
 
                     <div class="cat-list">
-                      <ng-container *ngFor="let group of filteredGroupedCategories">
-                        <div class="cat-group">{{ group.department }}</div>
-                        <div
-                          class="cat-item"
-                          *ngFor="let category of group.items"
-                          [class.active]="recurringForm.get('taskCatId')?.value === category.taskcategoryId"
-                          (click)="selectTaskCategory(category)"
-                        >
-                          {{ category.name }}
-                        </div>
-                      </ng-container>
+                      <div
+                        class="cat-item"
+                        *ngFor="let category of filteredTaskCategories"
+                        [class.active]="recurringForm.get('taskCatId')?.value === category.taskcategoryId"
+                        (click)="selectTaskCategory(category)"
+                      >
+                        {{ category.name }}
+                      </div>
 
                       <div class="cat-empty" *ngIf="taskCategories.length === 0">No Task Category available</div>
-                      <div class="cat-empty" *ngIf="taskCategories.length > 0 && filteredGroupedCategories.length === 0">No category found</div>
+
+                      <div class="cat-empty" *ngIf="taskCategories.length > 0 && filteredTaskCategories.length === 0">No category found</div>
                     </div>
                   </div>
                 </div>
 
-                <div class="user-error" *ngIf="recurringForm.get('taskCatId')?.touched && recurringForm.get('taskCatId')?.invalid && !taskCategoryEmployeeError">Task Category is required</div>
-                <div class="user-error" *ngIf="taskCategoryEmployeeError">No employee available for the selected category.</div>
+                <div class="user-error" *ngIf="recurringForm.get('taskCatId')?.touched && recurringForm.get('taskCatId')?.invalid">Task Category is required</div>
               </div>
             </div>
 
