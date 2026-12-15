@@ -124,6 +124,7 @@ export class Login {
           // sessionStorage.setItem('designationId', String(res.data.designationId));
           sessionStorage.setItem('serviceId', String(res.data.serviceId));
           sessionStorage.setItem('sessionId', String(res.data.sessionId));
+          sessionStorage.setItem('departmentName', res.data.designationName);
 
           // Store subordinate details
           // const subordinates = res.data.subordinates || {
