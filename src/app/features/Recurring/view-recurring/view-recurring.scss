@@ -59,7 +59,7 @@
   align-items: center;
   gap: 10px;
   color: var(--navy);
-  font-family: "Open Sans", sans-serif !important;
+  font-family: 'Open Sans', sans-serif !important;
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.3px;
@@ -76,8 +76,6 @@
   display: flex;
   align-items: center;
 }
-
-
 
 mat-divider {
   border-top-color: var(--border) !important;
@@ -106,7 +104,7 @@ mat-divider {
   align-items: center;
   min-height: 27px;
   color: var(--text);
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 15px;
   line-height: 1.5;
 }
@@ -141,7 +139,7 @@ mat-divider {
   padding: 0 13px;
   box-sizing: border-box;
   border-radius: 3px;
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 13px;
   font-weight: 600;
 }
@@ -178,7 +176,7 @@ mat-divider {
   height: 32px;
   padding: 0 13px;
   border-radius: 3px;
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 13px;
   font-weight: 600;
 }
@@ -216,7 +214,7 @@ mat-divider {
 .description-label {
   margin-bottom: 8px;
   color: var(--text-dark);
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 15px;
   font-weight: 700;
 }
@@ -228,7 +226,7 @@ mat-divider {
   background: #f8fafc;
   border: 1px solid var(--border);
   color: var(--text);
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 15px;
   line-height: 1.6;
   white-space: pre-wrap;
@@ -248,7 +246,7 @@ mat-divider {
   align-items: center;
   gap: 9px;
   color: var(--primary-blue);
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 23px;
   font-weight: 700;
 }
@@ -284,7 +282,7 @@ mat-divider {
   align-items: center;
   gap: 10px;
   color: var(--text);
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 14px;
   word-break: break-word;
 }
@@ -307,7 +305,7 @@ mat-divider {
   border-radius: 3px;
   background: var(--white);
   color: var(--primary-blue);
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -330,7 +328,7 @@ mat-divider {
   justify-content: center;
   gap: 8px;
   color: var(--text-muted);
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 14px;
 }
 
@@ -358,7 +356,7 @@ mat-divider {
   border-collapse: collapse;
   background: var(--white);
   color: var(--text);
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 15px;
 }
 
@@ -403,7 +401,7 @@ mat-divider {
   text-align: center !important;
   color: var(--text-muted) !important;
   background: var(--white) !important;
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   font-size: 14px;
 }
 
@@ -579,8 +577,6 @@ mat-divider {
   }
 }
 
-
-
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -641,14 +637,11 @@ mat-divider {
     border-color 0.15s ease;
 }
 
-
-
 /* =========================================================
    PRIORITY
 ========================================================= */
 
 .priority-badge {
-
   display: inline-flex;
 
   align-items: center;
@@ -663,54 +656,41 @@ mat-divider {
 
   border-radius: 3px;
 
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
 
   font-size: 13px;
 
   font-weight: 600;
-
 }
 
-
 .priority-high {
-
   color: #b93636;
 
   background: #fff0f0;
 
   border: 1px solid #f2cccc;
-
 }
 
-
 .priority-medium {
-
   color: #986b14;
 
   background: #fff5dc;
 
   border: 1px solid #ecd9a7;
-
 }
 
-
 .priority-low {
-
   color: var(--success);
 
   background: var(--success-bg);
 
   border: 1px solid #c7e5d9;
-
 }
 
-
 .priority-default {
-
   color: var(--text-muted);
 
   background: #f3f5f7;
 
   border: 1px solid var(--border);
-
 }

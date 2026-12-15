@@ -44,11 +44,9 @@ export class RecurringIndex {
   selectedClient: string = '';
   showClientDropdown: boolean = false;
   filteredClients: any[] = [];
-  // selectedClientId: number = 0;
   recurring: Recurring[] = [];
   userId!: number;
   isLoading = false;
-  groupedCategories: { department: string; items: TaskCategory[] }[] = [];
 
   currentPage = 1;
   page = 0;
@@ -95,6 +93,7 @@ export class RecurringIndex {
 
   loginType = '';
   isAdmin: any;
+
   ngOnInit(): void {
     this.sessionService.clearOtherSessions(this.filterKey);
     this.isAdmin = sessionStorage.getItem('isAdmin');
@@ -154,7 +153,6 @@ export class RecurringIndex {
           }
         }
       },
-
       error: (error) => {
         console.error('Error fetching recurring clients:', error);
 
@@ -163,55 +161,21 @@ export class RecurringIndex {
     });
   }
 
-private loadTaskCategories(): void {
-  this.dataprovider.getActiveTaskCategoriesForRecurringForIndex(this.userId, this.isAdmin, this.loginType).subscribe({
-    next: (response: any) => {
-      console.log('Task Categories:', response);
+  private loadTaskCategories(): void {
+    this.dataprovider.getActiveTaskCategoriesForRecurringForIndex(this.userId, this.isAdmin, this.loginType).subscribe({
+      next: (response: any) => {
+        console.log('Task Categories:', response);
 
-      this.taskCategories = response || [];
-      this.buildGroupedCategories();
-    },
+        this.taskCategories = response || [];
+      },
 
-    error: (error) => {
-      console.error('Error fetching task categories:', error);
+      error: (error) => {
+        console.error('Error fetching task categories:', error);
 
-      this.taskCategories = [];
-      this.groupedCategories = [];
-    },
-  });
-}
-
-// private buildGroupedCategories(): void {
-//   const map = new Map<string, TaskCategory[]>();
-
-//   for (const c of this.taskCategories) {
-//     const key = c.departmentName || 'Other';
-//     if (!map.has(key)) {
-//       map.set(key, []);
-//     }
-//     map.get(key)!.push(c);
-//   }
-
-//   this.groupedCategories = Array.from(map, ([department, items]) => ({ department, items }));
-// }
-private buildGroupedCategories(): void {
-  const map = new Map<string, TaskCategory[]>();
-
-  for (const c of this.taskCategories) {
-    const key = c.departmentName || 'Other';
-    if (!map.has(key)) {
-      map.set(key, []);
-    }
-    map.get(key)!.push(c);
+        this.taskCategories = [];
+      },
+    });
   }
-
-  const asc = (x: string, y: string) => x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' });
-
-  this.groupedCategories = Array.from(map, ([department, items]) => ({
-    department,
-    items: [...items].sort((a, b) => asc(a.name || '', b.name || '')),   // category A-Z
-  })).sort((a, b) => asc(a.department, b.department));                  // department A-Z
-}
 
   getRecurringDetails(): void {
     this.isLoading = true;
@@ -237,14 +201,10 @@ private buildGroupedCategories(): void {
           console.log('Recurring Details Response:', response);
 
           this.recurring = response?.data || [];
-
           this.totalRecords = Number(response?.totalElements || 0);
           this.totalPages = Number(response?.totalPages || 1);
-
           this.currentPage = Number(response?.currentPage ?? this.page) + 1;
-
           this.page = Number(response?.currentPage ?? this.page);
-
           this.size = Number(response?.pageSize ?? this.size);
 
           this.isLoading = false;
@@ -272,8 +232,8 @@ private buildGroupedCategories(): void {
 
     this.currentPage = 1;
     this.page = 0;
-    this.saveFilterState();
 
+    this.saveFilterState();
     this.getRecurringDetails();
   }
 
@@ -301,7 +261,6 @@ private buildGroupedCategories(): void {
     this.showClientDropdown = false;
 
     this.saveFilterState();
-
     this.getRecurringDetails();
   }
 
@@ -316,7 +275,6 @@ private buildGroupedCategories(): void {
     this.page = 0;
 
     this.saveFilterState();
-
     this.getRecurringDetails();
   }
 
@@ -332,7 +290,6 @@ private buildGroupedCategories(): void {
     this.page = 0;
 
     this.saveFilterState();
-
     this.getRecurringDetails();
   }
 
@@ -543,7 +500,6 @@ private buildGroupedCategories(): void {
     }
 
     const start = (this.currentPage - 1) * this.size + 1;
-
     const end = Math.min(this.currentPage * this.size, this.totalRecords);
 
     return `Page ${this.currentPage} of ${this.totalPages}, ` + `(${start} - ${end} of ${this.totalRecords} records)`;
@@ -579,16 +535,12 @@ private buildGroupedCategories(): void {
     switch (+type) {
       case 1:
         return 'Daily';
-
       case 2:
         return 'Weekly';
-
       case 3:
         return 'Monthly';
-
       case 4:
         return 'Yearly';
-
       default:
         return 'Unknown';
     }
@@ -598,13 +550,10 @@ private buildGroupedCategories(): void {
     switch (priority) {
       case 1:
         return 'priority-high';
-
       case 2:
         return 'priority-medium';
-
       case 3:
         return 'priority-low';
-
       default:
         return '';
     }
@@ -614,13 +563,10 @@ private buildGroupedCategories(): void {
     switch (priority) {
       case 1:
         return 'High';
-
       case 2:
         return 'Medium';
-
       case 3:
         return 'Low';
-
       default:
         return '-';
     }
@@ -670,7 +616,6 @@ private buildGroupedCategories(): void {
     }
 
     let start = Math.max(1, this.currentPage - 2);
-
     let end = Math.min(this.totalPages, start + 4);
 
     if (end - start < 4) {
@@ -697,7 +642,6 @@ private buildGroupedCategories(): void {
     this.page = pageNumber - 1;
 
     this.saveFilterState();
-
     this.getRecurringDetails();
   }
 
@@ -739,18 +683,15 @@ private buildGroupedCategories(): void {
       this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
     } else {
       this.sortColumn = column;
-
       this.sortDirection = 'asc';
     }
 
     this.recurring = [...this.recurring].sort((a: any, b: any) => {
       let valueA = a[column];
-
       let valueB = b[column];
 
       if (column === 'status') {
         valueA = Number(valueA);
-
         valueB = Number(valueB);
       }
 
@@ -764,7 +705,6 @@ private buildGroupedCategories(): void {
 
       if (typeof valueA === 'string' && typeof valueB === 'string') {
         valueA = valueA.toLowerCase();
-
         valueB = valueB.toLowerCase();
       }
 
@@ -784,15 +724,12 @@ private buildGroupedCategories(): void {
   selectedDescriptionRecurring: any = null;
 
   openDescriptionModal(recurring: Recurring): void {
-    //  alert(1)
     this.selectedDescriptionRecurring = recurring;
     this.showDescriptionModal = true;
-    console.log(this.showDescriptionModal);
   }
 
   closeDescriptionModal(): void {
     this.showDescriptionModal = false;
-
     this.selectedDescriptionRecurring = null;
   }
 
@@ -804,10 +741,6 @@ private buildGroupedCategories(): void {
       this.closeDescriptionModal();
     }
   }
-
-  // selectedClientId: number = 0;
-
-  // filteredClients: any[] = [];
 
   filterClients(): void {
     const search = this.clientSearchText?.trim().toLowerCase();
@@ -825,13 +758,9 @@ private buildGroupedCategories(): void {
 
   selectClient(client: any): void {
     this.clientSearchText = client.name;
-
-    // This is the value used by your filters/API
     this.selectedClientId = Number(client.clientId);
-
     this.showClientDropdown = false;
 
-    // Load data immediately
     this.onSearch();
   }
 
@@ -843,7 +772,6 @@ private buildGroupedCategories(): void {
       this.showClientDropdown = false;
     }
 
-    // NEW
     if (!target.closest('.task-category-dropdown')) {
       this.showTaskCategoryDropdown = false;
       this.categorySearchText = '';
@@ -853,59 +781,51 @@ private buildGroupedCategories(): void {
   clearClientFilter(): void {
     this.clientSearchText = '';
     this.selectedClientId = 0;
-
     this.filteredClients = [];
     this.showClientDropdown = false;
 
     this.onSearch();
   }
 
-
   showTaskCategoryDropdown = false;
-categorySearchText = '';
+  categorySearchText = '';
 
-get selectedTaskCategoryLabel(): string {
-  if (!this.selectedTaskCatId) return '--All Task Categories--';
-  const c = this.taskCategories.find((x: any) => Number(x.taskcategoryId) === Number(this.selectedTaskCatId));
-  return c ? c.name : '--All Task Categories--';
-}
-
-get filteredGroupedCategories(): { department: string; items: TaskCategory[] }[] {
-  const q = this.categorySearchText.trim().toLowerCase();
-  if (!q) return this.groupedCategories;
-
-  return this.groupedCategories
-    .map((g) => {
-      // department name matches: keep all its categories
-      if (g.department.toLowerCase().includes(q)) return g;
-      return {
-        department: g.department,
-        items: g.items.filter((c) => (c.name || '').toLowerCase().includes(q)),
-      };
-    })
-    .filter((g) => g.items.length > 0);
-}
-
-toggleTaskCategoryDropdown(): void {
-  this.showTaskCategoryDropdown = !this.showTaskCategoryDropdown;
-  this.categorySearchText = '';
-
-  if (this.showTaskCategoryDropdown) {
-    setTimeout(() => document.getElementById('recurringCategorySearchInput')?.focus(), 0);
+  get selectedTaskCategoryLabel(): string {
+    if (!this.selectedTaskCatId) return '--All Task Categories--';
+    const c = this.taskCategories.find((x: any) => Number(x.taskcategoryId) === Number(this.selectedTaskCatId));
+    return c ? c.name : '--All Task Categories--';
   }
-}
 
-selectTaskCategory(category: TaskCategory): void {
-  this.selectedTaskCatId = Number(category.taskcategoryId);
-  this.showTaskCategoryDropdown = false;
-  this.categorySearchText = '';
-  this.onFilterChange();
-}
+  get filteredTaskCategories(): TaskCategory[] {
+    const q = this.categorySearchText.trim().toLowerCase();
 
-clearTaskCategory(): void {
-  this.selectedTaskCatId = 0;
-  this.showTaskCategoryDropdown = false;
-  this.categorySearchText = '';
-  this.onFilterChange();
-}
+    if (!q) {
+      return this.taskCategories;
+    }
+
+    return this.taskCategories.filter((category) => (category.name || '').toLowerCase().includes(q));
+  }
+
+  toggleTaskCategoryDropdown(): void {
+    this.showTaskCategoryDropdown = !this.showTaskCategoryDropdown;
+    this.categorySearchText = '';
+
+    if (this.showTaskCategoryDropdown) {
+      setTimeout(() => document.getElementById('recurringCategorySearchInput')?.focus(), 0);
+    }
+  }
+
+  selectTaskCategory(category: TaskCategory): void {
+    this.selectedTaskCatId = Number(category.taskcategoryId);
+    this.showTaskCategoryDropdown = false;
+    this.categorySearchText = '';
+    this.onFilterChange();
+  }
+
+  clearTaskCategory(): void {
+    this.selectedTaskCatId = 0;
+    this.showTaskCategoryDropdown = false;
+    this.categorySearchText = '';
+    this.onFilterChange();
+  }
 }

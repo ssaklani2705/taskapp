@@ -29,67 +29,52 @@
 
           <!-- ================= ROW 1 ================= -->
           <div class="user-form-row">
-            <!-- CLIENT -->
+            <!-- RECURRING GST - FIRST COLUMN -->
+            <div class="user-form-col" *ngIf="showRecurringGst">
+              <label class="user-label"> GST </label>
+              <div class="user-form-group recurring-gst-column">
+                <label class="recurring-gst-label">
+                  <input type="checkbox" formControlName="recurringGst" (change)="onRecurringGstChange()" />
+                  <span>Recurring GST</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- CLIENT NAME -->
             <div class="user-form-col">
-              <!-- <div class="user-form-group">
+              <div class="user-form-group">
                 <label class="user-label">
                   Client Name
                   <span class="required">*</span>
                 </label>
 
-                <div class="client-dropdown-container">
-                  <div class="client-search-wrapper">
-                    <input type="text" class="user-input" placeholder="Search Client..." [(ngModel)]="clientSearchText" [ngModelOptions]="{ standalone: true }" (input)="filterClients()" />
-
-                    <button *ngIf="clientSearchText" type="button" class="clear-client-btn" (click)="clearClientSelection()">×</button>
-                  </div>
-
-                  <div class="client-dropdown-list" *ngIf="showClientDropdown && clientSearchText.trim().length >= 3">
-                    <div class="client-dropdown-item" *ngFor="let client of filteredClients" (click)="selectClient(client)">
+                @if (loginType === 'manager') {
+                  <select class="user-input user-select" formControlName="clientId">
+                    <option [ngValue]="null">Select Client</option>
+                    <option *ngFor="let client of clients" [ngValue]="client.clientId">
                       {{ client.name }}
+                    </option>
+                  </select>
+                } @else {
+                  <div class="client-dropdown-container">
+                    <div class="client-search-wrapper">
+                      <input type="text" class="user-input" placeholder="Search Client..." [(ngModel)]="clientSearchText" [ngModelOptions]="{ standalone: true }" (input)="filterClients()" />
+
+                      <button *ngIf="clientSearchText" type="button" class="clear-client-btn" (click)="clearClientSelection()">×</button>
                     </div>
 
-                    <div class="client-dropdown-item no-client-found" *ngIf="filteredClients.length === 0">No Client Found</div>
+                    <div class="client-dropdown-list" *ngIf="showClientDropdown && clientSearchText.trim().length >= 3">
+                      <div class="client-dropdown-item" *ngFor="let client of filteredClients" (click)="selectClient(client)">
+                        {{ client.name }}
+                      </div>
+
+                      <div class="client-dropdown-item no-client-found" *ngIf="filteredClients.length === 0">No Client Found</div>
+                    </div>
                   </div>
-                </div>
+                }
+
                 <div class="user-error" *ngIf="recurringForm.get('clientId')?.touched && recurringForm.get('clientId')?.invalid">Client Name is required</div>
-              </div> -->
-            
-              <div class="user-form-group">
-  <label class="user-label">
-    Client Name
-    <span class="required">*</span>
-  </label>
-
-  @if (loginType === 'manager') {
-    <!-- Normal dropdown for manager -->
-    <select class="user-input user-select" formControlName="clientId">
-      <option [ngValue]="null">Select Client</option>
-      <option *ngFor="let client of clients" [ngValue]="client.clientId">
-        {{ client.name }}
-      </option>
-    </select>
-  } @else {
-    <!-- Autofill search for other login types -->
-    <div class="client-dropdown-container">
-      <div class="client-search-wrapper">
-        <input type="text" class="user-input" placeholder="Search Client..." [(ngModel)]="clientSearchText" [ngModelOptions]="{ standalone: true }" (input)="filterClients()" />
-
-        <button *ngIf="clientSearchText" type="button" class="clear-client-btn" (click)="clearClientSelection()">×</button>
-      </div>
-
-      <div class="client-dropdown-list" *ngIf="showClientDropdown && clientSearchText.trim().length >= 3">
-        <div class="client-dropdown-item" *ngFor="let client of filteredClients" (click)="selectClient(client)">
-          {{ client.name }}
-        </div>
-
-        <div class="client-dropdown-item no-client-found" *ngIf="filteredClients.length === 0">No Client Found</div>
-      </div>
-    </div>
-  }
-
-  <div class="user-error" *ngIf="recurringForm.get('clientId')?.touched && recurringForm.get('clientId')?.invalid">Client Name is required</div>
-</div>
+              </div>
             </div>
 
             <!-- TITLE -->
@@ -137,10 +122,7 @@
 
                 <select class="user-input user-select" formControlName="status">
                   <option [ngValue]="1">Active</option>
-
                   <option [ngValue]="2">Inactive</option>
-
-                  <!-- <option [ngValue]="3">Deleted</option> -->
                 </select>
 
                 <div class="user-error" *ngIf="recurringForm.get('status')?.touched && recurringForm.get('status')?.invalid">Status is required</div>
@@ -321,104 +303,75 @@
             <div class="user-form-col empty-column"></div>
           </div>
 
-          <!-- ================= TASK CATEGORY ================= -->
           <!-- ================= TASK CATEGORY + TIME ================= -->
-<div class="user-form-row">
-  <!-- <div class="user-form-col">
-    <div class="user-form-group">
-      <label class="user-label">
-        Task Category
-        <span class="required">*</span>
-      </label>
+          <div class="user-form-row">
+            <div class="user-form-col">
+              <div class="user-form-group">
+                <label class="user-label">
+                  Task Category
+                  <span class="required">*</span>
+                </label>
 
-      <select class="user-input user-select" formControlName="taskCatId" (change)="onTaskCategoryChange()">
-  <option [ngValue]="null">Select Task Category</option>
-  <optgroup *ngFor="let group of groupedCategories" [label]="group.department">
-    <option *ngFor="let category of group.items" [ngValue]="category.taskcategoryId">
-      {{ category.name }}
-    </option>
-  </optgroup>
-</select>
+                <div class="task-category-dropdown">
+                  <button type="button" class="user-input user-select cat-trigger" [class.cat-placeholder]="!selectedTaskCategoryName" (click)="toggleTaskCategoryDropdown()">
+                    <span class="cat-trigger-text">
+                      {{ selectedTaskCategoryName || 'Select Task Category' }}
+                    </span>
+                    <span class="cat-caret">&#9662;</span>
+                  </button>
 
-     <div class="user-error" *ngIf="recurringForm.get('taskCatId')?.touched && recurringForm.get('taskCatId')?.invalid && !taskCategoryEmployeeError">Task Category is required</div>
-                <div class="user-error" *ngIf="taskCategoryEmployeeError">No employee available for the selected category.</div>
-    </div>
-  </div> -->
+                  <div class="cat-panel" *ngIf="showTaskCategoryDropdown">
+                    <input
+                      id="addRecurringCategorySearchInput"
+                      type="text"
+                      class="cat-search"
+                      placeholder="Search category..."
+                      [value]="categorySearchText"
+                      (input)="categorySearchText = $any($event.target).value"
+                      (keydown.enter)="$event.preventDefault()"
+                      autocomplete="off"
+                    />
 
+                    <div class="cat-list">
+                      <div
+                        class="cat-item"
+                        *ngFor="let category of filteredTaskCategories"
+                        [class.active]="recurringForm.get('taskCatId')?.value === category.taskcategoryId"
+                        (click)="selectTaskCategory(category)"
+                      >
+                        {{ category.name }}
+                      </div>
 
-  <div class="user-form-col">
-  <div class="user-form-group">
-    <label class="user-label">
-      Task Category
-      <span class="required">*</span>
-    </label>
+                      <div class="cat-empty" *ngIf="taskCategories.length === 0">No Task Category available</div>
 
-    <div class="task-category-dropdown">
-      <button
-        type="button"
-        class="user-input user-select cat-trigger"
-        [class.cat-placeholder]="!selectedTaskCategoryName"
-        (click)="toggleTaskCategoryDropdown()"
-      >
-        <span class="cat-trigger-text">{{ selectedTaskCategoryName || 'Select Task Category' }}</span>
-        <span class="cat-caret">&#9662;</span>
-      </button>
+                      <div class="cat-empty" *ngIf="taskCategories.length > 0 && filteredTaskCategories.length === 0">No category found</div>
+                    </div>
+                  </div>
+                </div>
 
-      <div class="cat-panel" *ngIf="showTaskCategoryDropdown">
-        <input
-          id="addRecurringCategorySearchInput"
-          type="text"
-          class="cat-search"
-          placeholder="Search category..."
-          [value]="categorySearchText"
-          (input)="categorySearchText = $any($event.target).value"
-          (keydown.enter)="$event.preventDefault()"
-          autocomplete="off"
-        />
-
-        <div class="cat-list">
-          <ng-container *ngFor="let group of filteredGroupedCategories">
-            <div class="cat-group">{{ group.department }}</div>
-            <div
-              class="cat-item"
-              *ngFor="let category of group.items"
-              [class.active]="recurringForm.get('taskCatId')?.value === category.taskcategoryId"
-              (click)="selectTaskCategory(category)"
-            >
-              {{ category.name }}
+                <div class="user-error" *ngIf="recurringForm.get('taskCatId')?.touched && recurringForm.get('taskCatId')?.invalid">Task Category is required</div>
+              </div>
             </div>
-          </ng-container>
 
-          <div class="cat-empty" *ngIf="taskCategories.length === 0">No Task Category available</div>
-          <div class="cat-empty" *ngIf="taskCategories.length > 0 && filteredGroupedCategories.length === 0">No category found</div>
-        </div>
-      </div>
-    </div>
+            <div class="user-form-col">
+              <div class="user-form-group">
+                <label class="user-label">
+                  Time
+                  <span class="required">*</span>
+                </label>
 
-    <div class="user-error" *ngIf="recurringForm.get('taskCatId')?.touched && recurringForm.get('taskCatId')?.invalid && !taskCategoryEmployeeError">Task Category is required</div>
-    <div class="user-error" *ngIf="taskCategoryEmployeeError">No employee available for the selected category.</div>
-  </div>
-</div>
+                <div class="time-wrap" [class.is-empty]="!recurringForm.get('time')?.value">
+                  <input type="time" class="user-input" formControlName="time" />
+                  <span class="time-placeholder">HH:mm</span>
+                </div>
 
-  <div class="user-form-col">
-    <div class="user-form-group">
-      <label class="user-label">
-        Time
-        <span class="required">*</span>
-      </label>
+                <div class="user-error" *ngIf="recurringForm.get('time')?.touched && recurringForm.get('time')?.invalid">Time is required</div>
+              </div>
+            </div>
 
-        <div class="time-wrap" [class.is-empty]="!recurringForm.get('time')?.value">
-      <input type="time" class="user-input" formControlName="time" />
-      <span class="time-placeholder">HH:mm</span>
-    </div>
-
-      <div class="user-error" *ngIf="recurringForm.get('time')?.touched && recurringForm.get('time')?.invalid">Time is required</div>
-    </div>
-  </div>
-
-  <div class="user-form-col empty-column"></div>
-  <div class="user-form-col empty-column"></div>
-</div>
+            <div class="user-form-col empty-column"></div>
+            <div class="user-form-col empty-column"></div>
+          </div>
 
           <!-- ================= BUTTONS ================= -->
           <div class="user-buttons">
