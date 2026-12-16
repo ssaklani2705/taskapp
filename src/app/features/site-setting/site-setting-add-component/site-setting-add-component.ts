@@ -34,8 +34,8 @@ export class SiteSettingAddComponent implements OnInit {
   selectedClientId = 0;
   readonly accessOptions = [
     { id: 1, label: 'Chairman' },
-    { id: 2, label: 'Security' },
-    { id: 3, label: 'Team' },
+    { id: 2, label: 'Secretary' },
+    { id: 3, label: 'Treasurer' },
   ];
   selectedAccess: number[] = [];
 
@@ -255,7 +255,7 @@ export class SiteSettingAddComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Success',
-            text: res?.message || 'Site setting saved successfully.',
+            text: res?.message || 'Mail to Society Office Bearers saved successfully.',
             timer: 1500,
             showConfirmButton: false,
           });
@@ -265,7 +265,7 @@ export class SiteSettingAddComponent implements OnInit {
           Swal.fire({
             icon: 'error',
             title: 'Error',
-            text: err?.error?.message || 'Unable to save site setting.',
+            text: err?.error?.message || 'Unable to save Mail to Society Office Bearers.',
           });
         },
       });

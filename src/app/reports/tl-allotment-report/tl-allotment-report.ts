@@ -109,7 +109,7 @@ export class TlAllotmentReport implements OnInit {
   }
 
   loadServices(): void {
-    this.dataprovider.getActiveServices().subscribe({
+    this.dataprovider.getActiveServicesForRecurring().subscribe({
       next: (response: any) => {
         const list = Array.isArray(response) ? response : (response?.data ?? []);
         this.serviceList = [...list];
@@ -209,8 +209,47 @@ export class TlAllotmentReport implements OnInit {
     return `Page ${this.currentPage} of ${this.totalPages}, (${startRecord} - ${endRecord} of ${total} record${total > 1 ? 's' : ''})`;
   }
 
+  getClientCount(log: UserClientCount): number {
+    if (log.serviceName?.trim().toLowerCase() === 'crm') {
+      return log.crmClientCount ?? 0;
+    }
+
+    if (log.serviceName?.trim().toLowerCase() === 'accounts') {
+      return log.accClientCount ?? 0;
+    }
+
+    return 0;
+  }
+
   sortColumn: string = '';
   sortDirection: 'asc' | 'desc' = 'asc';
+
+  // columns: {
+  //   key: string;
+  //   label: string;
+  //   sortable: boolean;
+  // }[] = [
+  //   {
+  //     key: 'serviceName',
+  //     label: 'Service Name',
+  //     sortable: true,
+  //   },
+  //   {
+  //     key: 'userName',
+  //     label: 'User Name',
+  //     sortable: true,
+  //   },
+  //   {
+  //     key: 'crmClientCount',
+  //     label: 'CRM Client Count',
+  //     sortable: true,
+  //   },
+  //   {
+  //     key: 'accClientCount',
+  //     label: 'Accounts Client Count',
+  //     sortable: true,
+  //   },
+  // ];
 
   columns: {
     key: string;
@@ -228,16 +267,50 @@ export class TlAllotmentReport implements OnInit {
       sortable: true,
     },
     {
-      key: 'crmClientCount',
-      label: 'CRM Client Count',
-      sortable: true,
-    },
-    {
-      key: 'accClientCount',
-      label: 'Accounts Client Count',
+      key: 'clientCount',
+      label: 'No. of Client',
       sortable: true,
     },
   ];
+
+  // sortData(column: string): void {
+  //   if (!column) {
+  //     return;
+  //   }
+
+  //   if (this.sortColumn === column) {
+  //     this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+  //   } else {
+  //     this.sortColumn = column;
+  //     this.sortDirection = 'asc';
+  //   }
+
+  //   this.paginatedLogs.sort((a: any, b: any) => {
+  //     let valA = a[column];
+  //     let valB = b[column];
+
+  //     valA = valA ?? '';
+  //     valB = valB ?? '';
+
+  //     if (!isNaN(valA) && !isNaN(valB)) {
+  //       valA = Number(valA);
+  //       valB = Number(valB);
+  //     } else {
+  //       valA = valA.toString().toLowerCase();
+  //       valB = valB.toString().toLowerCase();
+  //     }
+
+  //     if (valA < valB) {
+  //       return this.sortDirection === 'asc' ? -1 : 1;
+  //     }
+
+  //     if (valA > valB) {
+  //       return this.sortDirection === 'asc' ? 1 : -1;
+  //     }
+
+  //     return 0;
+  //   });
+  // }
 
   sortData(column: string): void {
     if (!column) {
@@ -251,9 +324,10 @@ export class TlAllotmentReport implements OnInit {
       this.sortDirection = 'asc';
     }
 
-    this.paginatedLogs.sort((a: any, b: any) => {
-      let valA = a[column];
-      let valB = b[column];
+    this.userCounts.sort((a: any, b: any) => {
+      let valA = column === 'clientCount' ? this.getClientCount(a) : a[column];
+
+      let valB = column === 'clientCount' ? this.getClientCount(b) : b[column];
 
       valA = valA ?? '';
       valB = valB ?? '';

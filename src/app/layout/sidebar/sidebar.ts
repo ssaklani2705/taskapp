@@ -243,7 +243,7 @@ export class Sidebar implements OnInit, OnDestroy {
           },
           {
             moduleId: 28,
-            label: 'Email Setting Master',
+            label: 'Mail to Society Office Bearers',
             icon: 'settings',
             route: '/site-setting-index',
           },

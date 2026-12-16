@@ -9,7 +9,10 @@
           <i class="fa-solid" [ngClass]="isPanelVisible ? 'fa-angle-up' : 'fa-angle-down'"></i>
         </a>
       </h4>
-      @if (addPer === 'Y' && loginTypenew !== 1) {
+      <!-- @if (addPer === 'Y' && loginTypenew !== 1) {
+        <button type="button" class="add-button" (click)="addTask()"><span class="plus-icon">+</span> Add New</button>
+      } -->
+        @if (addPer === 'Y') {
         <button type="button" class="add-button" (click)="addTask()"><span class="plus-icon">+</span> Add New</button>
       }
     </div>
@@ -103,7 +106,7 @@
 
                   <div class="list-group list-group-flush team-list">
                     <button type="button" class="list-group-item list-group-item-action" [class.active]="selAddedBy === -1" (click)="selectAddedBy(-1)">--All Assigned To--</button>
-                    <button type="button" class="list-group-item list-group-item-action" [class.active]="selAddedBy === -2" (click)="selectAddedBy(-2)">Self</button>
+                    <!-- <button type="button" class="list-group-item list-group-item-action" [class.active]="selAddedBy === -2" (click)="selectAddedBy(-2)">Self</button> -->
 
                     @for (u of filterUsers(addedByUsers); track u.userId) {
                       <button type="button" class="list-group-item list-group-item-action" [class.active]="selAddedBy === u.userId" (click)="selectAddedBy(u.userId)">{{ u.name }}</button>
@@ -227,6 +230,19 @@
           </div>
         </div>
 
+         <!-- FINANCE -->
+        <div class="col-6 col-md-4 col-xl-2">
+          <!-- <label class="field-label">Finance</label> -->
+          <select class="form-select finance-select" [(ngModel)]="financeType" (ngModelChange)="onFinanceChange($event)">
+            <option [ngValue]="-1">--Select Finance--</option>
+            <option [ngValue]="1">Finance Year</option>
+            <option [ngValue]="2">Quarter-1</option>
+            <option [ngValue]="3">Quarter-2</option>
+            <option [ngValue]="4">Quarter-3</option>
+            <option [ngValue]="5">Quarter-4</option>
+          </select>
+        </div>
+
         <!-- DATES -->
         <div class="col-6 col-md-5 col-xl-2">
           <div class="status-wrapper date-filter-wrapper">
@@ -282,18 +298,7 @@
           </div>
         </div>
 
-        <!-- FINANCE -->
-        <div class="col-6 col-md-4 col-xl-2">
-          <!-- <label class="field-label">Finance</label> -->
-          <select class="form-select finance-select" [(ngModel)]="financeType" (ngModelChange)="onFinanceChange($event)">
-            <option [ngValue]="-1">--Select Finance--</option>
-            <option [ngValue]="1">Finance Year</option>
-            <option [ngValue]="2">Quarter-1</option>
-            <option [ngValue]="3">Quarter-2</option>
-            <option [ngValue]="4">Quarter-3</option>
-            <option [ngValue]="5">Quarter-4</option>
-          </select>
-        </div>
+       
 
         <!-- ACTION BUTTONS -->
         <div class="col-12 col-xl-auto d-flex align-items-center gap-2 filter-action-buttons">
@@ -394,7 +399,7 @@
                   <!-- BUDDY -->
                   <td data-label="Buddy">
                     <div>{{ task.buddyName || '-' }}</div>
-                    @if (canBuddyUser(task) && task.userType !== 2) {
+                    @if (canBuddyUser(task)) {
                       <span class="badge text-bg-primary-subtle text-primary reassign-text" role="button" (click)="openBuddyModal(task)">
                         <i class="fas fa-user-plus me-1"></i>{{ task.buddyId ? 'Change' : 'Add' }}
                       </span>
@@ -416,7 +421,7 @@
                   </td>
 
                   <!-- ASSIGNED TO (frozen) -->
-                  <td data-label="Assigned To">
+                  <!-- <td data-label="Assigned To">
                     @if (canAssignUser(task)) {
                       <span
                         [class.unassigned-user]="task.status === 1 && (!task.assignedToName || task.assignedToName === '0')"
@@ -444,8 +449,25 @@
                     } @else {
                       {{ !task.assignedToName || task.assignedToName === '0' ? 'Not Assigned' : task.assignedToName }}
                     }
-                  </td>
+                  </td> -->
 
+                  <!-- ASSIGNED TO (frozen) -->
+<td data-label="Assigned To">
+  @if (task.assignedToName && task.assignedToName !== '0') {
+    {{ task.assignedToName }}
+    @if (canReassignTask(task)) {
+      <span class="badge text-bg-primary-subtle text-primary reassign-text" role="button" (click)="openAssignUserModal(task)">
+        <i class="fas fa-user-tie me-1"></i>Re-assign
+      </span>
+    }
+  } @else if (task.status === 1 && canAssignUser(task)) {
+    <span class="unassigned-user" role="button" (click)="openAssignUserModal(task)">
+      <i class="fas fa-user-tie me-1"></i>Assign User
+    </span>
+  } @else {
+    Not Assigned
+  }
+</td>
                   <!-- TASK STATUS (frozen) -->
                   <td data-label="Task Status">
                     <ng-container *ngIf="task.assignedToName && task.assignedToName !== '0'; else noStatus">
@@ -817,12 +839,20 @@
 
             <div class="modal-footer">
               <button type="button" class="btn btn-outline-secondary" (click)="closeAssignUserModal()">Close</button>
-              <button
+              <!-- <button
                 type="button"
                 class="btn btn-dark"
                 (click)="assignUser()"
                 [disabled]="
                   !selectedAssignTask?.assignedTo || !selectedAssignTask?.date || !selectedAssignTask?.endDate || (selectedAssignTask?.taskStatus === 1 && !assignRemarks.trim()) || holidayError
+                "
+              > -->
+              <button
+                type="button"
+                class="btn btn-dark"
+                (click)="assignUser()"
+                [disabled]="
+                  !selectedAssignTask?.assignedTo || !selectedAssignTask?.date || !selectedAssignTask?.endDate || ((selectedAssignTask?.taskStatus === 1 || selectedAssignTask?.taskStatus === 3)  && !assignRemarks.trim() ) || holidayError
                 "
               >
                 <i class="fa fa-save me-1"></i>{{ selectedAssignTask?.taskStatus === 1 ? 'Re-assign' : 'Assign' }}

@@ -301,8 +301,11 @@ export class AddIndexComponent implements OnInit {
   // ============================================================
   // SUBMIT
   // ============================================================
-
+isSaving = false;
   onSubmit(form: any): void {
+      if (this.isSaving) {
+        return; // a save is already in progress
+      }
     if (form.invalid || this.pdfError || this.zipError) {
       form.control.markAllAsTouched();
       return;
@@ -312,6 +315,8 @@ export class AddIndexComponent implements OnInit {
       Swal.fire('Please wait', 'Checking employee availability for the selected category...', 'info');
       return;
     }
+
+    
 
     this.task.addedBy = this.userId ? Number(this.userId) : null;
 
@@ -365,6 +370,7 @@ export class AddIndexComponent implements OnInit {
     if (this.zipFile) {
       formData.append('fileName2', this.zipFile);
     }
+    this.isSaving = true;
 
     this.dataprovider.saveTask(formData).subscribe({
       next: (response: any) => {
@@ -372,10 +378,12 @@ export class AddIndexComponent implements OnInit {
           Swal.fire('Success', response.message, 'success');
           this.backToIndexPage();
         } else {
+           this.isSaving = false;
           Swal.fire('Error', response?.message || 'Unable to save task.', 'error');
         }
       },
       error: (error: any) => {
+        this.isSaving = false;
         console.error('Error saving task:', error);
         Swal.fire('Error', error?.error?.message || 'Something went wrong.', 'error');
       },

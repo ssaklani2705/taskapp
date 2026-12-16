@@ -115,9 +115,9 @@ export class ViewIndex implements OnInit {
   getUserTypeLabel(userType: number | string | null | undefined): string {
   switch (Number(userType)) {
     case 1:
-      return 'Employee';
+      return 'Internal';
     case 2:
-      return 'Manager';
+      return 'External';
     default:
       return '-';
   }

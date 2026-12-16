@@ -231,9 +231,12 @@ export class TaskIndex implements OnInit {
       const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
       this.loginTypenew = Number(sub.loginType ?? 0);
       // Director, TL and Executive never get admin view on the task screen
-      if (this.loginTypenew >= 2) {
-        this.isAdmin = 'N';
-      }
+      // if (this.loginTypenew >= 2) {
+      //   this.isAdmin = 'N';
+      // }
+      if (this.isAdmin !== 'Y' && this.loginTypenew >= 2) {
+  this.isAdmin = 'N';
+}
 
       this.dids = (sub.dids || []).map(Number);
       this.tlids = (sub.tlids || []).map(Number);
@@ -2455,11 +2458,11 @@ export class TaskIndex implements OnInit {
   // 2 = Assignee Closure, 4 = Assignee Re-Closure, 5 = Assignor Closure
   private readonly buddyLockedStatuses = [2, 4, 5];
 
-  canBuddyUser(task: any): boolean {
-    const isOwnBuddy = Number(task.buddyId) === Number(this.userId);
-    const isClosed = this.buddyLockedStatuses.includes(Number(task.taskStatus));
-    return !isOwnBuddy && !isClosed;
-  }
+  // canBuddyUser(task: any): boolean {
+  //   const isOwnBuddy = Number(task.buddyId) === Number(this.userId);
+  //   const isClosed = this.buddyLockedStatuses.includes(Number(task.taskStatus));
+  //   return !isOwnBuddy && !isClosed;
+  // }
 
   getSortIcon(column: string): string {
     if (this.sortColumn !== column) return 'fa-sort';
@@ -2489,4 +2492,64 @@ export class TaskIndex implements OnInit {
       assignedByMe: this.selectedAssignmentFilter === 2 ? uid : 0,
     };
   }
+
+  //New added
+// Admin, Assigned By, or a reporting person of the assignee
+private isAdminAssignorOrReporting(task: any): boolean {
+  const isAssignor = Number(task.addedBy) === Number(this.userId);
+  const isReportingPerson = this.teamIds.includes(Number(task.assignedTo));
+
+  return this.isAdmin === 'Y' || isAssignor || isReportingPerson;
+}
+
+// Re-assign: Admin, Assigned By, Reporting Person, Assigned To
+canReassignTask(task: any): boolean {
+  const isAssigned = !!task.assignedToName && task.assignedToName !== '0';
+  const isOpen = Number(task.status) === 1 &&
+                 [1, 3].includes(Number(task.taskStatus));
+
+  if (!isAssigned || !isOpen || Number(task.taskCategoryId) === 1) {
+    return false;
+  }
+
+  // Admin can reassign userType 2 tasks also
+  if (this.isAdmin === 'Y') {
+    return true;
+  }
+
+  // Non-admin restriction
+  if (Number(task.userType) === 2) {
+    return false;
+  }
+
+  const isAssignee = Number(task.assignedTo) === Number(this.userId);
+
+  return this.canAssignUser(task) &&
+         (isAssignee || this.isAdminAssignorOrReporting(task));
+}
+
+// Add / Change buddy: Admin, Assigned By, Reporting Person
+canBuddyUser(task: any): boolean {
+  if (Number(task.status) !== 1) {
+    return false;
+  }
+
+  // Do not allow Buddy changes after closure
+  if (this.buddyLockedStatuses.includes(Number(task.taskStatus))) {
+    return false;
+  }
+
+  // Admin can manage Buddy even for userType 2 tasks
+  if (this.isAdmin === 'Y') {
+    return true;
+  }
+
+  const isOwnBuddy = Number(task.buddyId) === Number(this.userId);
+
+  if (Number(task.userType) === 2 || isOwnBuddy) {
+    return false;
+  }
+
+  return this.isAdminAssignorOrReporting(task);
+}
 }

@@ -833,17 +833,31 @@ export class DataProviderService {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/taskcategory/active`);
   }
 
-  getActiveTaskCategoriesForRecurring(userId: any, isAdmin: any, loginType: any, isHod: any, clientId: any,recurringGst: any) {
-    return this.http.get<any>(`${environment.apiBaseUrl}admin/taskcategory/recurring/active`, {
-      params: {
-        userId: userId,
-        isAdmin: isAdmin,
-        loginType: loginType,
-        isHod: isHod,
-        clientId: clientId,
-        recurringGst: String(recurringGst),//New
-      },
-    });
+  // getActiveTaskCategoriesForRecurring(userId: any, isAdmin: any, loginType: any, isHod: any, clientId: any,recurringGst: any) {
+  //   return this.http.get<any>(`${environment.apiBaseUrl}admin/taskcategory/recurring/active`, {
+  //     params: {
+  //       userId: userId,
+  //       isAdmin: isAdmin,
+  //       loginType: loginType,
+  //       isHod: isHod,
+  //       clientId: clientId,
+  //       recurringGst: String(recurringGst),//New
+  //     },
+  //   });
+  // }
+
+   getActiveTaskCategoriesForRecurring(userId: any, isAdmin: any, loginType: any, isHod: any, clientId: any, recurringGst: boolean = false) {
+    const params: any = {
+      userId: userId,
+      isAdmin: isAdmin || 'N',
+      loginType: loginType || 'other',
+      isHod: isHod || 'N',
+      recurringGst: String(recurringGst),
+    };
+    if (clientId !== null && clientId !== undefined && Number(clientId) > 0) {
+      params.clientId = clientId;
+    }
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/taskcategory/recurring/active`, { params });
   }
 
   getActiveTaskCategoriesForGeneric(userId: any, isAdmin: any, loginType: any, isHod: any) {
@@ -1731,5 +1745,9 @@ export class DataProviderService {
         tlId: tlId.toString(),
       },
     });
+  }
+
+  getActiveServicesForRecurring(): Observable<ApiResponse<Service[]>> {
+    return this.http.get<ApiResponse<Service[]>>(`${environment.apiBaseUrl}admin/service/activeRecurring`);
   }
 }

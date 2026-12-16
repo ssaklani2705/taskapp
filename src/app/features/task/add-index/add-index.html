@@ -288,12 +288,19 @@
         </div>
 
         <!-- BUTTONS -->
-        <div class="user-buttons">
+        <!-- <div class="user-buttons">
           <button type="button" class="user-reset-btn" (click)="onReset()">Reset</button>
           <button type="submit" class="user-submit-btn" [disabled]="taskForm.invalid || pdfError || zipError || holidayError">
             {{ isEditMode ? 'Update' : 'Submit' }}
           </button>
-        </div>
+        </div> -->
+        <div class="user-buttons">
+  <button type="button" class="user-reset-btn" (click)="onReset()" [disabled]="isSaving">Reset</button>
+  <button type="submit" class="user-submit-btn"
+          [disabled]="taskForm.invalid || pdfError || zipError || holidayError || isSaving">
+    {{ isSaving ? 'Saving...' : (isEditMode ? 'Update' : 'Submit') }}
+  </button>
+</div>
       </form>
     </div>
   </div>
