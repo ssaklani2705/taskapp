@@ -34,7 +34,7 @@ export class SiteSettingAddComponent implements OnInit {
   selectedClientId = 0;
   readonly accessOptions = [
     { id: 1, label: 'Chairman' },
-    { id: 2, label: 'Security' },
+    { id: 2, label: 'Secretary' },
     { id: 3, label: 'Treasurer' },
   ];
   selectedAccess: number[] = [];
