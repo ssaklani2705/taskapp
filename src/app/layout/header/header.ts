@@ -28,13 +28,15 @@ export class Header implements OnInit {
   designationName: string = '';
   isAdmin: string = 'N';
   isHod: string = 'N';
-  emailId:string =''
+  emailId: string = '';
 
   showProfileMenu: boolean = false;
   showProfileModal: boolean = false;
 
   clientAssignmentMessage: string = '';
   userId: any;
+  departmentName: string = '';
+
   constructor(
     private router: Router,
     private loginService: LoginService,
@@ -48,7 +50,7 @@ export class Header implements OnInit {
   @Output()
   menuToggle = new EventEmitter<void>();
 
-private readonly tabSync = inject(TabSyncService);
+  private readonly tabSync = inject(TabSyncService);
   // username: string = '';
   // showProfileMenu: boolean = false;
 
@@ -64,6 +66,7 @@ private readonly tabSync = inject(TabSyncService);
     this.isAdmin = sessionStorage.getItem('isAdmin') || 'N';
     this.isHod = sessionStorage.getItem('isHod') || 'N';
     this.userId = sessionStorage.getItem('userId');
+    this.departmentName = sessionStorage.getItem('departmentName') || '';
 
     this.changePasswordForm = this.fb.group(
       {
@@ -117,21 +120,24 @@ private readonly tabSync = inject(TabSyncService);
   }
 
   onLogout(): void {
-  if (!isPlatformBrowser(this.platformId)) return;
+    if (!isPlatformBrowser(this.platformId)) return;
 
-  const redirectUrl = sessionStorage.getItem('loginType') === 'manager' ? '/manager-login' : '/login';
+    const redirectUrl = sessionStorage.getItem('loginType') === 'manager' ? '/manager-login' : '/login';
 
-  const finish = () => {
-    this.loginService.clearSession();
-    this.tabSync.announceLogout();          // logs out the other tabs too
-    this.router.navigate([redirectUrl]);
-  };
+    const finish = () => {
+      this.loginService.clearSession();
+      this.tabSync.announceLogout(); // logs out the other tabs too
+      this.router.navigate([redirectUrl]);
+    };
 
-  const logoutRequest = this.loginService.logout();
-  if (!logoutRequest) { finish(); return; }
+    const logoutRequest = this.loginService.logout();
+    if (!logoutRequest) {
+      finish();
+      return;
+    }
 
-  logoutRequest.subscribe({ next: finish, error: finish });
-}
+    logoutRequest.subscribe({ next: finish, error: finish });
+  }
 
   // onLogout(): void {
   //   if (!isPlatformBrowser(this.platformId)) {
@@ -295,7 +301,7 @@ private readonly tabSync = inject(TabSyncService);
   }
 
   onUserManualClick(): void {
-  this.showProfileMenu = false;
-  window.open('assets/docs/Society123_Task_App_User_Manual.pdf', '_blank', 'noopener');
-}
+    this.showProfileMenu = false;
+    window.open('assets/docs/Society123_Task_App_User_Manual.pdf', '_blank', 'noopener');
+  }
 }
