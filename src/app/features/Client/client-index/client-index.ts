@@ -882,12 +882,12 @@ export class ClientIndex {
             const row: any = {
               // 1. Basic Details
               'Sr. No.': index + 1,
-              'Plan*': client.planName || '',
-              'Start Date (DD-MM-YYYY)*': client.startDate || '',
+              'Plan': client.planName || '',
+              'Start Date (DD-MM-YYYY)': client.startDate || '',
 
               // 2. Available Services
-              'CRM Applicable (Yes/No)*': Number(client.crmFlag) === 1 ? 'Yes' : 'No',
-              'Accounts Applicable (Yes/No)*': Number(client.accountsFlag) === 1 ? 'Yes' : 'No',
+              'CRM Applicable (Yes/No)': Number(client.crmFlag) === 1 ? 'Yes' : 'No',
+              'Accounts Applicable (Yes/No)': Number(client.accountsFlag) === 1 ? 'Yes' : 'No',
 
               // 3. CRM & Accounts Team Details
               'CRM - TL': client.crmTlName || '',
@@ -896,21 +896,21 @@ export class ClientIndex {
               'Accounts Executive': client.accExecutiveName || '',
 
               // 4. Client Details
-              'Client Name*': client.name || '',
-              'Client Code (Tally)*': client.code || '',
-              'TDS Applicable (Yes/No)*': Number(client.taxFlag) === 1 ? 'Yes' : 'No',
-              'PAN*': client.pan || '',
-              'GST Applicable (Yes/No)*': Number(client.gstFlag) === 1 ? 'Yes' : 'No',
+              'Client Name': client.name || '',
+              'Client Code (Tally)': client.code || '',
+              'TDS Applicable (Yes/No)': Number(client.taxFlag) === 1 ? 'Yes' : 'No',
+              'PAN': client.pan || '',
+              'GST Applicable (Yes/No)': Number(client.gstFlag) === 1 ? 'Yes' : 'No',
               'GST Number': client.gstNo || '',
-              'TAN*': client.tan || '',
+              'TAN': client.tan || '',
 
               // 5. Address Details
-              'Address Line 1*': client.addressLine1 || '',
+              'Address Line 1': client.addressLine1 || '',
               'Address Line 2': client.addressLine2 || '',
-              'City*': client.city || '',
-              'State*': client.stateName || '',
-              'Location*': client.location || '',
-              'Pincode*': client.pincode || '',
+              'City': client.city || '',
+              'State': client.stateName || '',
+              'Location': client.location || '',
+              'Pincode': client.pincode || '',
 
               // 6. Contact Details
               'Society Contact Person Name': client.contactName || '',

@@ -523,7 +523,11 @@ export class TaskIndex implements OnInit {
             return;
           }
           const id = Number(u.userId);
-          this.usersById.set(id, { userId: id, name: (u.name || '').trim() || `User ${id}` });
+          // this.usersById.set(id, { userId: id, name: (u.name || '').trim() || `User ${id}` });
+          const name = (u.name || '').trim();
+if (name) {
+  this.usersById.set(id, { userId: id, name });
+}
           if (u.reportingId != null) {
             const parent = Number(u.reportingId);
             const list = this.childrenOf.get(parent) || [];
@@ -1653,7 +1657,7 @@ export class TaskIndex implements OnInit {
   showStatusDropdown = false;
 
   taskStatusOptions: { id: string; label: string }[] = [
-    { id: '0', label: 'Unassigned' },
+    // { id: '0', label: 'Unassigned' },
     { id: '1', label: 'Assigned' },
     { id: '2', label: 'Assignee Closure' },
     { id: '3', label: 'Re-Open' },
@@ -2503,50 +2507,86 @@ private isAdminAssignorOrReporting(task: any): boolean {
 }
 
 // Re-assign: Admin, Assigned By, Reporting Person, Assigned To
+// canReassignTask(task: any): boolean {
+//   const isAssigned = !!task.assignedToName && task.assignedToName !== '0';
+//   const isOpen = Number(task.status) === 1 &&
+//                  [1, 3].includes(Number(task.taskStatus));
+
+//   if (!isAssigned || !isOpen || Number(task.taskCategoryId) === 1) {
+//     return false;
+//   }
+
+//   // Admin can reassign userType 2 tasks also
+//   // if (this.isAdmin === 'Y') {
+//   //   return true;
+//   // }
+//    // Admin and task creator can always reassign (userType 2 tasks also)
+//   if (this.isAdmin === 'Y' || Number(task.addedBy) === Number(this.userId) ||  Number(task.buddyId) === Number(this.userId)) {
+//     return true;
+//   }
+
+//   // Non-admin restriction
+//   if (Number(task.userType) === 2) {
+//     return false;
+//   }
+
+//   const isAssignee = Number(task.assignedTo) === Number(this.userId);
+// // alert(isAssignee);
+//   return this.canAssignUser(task) &&
+//          (isAssignee || this.isAdminAssignorOrReporting(task));
+// }
+
+// Add / Change buddy: Admin, Assigned By, Reporting Person
+// canBuddyUser(task: any): boolean {
+//   if (Number(task.status) !== 1) {
+//     return false;
+//   }
+
+//   // Do not allow Buddy changes after closure
+//   if (this.buddyLockedStatuses.includes(Number(task.taskStatus))) {
+//     return false;
+//   }
+
+//   // Admin can manage Buddy even for userType 2 tasks
+//   // if (this.isAdmin === 'Y') {
+//   //   return true;
+//   // }
+
+//    // Admin and task creator can always reassign (userType 2 tasks also)
+//   if (this.isAdmin === 'Y' || Number(task.addedBy) === Number(this.userId) || Number(task.buddyId) === Number(this.userId)) {
+//     return true;
+//   }
+
+//   const isOwnBuddy = Number(task.buddyId) === Number(this.userId);
+
+//   if (Number(task.userType) === 2 || isOwnBuddy) {
+//     return false;
+//   }
+
+//   return this.isAdminAssignorOrReporting(task);
+// }
+
+
+// Re-assign: Admin, Assigned By, Assigned To, Reporting Person
 canReassignTask(task: any): boolean {
   const isAssigned = !!task.assignedToName && task.assignedToName !== '0';
-  const isOpen = Number(task.status) === 1 &&
-                 [1, 3].includes(Number(task.taskStatus));
+  const isOpen = Number(task.status) === 1 && [1, 3].includes(Number(task.taskStatus));
 
   if (!isAssigned || !isOpen || Number(task.taskCategoryId) === 1) {
     return false;
   }
 
-  // Admin can reassign userType 2 tasks also
-  if (this.isAdmin === 'Y') {
+  if (this.isAdminAssignorOrReporting(task)) {
     return true;
   }
 
-  // Non-admin restriction
-  if (Number(task.userType) === 2) {
-    return false;
-  }
-
-  const isAssignee = Number(task.assignedTo) === Number(this.userId);
-
-  return this.canAssignUser(task) &&
-         (isAssignee || this.isAdminAssignorOrReporting(task));
+  // Assignee: not allowed for userType 2 tasks (your existing restriction)
+  return Number(task.assignedTo) === Number(this.userId) && Number(task.userType) !== 2;
 }
 
 // Add / Change buddy: Admin, Assigned By, Reporting Person
 canBuddyUser(task: any): boolean {
-  if (Number(task.status) !== 1) {
-    return false;
-  }
-
-  // Do not allow Buddy changes after closure
-  if (this.buddyLockedStatuses.includes(Number(task.taskStatus))) {
-    return false;
-  }
-
-  // Admin can manage Buddy even for userType 2 tasks
-  if (this.isAdmin === 'Y') {
-    return true;
-  }
-
-  const isOwnBuddy = Number(task.buddyId) === Number(this.userId);
-
-  if (Number(task.userType) === 2 || isOwnBuddy) {
+  if (Number(task.status) !== 1 || this.buddyLockedStatuses.includes(Number(task.taskStatus))) {
     return false;
   }
 

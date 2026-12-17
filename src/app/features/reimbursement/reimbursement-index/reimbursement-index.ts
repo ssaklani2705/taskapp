@@ -156,7 +156,7 @@ export class ReimbursementIndex implements OnInit {
             userId: Number(u.userId),
             name: (u.name || '').trim() || `User ${u.userId}`,
           }))
-          .sort((a, b) => a.name.localeCompare(b.name));
+          // .sort((a, b) => a.name.localeCompare(b.name));
       },
       error: (err) => {
         console.error('Failed to load team users', err);
@@ -466,7 +466,7 @@ export class ReimbursementIndex implements OnInit {
             userId: Number(u.userId),
             name: ((u.firstName ?? u.name) || '').trim() || `User ${u.userId}`,
           }))
-          .sort((a, b) => a.name.localeCompare(b.name));
+          // .sort((a, b) => a.name.localeCompare(b.name));
       },
       error: (err) => {
         console.error('Failed to load users', err);

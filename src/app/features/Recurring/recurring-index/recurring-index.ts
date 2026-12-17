@@ -80,6 +80,8 @@ export class RecurringIndex {
   selectedTaskCatId = 0;
   selectedPriority = 0;
 
+  designationId: number = 0;
+
   clients: any[] = [];
   taskCategories: TaskCategory[] = [];
 
@@ -98,6 +100,7 @@ export class RecurringIndex {
     this.sessionService.clearOtherSessions(this.filterKey);
     this.isAdmin = sessionStorage.getItem('isAdmin');
     this.loginType = sessionStorage.getItem('loginType') || 'other';
+    this.designationId = Number(sessionStorage.getItem('designationId') || 0);
 
     if (isPlatformBrowser(this.platformId)) {
       const storedUserId = sessionStorage.getItem('userId');
@@ -828,4 +831,8 @@ export class RecurringIndex {
     this.categorySearchText = '';
     this.onFilterChange();
   }
+
+  get canAddRecurring(): boolean {
+  return this.addPer === 'Y' && ![1, 2].includes(this.designationId);
+}
 }

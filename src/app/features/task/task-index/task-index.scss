@@ -1193,12 +1193,89 @@ $col-widths: 95px, 180px, 150px, 120px, 120px, 160px, 130px, 100px, 100px, 100px
 }
 
 /* add at the bottom of task-index.scss */
+// .team-panel {
+//   z-index: 1050;
+//   min-width: 220px;
+// }
+
+// .team-list {
+//   max-height: 240px;
+//   overflow-y: auto;
+// }
+/* ===== Assigned To / TL / Executives dropdowns (same look as Task Category) ===== */
 .team-panel {
-  z-index: 1050;
+  top: 100%;
+  left: 0;
+  width: 100%;
   min-width: 220px;
+  max-width: calc(100vw - 40px);
+  z-index: 9999;
+  background: #fff;
+  border: 1px solid #cfd8e3;
+  border-radius: 4px;
+  box-shadow: 0 5px 15px rgba(25, 52, 90, 0.12) !important;
 }
 
 .team-list {
-  max-height: 240px;
+  max-height: 280px;
   overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #c7d0db;
+    border-radius: 3px;
+  }
+
+  .list-group-item {
+    font-size: 13px;
+    color: var(--text);
+    background: #fff;
+    border-color: var(--border-light);
+    cursor: pointer;
+  }
+
+  .list-group-item-action:hover,
+  label.list-group-item:hover {
+    background: var(--table-hover);
+    color: var(--primary-blue-dark);
+  }
+
+  /* replaces Bootstrap's solid blue selected row */
+  .list-group-item.active,
+  .list-group-item.active:hover {
+    background: var(--primary-blue-light);
+    color: var(--navy);
+    font-weight: 600;
+    border-color: transparent;
+  }
+
+  .list-group-item:focus-visible {
+    outline: 2px solid var(--primary-blue);
+    outline-offset: -2px;
+  }
+
+  /* Executives checkboxes */
+  .form-check-input {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+
+    &:checked {
+      background-color: var(--navy);
+      border-color: var(--navy);
+    }
+  }
+
+  /* highlight ticked executives like a selected row */
+  label.list-group-item:has(input:checked) {
+    background: var(--primary-blue-light);
+    color: var(--navy);
+    font-weight: 600;
+  }
 }

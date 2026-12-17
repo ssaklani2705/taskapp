@@ -190,6 +190,7 @@ export class MyTeam implements OnInit {
           this.viewPer = parsed.viewPer ?? 'N';
           this.approvePer = parsed.approvePer ?? 'N';
           this.adminApprovePer = parsed.adminApprovePer ?? 'N';
+          this.exportExcel = parsed.exportExcel ?? 'N';
         } catch (error) {
           console.error('Error parsing selectedModuleDetail:', error);
         }

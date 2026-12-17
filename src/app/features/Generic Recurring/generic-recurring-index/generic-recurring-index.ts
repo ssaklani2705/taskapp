@@ -89,11 +89,12 @@ export class GenericRecurringIndex {
   loginType = '';
   isAdmin: any;
    isHod = '';
-
+designationId: number = 0;
   ngOnInit(): void {
     this.sessionService.clearOtherSessions(this.filterKey);
     this.isAdmin = sessionStorage.getItem('isAdmin');
     this.loginType = sessionStorage.getItem('loginType') || 'other';
+    this.designationId = Number(sessionStorage.getItem('designationId') || 0);
 
     if (isPlatformBrowser(this.platformId)) {
       const storedUserId = sessionStorage.getItem('userId');
@@ -869,4 +870,7 @@ private loadTaskCategories(): void {
       items: [...items].sort((a, b) => asc(a.name || '', b.name || '')),
     })).sort((a, b) => asc(a.department, b.department));
   }
+  get canAddRecurring(): boolean {
+  return this.addPer === 'Y' && ![1, 2].includes(this.designationId);
+}
 }

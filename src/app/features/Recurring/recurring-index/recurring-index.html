@@ -14,7 +14,7 @@
       </div>
 
       <div class="header-action">
-        @if (addPer === 'Y') {
+        @if (canAddRecurring) {
           <button type="button" class="add-button" (click)="addRecurring()">
             <span class="plus-icon">+</span>
             Add New

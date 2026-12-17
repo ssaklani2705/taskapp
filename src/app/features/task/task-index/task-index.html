@@ -9,12 +9,10 @@
           <i class="fa-solid" [ngClass]="isPanelVisible ? 'fa-angle-up' : 'fa-angle-down'"></i>
         </a>
       </h4>
-      <!-- @if (addPer === 'Y' && loginTypenew !== 1) {
-        <button type="button" class="add-button" (click)="addTask()"><span class="plus-icon">+</span> Add New</button>
-      } -->
-        @if (addPer === 'Y') {
+      @if (addPer === 'Y' && loginTypenew !== 1) {
         <button type="button" class="add-button" (click)="addTask()"><span class="plus-icon">+</span> Add New</button>
       }
+      
     </div>
 
     <!-- SEARCH PANEL -->
@@ -394,7 +392,7 @@
                   </td>
 
                   <td data-label="Category">{{ task.taskCategoryName || '-' }}</td>
-                  <td data-label="Assigned By">{{ task.assignedbyName || '-' }}</td>
+                  <td data-label="Assigned By">{{ task.assignedbyName || 'System' }}</td>
 
                   <!-- BUDDY -->
                   <td data-label="Buddy">
