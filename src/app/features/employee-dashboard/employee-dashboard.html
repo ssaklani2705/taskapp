@@ -1,5 +1,4 @@
-<main class="page-shell"> 
-
+<main class="page-shell">
   <!--CHanged by kaushal panchal -->
   <section class="workspace-card">
     <header class="workspace-header">
@@ -30,43 +29,43 @@
       </div>
     </header>
 
-   @if (clientSummary(); as summary) {
-  <section class="summary-grid">
-    <mat-card class="stat-card summary-clients">
-      <div class="stat-icon"><mat-icon>apartment</mat-icon></div>
-      <div class="stat-content">
-        <div class="stat-label">Total Clients</div>
-        <div class="stat-value">{{ summary.totalClients | number }}</div>
-      </div>
-    </mat-card>
+    @if (clientSummary(); as summary) {
+      <section class="summary-grid">
+        <mat-card class="stat-card summary-clients">
+          <div class="stat-icon"><mat-icon>apartment</mat-icon></div>
+          <div class="stat-content">
+            <div class="stat-label">Total Clients</div>
+            <div class="stat-value">{{ summary.totalClients | number }}</div>
+          </div>
+        </mat-card>
 
-    <mat-card class="stat-card summary-members">
-      <div class="stat-icon"><mat-icon>groups</mat-icon></div>
-      <div class="stat-content">
-        <div class="stat-label">Total Members</div>
-        <div class="stat-value">{{ summary.totalMembers | number }}</div>
-      </div>
-    </mat-card>
+        <mat-card class="stat-card summary-members">
+          <div class="stat-icon"><mat-icon>groups</mat-icon></div>
+          <div class="stat-content">
+            <div class="stat-label">Total Members</div>
+            <div class="stat-value">{{ summary.totalMembers | number }}</div>
+          </div>
+        </mat-card>
 
-    <mat-card class="stat-card summary-outstanding" [class.clickable]="summary.outstandingList.length > 0" (click)="openOutstandingModal()">
-      <div class="stat-icon"><mat-icon>currency_rupee</mat-icon></div>
-      <div class="stat-content">
-        <div class="stat-label">Total Outstanding</div>
-        <div class="stat-value">₹{{ summary.totalOutstanding | number: '1.2-2' : 'en-IN' }}</div>
-      </div>
-      <div class="stat-arrow"><mat-icon>chevron_right</mat-icon></div>
-    </mat-card>
+        <mat-card class="stat-card summary-outstanding" [class.clickable]="summary.outstandingList.length > 0" (click)="openOutstandingModal()">
+          <div class="stat-icon"><mat-icon>currency_rupee</mat-icon></div>
+          <div class="stat-content">
+            <div class="stat-label">Total Outstanding</div>
+            <div class="stat-value">₹{{ summary.totalOutstanding | number: '1.2-2' : 'en-IN' }}</div>
+          </div>
+          <div class="stat-arrow"><mat-icon>chevron_right</mat-icon></div>
+        </mat-card>
 
-    <mat-card class="stat-card summary-election" [class.clickable]="summary.elections.length > 0" (click)="openElectionModal()">
-      <div class="stat-icon"><mat-icon>how_to_vote</mat-icon></div>
-      <div class="stat-content">
-        <div class="stat-label">Election Pending: {{ summary.electionMonth }}</div>
-        <div class="stat-value">{{ summary.elections.length }}</div>
-      </div>
-      <div class="stat-arrow"><mat-icon>chevron_right</mat-icon></div>
-    </mat-card>
-  </section>
-}
+        <mat-card class="stat-card summary-election" [class.clickable]="summary.elections.length > 0" (click)="openElectionModal()">
+          <div class="stat-icon"><mat-icon>how_to_vote</mat-icon></div>
+          <div class="stat-content">
+            <div class="stat-label">Election Pending: {{ summary.electionMonth }}</div>
+            <div class="stat-value">{{ summary.elections.length }}</div>
+          </div>
+          <div class="stat-arrow"><mat-icon>chevron_right</mat-icon></div>
+        </mat-card>
+      </section>
+    }
 
     <section class="stats-grid">
       @for (stat of stats(); track stat.label) {
@@ -167,6 +166,17 @@
                           <span class="task-label"> ASSIGNED TO </span>
                           <span class="task-value">
                             {{ task.assignedToName || 'Not Assigned' }}
+                          </span>
+                        </div>
+                      </div>
+                      <div class="task-info-row">
+                        <div class="info-icon">
+                          <mat-icon> people </mat-icon>
+                        </div>
+                        <div class="task-info-content">
+                          <span class="task-label"> BUDDY </span>
+                          <span class="task-value">
+                            {{ task.buddyName || '-' }}
                           </span>
                         </div>
                       </div>
@@ -279,7 +289,6 @@
   </section>
 </main>
 
-
 @if (showElectionModal()) {
   <div class="modal-backdrop-custom" (click)="closeElectionModal()">
     <div class="election-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
@@ -312,7 +321,6 @@
   </div>
 }
 
-
 @if (showOutstandingModal()) {
   <div class="modal-backdrop-custom" (click)="closeOutstandingModal()">
     <div class="election-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
@@ -343,7 +351,9 @@
             <tr>
               <td></td>
               <td><strong>Total</strong></td>
-              <td class="amount"><strong>{{ clientSummary()?.totalOutstanding | number: '1.2-2' : 'en-IN' }}</strong></td>
+              <td class="amount">
+                <strong>{{ clientSummary()?.totalOutstanding | number: '1.2-2' : 'en-IN' }}</strong>
+              </td>
             </tr>
           </tfoot>
         </table>

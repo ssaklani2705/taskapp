@@ -79,6 +79,8 @@ interface ApiTask {
 
   assignedByUser: string;
 
+  buddyName: string | null;
+
   taskStatus: any;
 }
 
@@ -117,6 +119,7 @@ interface Task {
   progress?: number;
   taskStatusLabel: string;
   taskStatusClass: string;
+  buddyName: string;
 }
 
 interface TaskColumn {
@@ -145,7 +148,6 @@ export interface TaskFilterState {
 
   clientId?: number | null;
 
-
   fromDate: string | null;
   toDate: string | null;
 
@@ -169,7 +171,6 @@ export class EmployeeDashboard implements OnInit {
   readonly todayTasks = signal(0);
 
   readonly employeeName = signal('Anil Kumar');
-
 
   readonly checkedInTime = signal('09:02');
 
@@ -203,8 +204,7 @@ export class EmployeeDashboard implements OnInit {
   ngOnInit(): void {
     this.username = sessionStorage.getItem('username') || 'Society 123';
     this.designationName = sessionStorage.getItem('designationName')?.trim() || '-';
- this.designationId = Number(sessionStorage.getItem('designationId')) || null; // add this
-
+    this.designationId = Number(sessionStorage.getItem('designationId')) || null; // add this
 
     this.isAdmin = sessionStorage.getItem('isAdmin');
 
@@ -217,7 +217,6 @@ export class EmployeeDashboard implements OnInit {
     this.loadDashboard();
     this.loadClientSummary();
   }
-
 
   loadDashboard(): void {
     const userId = Number(sessionStorage.getItem('userId')) || 1;
@@ -297,10 +296,8 @@ export class EmployeeDashboard implements OnInit {
     });
   }
 
-
   private mapTasks(tasks: ApiTask[], category: 'todo' | 'progress' | 'done'): Task[] {
     return tasks.map((task) => {
-  
       if (category === 'done') {
         return {
           title: task.title,
@@ -311,6 +308,7 @@ export class EmployeeDashboard implements OnInit {
 
           assignedToName: task.assignedUser || '',
           assignedByUser: task.assignedByUser || '',
+          buddyName: task.buddyName || '',
 
           startDay: this.formatDate(task.date),
 
@@ -322,7 +320,6 @@ export class EmployeeDashboard implements OnInit {
         };
       }
 
-    
       if (category === 'progress') {
         return {
           title: task.title,
@@ -333,6 +330,7 @@ export class EmployeeDashboard implements OnInit {
 
           assignedToName: task.assignedUser || '',
           assignedByUser: task.assignedByUser || '',
+          buddyName: task.buddyName || '',
 
           startDay: this.formatDate(task.date),
 
@@ -356,6 +354,7 @@ export class EmployeeDashboard implements OnInit {
 
         assignedToName: task.assignedUser || '',
         assignedByUser: task.assignedByUser || '',
+        buddyName: task.buddyName || '',
 
         startDay: this.formatDate(task.date),
 
@@ -368,7 +367,6 @@ export class EmployeeDashboard implements OnInit {
       };
     });
   }
-
 
   private getPriorityType(priority: string): 'high' | 'medium' | 'low' {
     const normalized = (priority || '').toString().trim().toUpperCase();
@@ -396,7 +394,6 @@ export class EmployeeDashboard implements OnInit {
     }
   }
 
-
   private formatPriority(priority: string): string {
     if (!priority) {
       return '';
@@ -404,7 +401,6 @@ export class EmployeeDashboard implements OnInit {
 
     return priority.charAt(0).toUpperCase() + priority.slice(1).toLowerCase();
   }
-
 
   private formatDate(date: string): string {
     if (!date) {
@@ -427,7 +423,6 @@ export class EmployeeDashboard implements OnInit {
     });
   }
 
-
   checkIn(): void {
     console.log(`Checked in at ${this.checkedInTime()}`);
   }
@@ -436,7 +431,6 @@ export class EmployeeDashboard implements OnInit {
     console.log('Helpdesk ticket requested');
   }
 
-  
   applyLeave(): void {
     console.log('Leave application opened');
   }
@@ -468,7 +462,6 @@ export class EmployeeDashboard implements OnInit {
 
     const lastName = parts[parts.length - 1];
 
- 
     if (parts.length === 2) {
       return `${parts[0].charAt(0).toUpperCase()}. ${lastName}`;
     }
@@ -656,56 +649,54 @@ export class EmployeeDashboard implements OnInit {
   }
 
   //New Changes for Client Summary
-readonly clientSummary = signal<ClientSummary | null>(null);
-readonly showElectionModal = signal(false);
+  readonly clientSummary = signal<ClientSummary | null>(null);
+  readonly showElectionModal = signal(false);
 
-// private canViewSummary(): boolean {
-//   const designation = String(this.designationName || '').trim().toUpperCase();
-//   return this.isAdmin === 'Y' || ['CGM', 'DIRECTOR'].includes(designation);
-// }
+  // private canViewSummary(): boolean {
+  //   const designation = String(this.designationName || '').trim().toUpperCase();
+  //   return this.isAdmin === 'Y' || ['CGM', 'DIRECTOR'].includes(designation);
+  // }
 
-// designationId = 0;
+  // designationId = 0;
 
-// 1 = System Admin, 2 = CGM, 3 = Director
-private readonly summaryDesignationIds: number[] = [1, 2, 3];
+  // 1 = System Admin, 2 = CGM, 3 = Director
+  private readonly summaryDesignationIds: number[] = [1, 2, 3];
 
-private canViewSummary(): boolean {
-  return this.designationId !== null
-    && this.summaryDesignationIds.includes(this.designationId);
-}
-
-loadClientSummary(): void {
-  if (!this.canViewSummary()) {
-    return;
+  private canViewSummary(): boolean {
+    return this.designationId !== null && this.summaryDesignationIds.includes(this.designationId);
   }
-  this.dataProviderService.getClientSummary(Number(this.userId)).subscribe({
-    next: (res: ClientSummary) => this.clientSummary.set(res),
-    error: (error) => console.error('Error loading client summary:', error),
-  });
-}
 
-openElectionModal(): void {
-  if (this.clientSummary()?.elections.length) {
-    this.showElectionModal.set(true);
+  loadClientSummary(): void {
+    if (!this.canViewSummary()) {
+      return;
+    }
+    this.dataProviderService.getClientSummary(Number(this.userId)).subscribe({
+      next: (res: ClientSummary) => this.clientSummary.set(res),
+      error: (error) => console.error('Error loading client summary:', error),
+    });
   }
-}
 
-@HostListener('document:keydown.escape')
-closeElectionModal(): void {
-  this.showElectionModal.set(false);
-}
-
-readonly showOutstandingModal = signal(false);
-
-openOutstandingModal(): void {
-  if (this.clientSummary()?.outstandingList.length) {
-    this.showOutstandingModal.set(true);
+  openElectionModal(): void {
+    if (this.clientSummary()?.elections.length) {
+      this.showElectionModal.set(true);
+    }
   }
-}
 
-@HostListener('document:keydown.escape')
-closeOutstandingModal(): void {
-  this.showOutstandingModal.set(false);
-}
+  @HostListener('document:keydown.escape')
+  closeElectionModal(): void {
+    this.showElectionModal.set(false);
+  }
 
+  readonly showOutstandingModal = signal(false);
+
+  openOutstandingModal(): void {
+    if (this.clientSummary()?.outstandingList.length) {
+      this.showOutstandingModal.set(true);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  closeOutstandingModal(): void {
+    this.showOutstandingModal.set(false);
+  }
 }
