@@ -361,17 +361,18 @@ export class DataProviderService {
   }
 
   //Task Category
-  getTaskCategoryDetails(page: any, size: any, statusIndex: any, search: any, serviceId: any): Observable<any> {
-    return this.http.get(
-      `${environment.apiBaseUrl}admin/taskcategory/getTaskCategoryDetails` +
-        `?page=${page}` +
-        `&size=${size}` +
-        `&statusIndex=${statusIndex}` +
-        `&search=${encodeURIComponent(search || '')}` +
-        // `&departmentId=${departmentId || 0}` +
-        `&serviceId=${serviceId || 0}`,
-    );
-  }
+getTaskCategoryDetails(page: any, size: any, statusIndex: any, search: any, serviceId: any, userType: number = 0): Observable<any> {
+  return this.http.get(
+    `${environment.apiBaseUrl}admin/taskcategory/getTaskCategoryDetails` +
+      `?page=${page}` +
+      `&size=${size}` +
+      `&statusIndex=${statusIndex}` +
+      `&search=${encodeURIComponent(search || '')}` +
+      // `&departmentId=${departmentId || 0}` +
+      `&serviceId=${serviceId || 0}` +
+      `&userType=${userType || 0}`,
+  );
+}
 
   getTaskCategoryById(taskcategoryId: number): Observable<any> {
     return this.http.get(`${environment.apiBaseUrl}admin/taskcategory/${taskcategoryId}`);

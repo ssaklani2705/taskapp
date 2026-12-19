@@ -1,6 +1,5 @@
 <div class="page-container container-fluid">
   <div class="main-card">
-
     <!-- ===== Header ===== -->
     <div class="page-header d-flex flex-column flex-md-row align-items-md-stretch align-items-lg-center justify-content-between gap-2 gap-md-3">
       <div class="page-title d-flex align-items-center gap-2">
@@ -30,7 +29,6 @@
     <!-- ===== Search / Filters ===== -->
     <div class="search-section" *ngIf="isPanelVisible">
       <div class="row g-2 g-md-3 align-items-end">
-
         <!-- Task Category Name -->
         <div class="col-12 col-md-6 col-xl-3">
           <div class="search-field">
@@ -82,6 +80,17 @@
             </select>
           </div>
         </div>
+        <!-- Type -->
+        <div class="col-12 col-sm-6 col-md-6 col-xl-2">
+          <div class="search-field">
+            <label>Type</label>
+            <select [(ngModel)]="selectedType" (change)="onSearch()">
+              <option [ngValue]="0">-- All Types --</option>
+              <option [ngValue]="1">Internal</option>
+              <option [ngValue]="2">External</option>
+            </select>
+          </div>
+        </div>
 
         <!-- Go / Clear -->
         <div class="col-12 col-sm-6 col-md-6 col-xl-auto">
@@ -93,7 +102,6 @@
             <button type="button" class="btn-clear" (click)="clearFilters()" title="Clear Filters">Clear</button>
           </div>
         </div>
-
       </div>
     </div>
 
@@ -101,7 +109,6 @@
 
     <!-- ===== Table ===== -->
     <div class="table-section">
-
       <!-- Top toolbar -->
       <div class="table-toolbar d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2">
         <div class="record-summary">{{ recordSummary }}</div>
@@ -118,94 +125,94 @@
       </div>
 
       <div class="table-responsive table-wrapper">
-       <div class="scroll-area" style="--table-min-width: 900px">
+        <div class="scroll-area" style="--table-min-width: 900px">
+          <div class="top-scroll" #topScroll (scroll)="tableWrapper.scrollLeft = topScroll.scrollLeft">
+            <div class="top-scroll-inner"></div>
+          </div>
 
-  <div class="top-scroll" #topScroll (scroll)="tableWrapper.scrollLeft = topScroll.scrollLeft">
-    <div class="top-scroll-inner"></div>
-  </div>
+          <div class="table-responsive table-wrapper table-scroll" #tableWrapper (scroll)="topScroll.scrollLeft = tableWrapper.scrollLeft">
+            <table class="designation-table">
+              <thead>
+                <tr>
+                  <th class="serial-column">#</th>
 
-  <div class="table-responsive table-wrapper table-scroll" #tableWrapper (scroll)="topScroll.scrollLeft = tableWrapper.scrollLeft">
-    <table class="designation-table">
-          <thead>
-            <tr>
-              <th class="serial-column">#</th>
+                  <th *ngFor="let col of columns" [class.sortable]="col.sortable" (click)="col.sortable && sortData(col.key)">
+                    <div class="column-header d-flex align-items-center justify-content-between gap-2">
+                      <span>{{ col.label }}</span>
+                      <span *ngIf="col.sortable" class="sort-icons">
+                        <span [class.active]="sortColumn === col.key && sortDirection === 'asc'">▲</span>
+                        <span [class.active]="sortColumn === col.key && sortDirection === 'desc'">▼</span>
+                      </span>
+                    </div>
+                  </th>
 
-              <th *ngFor="let col of columns" [class.sortable]="col.sortable" (click)="col.sortable && sortData(col.key)">
-                <div class="column-header d-flex align-items-center justify-content-between gap-2">
-                  <span>{{ col.label }}</span>
-                  <span *ngIf="col.sortable" class="sort-icons">
-                    <span [class.active]="sortColumn === col.key && sortDirection === 'asc'">▲</span>
-                    <span [class.active]="sortColumn === col.key && sortDirection === 'desc'">▼</span>
-                  </span>
-                </div>
-              </th>
+                  <th class="action-column">Action</th>
+                </tr>
+              </thead>
 
-              <th class="action-column">Action</th>
-            </tr>
-          </thead>
+              <tbody>
+                <tr *ngFor="let taskCategory of paginatedTaskCategories; let i = index">
+                  <td class="serial-cell">{{ (currentPage - 1) * recordsPerPage + i + 1 }}</td>
+                  <td>{{ taskCategory.name }}</td>
+                  <!-- <td>{{ taskCategory.departmentName }}</td> -->
+                  <td>{{ getTypeLabel(taskCategory.categoryType) }}</td>
+                  <td>{{ taskCategory.serviceName || '-' }}</td>
+                  <td>
+                    <span class="status-badge" [ngClass]="common.getStatusClass(taskCategory.status)">
+                      {{ common.getStatusLabel(taskCategory.status) }}
+                    </span>
+                  </td>
 
-          <tbody>
-            <tr *ngFor="let taskCategory of paginatedTaskCategories; let i = index">
-              <td class="serial-cell">{{ (currentPage - 1) * recordsPerPage + i + 1 }}</td>
-              <td>{{ taskCategory.name }}</td>
-              <!-- <td>{{ taskCategory.departmentName }}</td> -->
-              <td>{{ taskCategory.serviceName || '-' }}</td>
+                  <td class="action-cell">
+                    @if (viewPer === 'Y') {
+                      <button type="button" class="action-button view-button" title="View" (click)="viewTaskCategory(taskCategory.taskcategoryId)">
+                        <mat-icon>visibility</mat-icon>
+                      </button>
+                    }
 
-              <td>
-                <span class="status-badge" [ngClass]="common.getStatusClass(taskCategory.status)">
-                  {{ common.getStatusLabel(taskCategory.status) }}
-                </span>
-              </td>
+                    <ng-container *ngIf="taskCategory.status === 1 || taskCategory.status === 2">
+                      @if (editPer === 'Y') {
+                        <button type="button" class="action-button edit-button" title="Edit" (click)="editTaskCategory(taskCategory.taskcategoryId)">
+                          <mat-icon>edit</mat-icon>
+                        </button>
+                      }
+                      @if (deletePer === 'Y') {
+                        <button type="button" class="action-button delete-button" title="Delete" (click)="onDeleteTaskCategory(taskCategory.taskcategoryId)">
+                          <mat-icon>delete</mat-icon>
+                        </button>
+                      }
+                    </ng-container>
+                  </td>
+                </tr>
 
-              <td class="action-cell">
-                @if (viewPer === 'Y') {
-                  <button type="button" class="action-button view-button" title="View" (click)="viewTaskCategory(taskCategory.taskcategoryId)">
-                    <mat-icon>visibility</mat-icon>
-                  </button>
-                }
+                <tr *ngIf="!paginatedTaskCategories || paginatedTaskCategories.length === 0">
+                  <td colspan="6" class="no-records">
+                    <div class="d-flex align-items-center justify-content-center gap-2">
+                      <mat-icon>info_outline</mat-icon>
+                      <span>No records found</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-                <ng-container *ngIf="taskCategory.status === 1 || taskCategory.status === 2">
-                  @if (editPer === 'Y') {
-                    <button type="button" class="action-button edit-button" title="Edit" (click)="editTaskCategory(taskCategory.taskcategoryId)">
-                      <mat-icon>edit</mat-icon>
-                    </button>
-                  }
-                  @if (deletePer === 'Y') {
-                    <button type="button" class="action-button delete-button" title="Delete" (click)="onDeleteTaskCategory(taskCategory.taskcategoryId)">
-                      <mat-icon>delete</mat-icon>
-                    </button>
-                  }
-                </ng-container>
-              </td>
-            </tr>
+          <!-- Bottom toolbar -->
+          <div class="table-toolbar bottom-toolbar d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2">
+            <div class="record-summary">{{ recordSummary }}</div>
 
-            <tr *ngIf="!paginatedTaskCategories || paginatedTaskCategories.length === 0">
-              <td colspan="5" class="no-records">
-                <div class="d-flex align-items-center justify-content-center gap-2">
-                  <mat-icon>info_outline</mat-icon>
-                  <span>No records found</span>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Bottom toolbar -->
-      <div class="table-toolbar bottom-toolbar d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2">
-        <div class="record-summary">{{ recordSummary }}</div>
-
-        <div class="pagination">
-          <button type="button" (click)="goToFirstPage()" [disabled]="currentPage === 1">« First</button>
-          <button type="button" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹ Prev</button>
-          <button type="button" *ngFor="let page of pages()" (click)="goToPage(page)" [class.active-pagination]="page === currentPage">
-            {{ page }}
-          </button>
-          <button type="button" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next ›</button>
-          <button type="button" (click)="goToLastPage()" [disabled]="currentPage === totalPages">Last »</button>
+            <div class="pagination">
+              <button type="button" (click)="goToFirstPage()" [disabled]="currentPage === 1">« First</button>
+              <button type="button" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹ Prev</button>
+              <button type="button" *ngFor="let page of pages()" (click)="goToPage(page)" [class.active-pagination]="page === currentPage">
+                {{ page }}
+              </button>
+              <button type="button" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next ›</button>
+              <button type="button" (click)="goToLastPage()" [disabled]="currentPage === totalPages">Last »</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-
   </div>
 </div>

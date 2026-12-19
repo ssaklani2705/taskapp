@@ -28,6 +28,7 @@ interface TaskCategory {
   userId?: number;
   regdate?: any;
   moddate?: any;
+  categoryType?: number | null;
 }
 
 interface Department {
@@ -42,6 +43,7 @@ interface Department {
   styleUrl: './task-category-index.scss',
 })
 export class IndexTaskCategory {
+  selectedType: number = 0;
   taskCategories: TaskCategory[] = [];
   apiResponseTaskCategoryDetails: any = {};
 
@@ -164,6 +166,7 @@ export class IndexTaskCategory {
       serviceId: this.selectedService,
       page: this.page,
       size: this.size,
+      userType: this.selectedType,
     };
 
     sessionStorage.setItem(this.filterKey, JSON.stringify(filterState));
@@ -173,10 +176,8 @@ export class IndexTaskCategory {
     this.isPanelVisible = !this.isPanelVisible;
   }
 
-  
-
   getTaskCategoryDetails(): void {
-    this.dataprovider.getTaskCategoryDetails(this.page, this.size, this.statusIndex, this.search, this.selectedService).subscribe({
+    this.dataprovider.getTaskCategoryDetails(this.page, this.size, this.statusIndex, this.search, this.selectedService, this.selectedType).subscribe({
       next: (response: any) => {
         this.apiResponseTaskCategoryDetails = response;
         this.taskCategories = response?.data || [];
@@ -336,6 +337,7 @@ export class IndexTaskCategory {
     //   label: 'Department',
     //   sortable: true,
     // },
+    { key: 'categoryType', label: 'Type', sortable: true },
     {
       key: 'serviceName',
       label: 'Service',
@@ -393,7 +395,7 @@ export class IndexTaskCategory {
     this.selectedService = 0;
     this.selectedStatus = '';
     this.currentPage = 1;
-
+    this.selectedType = 0;
     this.onSearch();
   }
 
@@ -422,5 +424,8 @@ export class IndexTaskCategory {
       ...category,
       serviceName: this.services.find((service) => Number(service.serviceId) === Number(category.serviceId))?.name || '-',
     }));
+  }
+  getTypeLabel(type: number | null | undefined): string {
+    return type === 1 ? 'Internal' : type === 2 ? 'External' : '-';
   }
 }
