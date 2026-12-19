@@ -482,3 +482,78 @@ nav[aria-label^="User pagination"] {
   color: var(--text-muted);
   cursor: not-allowed;
 }
+
+//Delete modele CSS
+.ra-overlay {
+  position: fixed; inset: 0; z-index: 1055;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px);
+}
+.ra-dialog {
+  width: 100%; max-width: 480px; max-height: calc(100vh - 32px); overflow: auto;
+  background: #fff; border-radius: 16px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+  animation: ra-in 0.2s ease-out;
+}
+@keyframes ra-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
+
+.ra-header { display: flex; align-items: center; gap: 12px; padding: 18px 20px; color: #fff; background: linear-gradient(135deg, #1e3a5f, #2f5d8f); }
+.ra-header-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, 0.16); }
+.ra-heading { flex: 1; }
+.ra-title { font-size: 17px; font-weight: 600; }
+.ra-subtitle { font-size: 12.5px; opacity: 0.8; }
+.ra-close { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; color: #fff; background: transparent; cursor: pointer; }
+.ra-close:hover { background: rgba(255, 255, 255, 0.16); }
+
+.ra-body { padding: 20px; }
+.ra-user { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+.ra-avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-weight: 700; text-transform: uppercase; color: #1e3a5f; background: #dbeafe; }
+.ra-label { font-size: 12px; color: #64748b; }
+.ra-name { font-weight: 600; color: #0f172a; }
+
+.ra-stats { display: flex; gap: 10px; margin: 14px 0 18px; }
+.ra-stat {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px;
+  border: 1px solid #fde68a; border-radius: 12px; background: #fffbeb; text-align: center;
+  mat-icon { color: #d97706; }
+  strong { font-size: 22px; line-height: 1.2; color: #0f172a; }
+  span { font-size: 12px; color: #64748b; }
+}
+
+.ra-field-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #334155; span { color: #dc2626; } }
+.ra-select { width: 100%; height: 44px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 10px; background-color: #fff; }
+.ra-select:focus { outline: 0; border-color: #2f5d8f; box-shadow: 0 0 0 3px rgba(47, 93, 143, 0.2); }
+.ra-select:disabled { background-color: #f1f5f9; }
+.ra-warning { display: flex; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 13px; color: #b91c1c; background: #fef2f2; }
+
+.ra-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid #e2e8f0; background: #f8fafc; }
+.ra-btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 18px; border: 1px solid transparent; border-radius: 10px; font-weight: 600; cursor: pointer; }
+.ra-btn mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.ra-btn-link { margin-right: auto; padding: 0 6px; color: #475569; background: transparent; }
+.ra-btn-light { color: #334155; background: #fff; border-color: #cbd5e1; }
+.ra-btn-danger { color: #fff; background: #dc2626; }
+.ra-btn-danger:hover:not(:disabled) { background: #b91c1c; }
+.ra-btn:disabled, .ra-close:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.transfer-confirm-popup .swal2-html-container {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  line-height: 1.6;
+}
+
+::ng-deep .small-confirm-popup .delete-confirm-text {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.5;
+  overflow: visible;
+}
+
+::ng-deep .small-confirm-popup .swal2-html-container {
+  overflow: hidden !important;
+  max-height: none !important;
+  user-select: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}

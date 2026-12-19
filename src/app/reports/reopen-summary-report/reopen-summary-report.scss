@@ -18,8 +18,6 @@
   --danger: #dc3545;
 }
 
-/* ================= PAGE ================= */
-
 .page-container {
   width: 100%;
   min-height: 100%;
@@ -39,8 +37,6 @@
   box-sizing: border-box;
   overflow: visible;
 }
-
-/* ================= HEADER ================= */
 
 .page-header {
   min-height: 76px;
@@ -92,8 +88,6 @@ mat-divider {
   border-top-color: var(--border) !important;
 }
 
-/* ================= SEARCH PANEL ================= */
-
 .search-panel {
   width: 100%;
   padding: 20px 24px;
@@ -122,8 +116,6 @@ mat-divider {
   font-size: 14px;
   font-weight: 700;
 }
-
-/* ================= USER SEARCH ================= */
 
 .client-dropdown-container {
   width: 100%;
@@ -225,8 +217,6 @@ mat-divider {
     background: var(--white);
   }
 }
-
-/* ================= DEPARTMENT DROPDOWN ================= */
 
 .department-dropdown {
   width: 100%;
@@ -338,8 +328,6 @@ mat-divider {
   }
 }
 
-/* ================= DATE FILTERS ================= */
-
 .date-filter-input {
   width: 100%;
   height: 40px;
@@ -404,10 +392,9 @@ mat-divider {
   }
 }
 
-/* ================= ACTION BUTTONS ================= */
-
 .filter-action {
   width: 100%;
+  min-height: 40px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -468,8 +455,6 @@ mat-divider {
   }
 }
 
-/* ================= TABLE SECTION ================= */
-
 .table-section {
   width: 100%;
   padding: 0 20px 20px;
@@ -495,8 +480,6 @@ mat-divider {
   margin-top: 15px;
   border-top: 1px solid var(--border);
 }
-
-/* ================= PAGINATION ================= */
 
 .pagination {
   display: flex;
@@ -539,8 +522,6 @@ mat-divider {
     font-weight: 700;
   }
 }
-
-/* ================= TABLE ================= */
 
 .table-wrapper {
   width: 100%;
@@ -663,8 +644,6 @@ mat-divider {
     font-size: 20px;
   }
 }
-
-/* ================= RESPONSIVE ================= */
 
 @media (max-width: 1199.98px) {
   .page-container {
@@ -824,8 +803,6 @@ mat-divider {
   }
 }
 
-/* ================= FINANCE DROPDOWN ================= */
-
 .finance-dropdown {
   width: 100%;
   height: 40px;
@@ -883,4 +860,3 @@ mat-divider {
   font-size: 21px;
   pointer-events: none;
 }
-

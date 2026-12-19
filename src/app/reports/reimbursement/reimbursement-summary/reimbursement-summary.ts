@@ -8,13 +8,15 @@ import { MAT_DATE_LOCALE, MatNativeDateModule, DateAdapter } from '@angular/mate
 import { environment } from '../../../../environments/environment';
 import { DataProviderService } from '../../../service/data-provider.service';
 import { MyDateAdapter } from '../../../classes/my-date-adapter';
+import { MatCardModule } from '@angular/material/card';
+import { MatDividerModule } from '@angular/material/divider';
 
-export interface NamedUser {
+interface NamedUser {
   userId: number;
   name: string;
 }
 
-export interface SummaryRow {
+interface SummaryRow {
   addedBy: number;
   addedByName: string;
   totalRequest: number;
@@ -27,13 +29,12 @@ export interface SummaryRow {
   rejectedAmount: number;
 }
 
-// subordinates.loginType: 1 = CGM & Admin, 2 = Director, 3 = TL, 4 = Executive
-export type LoginLevel = 1 | 2 | 3 | 4;
+type LoginLevel = 1 | 2 | 3 | 4;
 
 @Component({
   selector: 'app-reimbursement-summary',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatDatepickerModule, MatNativeDateModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatDatepickerModule, MatNativeDateModule, MatCardModule, MatDividerModule],
   templateUrl: './reimbursement-summary.html',
   styleUrl: './reimbursement-summary.scss',
   providers: [
@@ -46,18 +47,15 @@ export class ReimbursementSummary implements OnInit {
   loading = false;
   isPanelVisible = true;
 
-  // pagination (1-based, client side)
   currentPage = 1;
   recordsPerPage: number = environment.recordsPerPage;
 
-  // filter form values
   dateFromQuery: Date | null = null;
   dateToQuery: Date | null = null;
   selAddedBy = -1; // -1 All, -2 Self, or user id (Director / TL / Executive, depending on level)
   selTl = -1; // -1 All, or TL id          (level 1 only)
   selExec = -1; // -1 All, or Executive id  (level 1 and 2)
 
-  // applied values
   dateFrom = '';
   dateTo = '';
 
@@ -67,7 +65,6 @@ export class ReimbursementSummary implements OnInit {
   isSystemAdmin = false;
   level: LoginLevel = 4;
 
-  // ids from login subordinates
   private dids: number[] = [];
   private tlids: number[] = [];
   private eids: number[] = [];
@@ -90,16 +87,20 @@ export class ReimbursementSummary implements OnInit {
   sortColumn = '';
   sortDirection: 'asc' | 'desc' = 'asc';
 
-  columns = [
-    { key: 'addedByName', label: 'User', num: false },
-    { key: 'totalRequest', label: 'Total Request', num: true },
-    { key: 'amount', label: 'Amount', num: true },
-    { key: 'approvedCount', label: 'Approved Count', num: true },
-    { key: 'pendingCount', label: 'Pending Count', num: true },
-    { key: 'rejectedCount', label: 'Rejected Count', num: true },
-    { key: 'approvedAmount', label: 'Approved Amount', num: true },
-    { key: 'pendingAmount', label: 'Pending Amount', num: true },
-    { key: 'rejectedAmount', label: 'Rejected Amount', num: true },
+  columns: {
+    key: string;
+    label: string;
+    sortable: boolean;
+  }[] = [
+    { key: 'addedByName', label: 'User', sortable: false },
+    { key: 'totalRequest', label: 'Total Request', sortable: true },
+    { key: 'amount', label: 'Amount', sortable: true },
+    { key: 'approvedCount', label: 'Approved Count', sortable: true },
+    { key: 'pendingCount', label: 'Pending Count', sortable: true },
+    { key: 'rejectedCount', label: 'Rejected Count', sortable: true },
+    { key: 'approvedAmount', label: 'Approved Amount', sortable: true },
+    { key: 'pendingAmount', label: 'Pending Amount', sortable: true },
+    { key: 'rejectedAmount', label: 'Rejected Amount', sortable: true },
   ];
 
   constructor(

@@ -573,6 +573,8 @@ isSaving = false;
       next: (res: any) => {
         const data = res?.data || res;
         this.users = data?.assignedUsers || [];
+          this.userLevels = res.levels ?? {};          // add this
+
 
         // Selected assignee is no longer in the list (e.g. weekly off): clear it
         if (this.task.assignedTo && !this.users.some((u: any) => Number(u.userId) === Number(this.task.assignedTo))) {
@@ -1033,4 +1035,41 @@ isSaving = false;
         .includes(q),
     );
   }
+
+
+  assigneeOpen = false;
+
+getAssigneeName(user: any): string {
+  return this.loginType !== 'manager' && user.userId == this.userId ? 'Self' : user.firstName;
+}
+
+get selectedAssigneeName(): string {
+  const user = this.users.find((u: any) => u.userId === this.task.assignedTo);
+  return user ? this.getAssigneeName(user) : 'Select User';
+}
+
+selectAssignee(userId: number): void {
+  this.task.assignedTo = userId;
+  this.assigneeOpen = false;
+  this.onAssignedToChange(userId);
+}
+
+@HostListener('document:click')
+closeAssignee(): void {
+  this.assigneeOpen = false;
+}
+
+userLevels: Record<number, number> = {};
+
+getAssigneeLabel(user: any): string {
+  const level = this.userLevels[user.userId] ?? 0;
+  const indent = '\u00A0'.repeat(level * 4) + (level > 0 ? '└ ' : '');
+  const name = this.loginType !== 'manager' && user.userId == this.userId ? 'Self' : user.firstName;
+  return indent + name;
+}
+
+isTeamLead(index: number): boolean {
+  const next = this.users[index + 1];
+  return !!next && (this.userLevels[next.userId] ?? 0) > (this.userLevels[this.users[index].userId] ?? 0);
+}
 }

@@ -20,7 +20,7 @@ import * as XLSX from 'xlsx';
 import Swal from 'sweetalert2';
 import { MY_DATE_TIME_FORMATS } from '../../features/task/task-index/task-index';
 // NOTE: both must be exported from reimbursement-summary.ts
-import { LoginLevel, NamedUser } from '../reimbursement/reimbursement-summary/reimbursement-summary';
+
 
 export interface ReOpenRecord {
   taskId: number;
@@ -40,6 +40,12 @@ export interface ReopenUser {
   userName: string;
 }
 
+type LoginLevel = 1 | 2 | 3 | 4;
+
+interface NamedUser {
+  userId: number;
+  name: string;
+}
 @Component({
   selector: 'app-reopen-report',
   imports: [CommonModule, FormsModule, RouterModule, MatCardModule, MatIconModule, MatDividerModule, MatDatepickerModule, MatNativeDateModule, MatFormFieldModule, MatInputModule],
@@ -203,13 +209,52 @@ export class ReopenReport implements OnInit {
     this.getReOpenReport();
   }
 
-  getReOpenReport(): void {
+  // getReOpenReport(): void {
+  //   this.isLoading = true;
+
+  //   const formattedFromDate = this.fromDate ? this.formatDateForApi(this.fromDate, false) : undefined;
+  //   const formattedToDate = this.toDate ? this.formatDateForApi(this.toDate, true) : undefined;
+
+  //   const scope = this.buildScope();
+
+  //   this.dataprovider
+  //     .getReopenReport(
+  //       this.page,
+  //       this.size,
+  //       this.search?.trim() || '',
+  //       formattedFromDate,
+  //       formattedToDate,
+  //       this.selectedReopenBy, // old, unchanged
+  //       { ids: scope.ids, includeTeam: scope.includeTeam, isAdmin: this.canSeeAll ? 'Y' : 'N' }, // new
+  //     )
+  //     .subscribe({
+  //       next: (response: any) => {
+  //         this.isLoading = false;
+
+  //         if (response.success) {
+  //           this.rows = response.data || [];
+  //           this.totalItems = response.totalItems ?? 0;
+  //           this.currentPage = this.page + 1;
+  //           this.recordsPerPage = this.size;
+  //         } else {
+  //           this.rows = [];
+  //           this.totalItems = 0;
+  //         }
+  //       },
+  //       error: (error) => {
+  //         this.isLoading = false;
+  //         console.error('Error fetching reopen report:', error);
+  //         this.rows = [];
+  //         this.totalItems = 0;
+  //       },
+  //     });
+  // }
+
+    getReOpenReport(): void {
     this.isLoading = true;
 
     const formattedFromDate = this.fromDate ? this.formatDateForApi(this.fromDate, false) : undefined;
     const formattedToDate = this.toDate ? this.formatDateForApi(this.toDate, true) : undefined;
-
-    const scope = this.buildScope();
 
     this.dataprovider
       .getReopenReport(
@@ -218,8 +263,7 @@ export class ReopenReport implements OnInit {
         this.search?.trim() || '',
         formattedFromDate,
         formattedToDate,
-        this.selectedReopenBy, // old, unchanged
-        { ids: scope.ids, includeTeam: scope.includeTeam, isAdmin: this.canSeeAll ? 'Y' : 'N' }, // new
+        this.selectedReopenBy,
       )
       .subscribe({
         next: (response: any) => {
@@ -725,7 +769,57 @@ export class ReopenReport implements OnInit {
     this.getReOpenReport();
   }
 
-  exportToCSV(): void {
+  // exportToCSV(): void {
+  //   if (this.totalRecords === 0) {
+  //     Swal.fire('No Data', 'No records available for export.', 'info');
+  //     return;
+  //   }
+
+  //   if (this.isExporting) return;
+
+  //   this.isExporting = true;
+
+  //   const formattedFromDate = this.fromDate ? this.formatDateForApi(this.fromDate, false) : undefined;
+  //   const formattedToDate = this.toDate ? this.formatDateForApi(this.toDate, true) : undefined;
+
+  //   const scope = this.buildScope();
+
+  //   this.dataprovider
+  //     .getReopenReport(
+  //       0,
+  //       this.totalRecords, // export everything
+  //       this.search?.trim() || '',
+  //       formattedFromDate,
+  //       formattedToDate,
+  //       this.selectedReopenBy, // old, unchanged
+  //       { ids: scope.ids, includeTeam: scope.includeTeam, isAdmin: this.canSeeAll ? 'Y' : 'N' }, // new
+  //     )
+  //     .subscribe({
+  //       next: (response: any) => {
+  //         this.isExporting = false;
+
+  //         const result = response?.data ?? response;
+
+  //         const allRows: ReOpenRecord[] = Array.isArray(result) ? result : (result?.content ?? []);
+
+  //         if (!allRows.length) {
+  //           Swal.fire('No Data', 'No records available for export.', 'info');
+  //           return;
+  //         }
+
+  //         this.downloadReopenCSV(allRows);
+  //       },
+  //       error: (err) => {
+  //         this.isExporting = false;
+
+  //         console.error('Error exporting reopen report:', err);
+
+  //         Swal.fire('Error', 'Unable to export reopen report.', 'error');
+  //       },
+  //     });
+  // }
+
+    exportToCSV(): void {
     if (this.totalRecords === 0) {
       Swal.fire('No Data', 'No records available for export.', 'info');
       return;
@@ -738,8 +832,6 @@ export class ReopenReport implements OnInit {
     const formattedFromDate = this.fromDate ? this.formatDateForApi(this.fromDate, false) : undefined;
     const formattedToDate = this.toDate ? this.formatDateForApi(this.toDate, true) : undefined;
 
-    const scope = this.buildScope();
-
     this.dataprovider
       .getReopenReport(
         0,
@@ -747,8 +839,7 @@ export class ReopenReport implements OnInit {
         this.search?.trim() || '',
         formattedFromDate,
         formattedToDate,
-        this.selectedReopenBy, // old, unchanged
-        { ids: scope.ids, includeTeam: scope.includeTeam, isAdmin: this.canSeeAll ? 'Y' : 'N' }, // new
+        this.selectedReopenBy,
       )
       .subscribe({
         next: (response: any) => {

@@ -1,0 +1,374 @@
+<div class="container-fluid page-container">
+  <div class="main-card">
+    <!-- HEADER -->
+    <div class="page-header">
+      <div class="page-title">
+        <mat-icon>bar_chart</mat-icon>
+        <span>Reimbursement Summary</span>
+
+        <button type="button" class="collapse-btn" (click)="togglePanel()" [attr.aria-expanded]="isPanelVisible" title="Toggle Search Panel">
+          @if (isPanelVisible) {
+            <i class="fa-solid fa-angle-up"></i>
+          } @else {
+            <i class="fa-solid fa-angle-down"></i>
+          }
+        </button>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <!-- SEARCH PANEL -->
+    <div class="search-panel" *ngIf="isPanelVisible">
+      <div class="row g-3 align-items-end">
+        <!-- ADDED BY -->
+        @if (showAddedBy) {
+          <!-- ADDED BY -->
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="status-wrapper task-category-dropdown assigned-to-dropdown" (click)="$event.stopPropagation()">
+              <label class="field-label">Added By</label>
+
+              <button type="button" class="status-select cat-trigger" (click)="toggleDropdown('addedBy')">
+                <span class="cat-trigger-text">
+                  {{ selectedName(addedByUsers, selAddedBy, '--All--') }}
+                </span>
+                <span class="cat-caret">&#9662;</span>
+              </button>
+
+              @if (openDropdown === 'addedBy') {
+                <div class="cat-panel" (click)="$event.stopPropagation()">
+                  <input type="text" class="cat-search" placeholder="Search..." [(ngModel)]="dropdownSearch" autocomplete="off" autofocus />
+
+                  <div class="cat-list">
+                    <div class="cat-item cat-all" [class.active]="selAddedBy === -1" (click)="selectAddedBy(-1)">--All--</div>
+
+                    <div class="cat-item" [class.active]="selAddedBy === -2" (click)="selectAddedBy(-2)">Self</div>
+
+                    @for (u of filterUsers(addedByUsers); track u.userId) {
+                      <div class="cat-item" [class.active]="selAddedBy === u.userId" (click)="selectAddedBy(u.userId)">
+                        {{ u.name }}
+                      </div>
+                    } @empty {
+                      <div class="cat-empty">No results found</div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- TL -->
+        @if (showTl) {
+          <!-- TL -->
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="status-wrapper task-category-dropdown tl-dropdown" (click)="$event.stopPropagation()">
+              <label class="field-label">TL</label>
+
+              <button type="button" class="status-select cat-trigger" [disabled]="childDisabled" (click)="toggleDropdown('tl')">
+                <span class="cat-trigger-text">
+                  {{ selectedName(tlUsers, selTl, '--All TL--') }}
+                </span>
+
+                <span class="cat-caret">&#9662;</span>
+              </button>
+
+              @if (openDropdown === 'tl' && !childDisabled) {
+                <div class="cat-panel">
+                  <input type="text" class="cat-search" placeholder="Search TL..." [(ngModel)]="dropdownSearch" autocomplete="off" autofocus />
+
+                  <div class="cat-list">
+                    <div class="cat-item cat-all" [class.active]="selTl === -1" (click)="selectTl(-1)">--All TL--</div>
+
+                    @for (u of filterUsers(tlUsers); track u.userId) {
+                      <div class="cat-item" [class.active]="selTl === u.userId" (click)="selectTl(u.userId)">
+                        {{ u.name }}
+                      </div>
+                    } @empty {
+                      <div class="cat-empty">No results found</div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- EXECUTIVES -->
+        @if (showExec) {
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="status-wrapper task-category-dropdown assigned-to-dropdown" (click)="$event.stopPropagation()">
+              <label class="field-label">Executives</label>
+
+              <button type="button" class="status-select cat-trigger" [disabled]="childDisabled" (click)="toggleDropdown('exec')">
+                <span class="cat-trigger-text">
+                  {{ selectedName(execUsers, selExec, '--All Executives--') }}
+                </span>
+                <span class="cat-caret">&#9662;</span>
+              </button>
+
+              @if (openDropdown === 'exec' && !childDisabled) {
+                <div class="cat-panel" (click)="$event.stopPropagation()">
+                  <input type="text" class="cat-search" placeholder="Search executive..." [(ngModel)]="dropdownSearch" autocomplete="off" autofocus />
+
+                  <div class="cat-list">
+                    <div class="cat-item cat-all" [class.active]="selExec === -1" (click)="selectExec(-1)">--All Executives--</div>
+
+                    @for (u of filterUsers(execUsers); track u.userId) {
+                      <div class="cat-item" [class.active]="selExec === u.userId" (click)="selectExec(u.userId)">
+                        {{ u.name }}
+                      </div>
+                    } @empty {
+                      <div class="cat-empty">No results found</div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- FROM DATE -->
+        <div class="col-12 col-md-6 col-xl-3">
+          <div class="status-wrapper date-filter-wrapper">
+            <label class="field-label-date">From Date</label>
+
+            <div class="date-filter-input">
+              <input
+                id="fromDate"
+                matInput
+                [matDatepicker]="fromPicker"
+                [(ngModel)]="dateFromQuery"
+                name="dateFromQuery"
+                placeholder="DD-MM-YYYY"
+                class="date-input"
+                autocomplete="off"
+                readonly
+                [max]="dateToQuery || maxDate"
+                (dateChange)="onSearch()"
+                (click)="fromPicker.open()"
+              />
+
+              <button type="button" class="search-button" (click)="fromPicker.open()" title="Select date">
+                <mat-icon>calendar_today</mat-icon>
+              </button>
+
+              <mat-datepicker #fromPicker panelClass="user-date-datepicker" startView="month"> </mat-datepicker>
+            </div>
+          </div>
+        </div>
+
+        <!-- TO DATE -->
+        <div class="col-12 col-md-6 col-xl-3">
+          <div class="status-wrapper date-filter-wrapper">
+            <label class="field-label-date">To Date</label>
+
+            <div class="date-filter-input">
+              <input
+                id="toDate"
+                matInput
+                [matDatepicker]="toPicker"
+                [(ngModel)]="dateToQuery"
+                name="dateToQuery"
+                placeholder="DD-MM-YYYY"
+                class="date-input"
+                autocomplete="off"
+                readonly
+                [min]="dateFromQuery"
+                [max]="maxDate"
+                (dateChange)="onSearch()"
+                (click)="toPicker.open()"
+              />
+
+              <button type="button" class="search-button" (click)="toPicker.open()" title="Select date">
+                <mat-icon>calendar_today</mat-icon>
+              </button>
+
+              <mat-datepicker #toPicker panelClass="user-date-datepicker" startView="month"> </mat-datepicker>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTION BUTTONS: BESIDE TO DATE -->
+        <div class="col-12 col-md-6 col-xl-9">
+          <div class="filter-action">
+            <button type="button" class="go-button" (click)="onSearch()">
+              <mat-icon>search</mat-icon>
+              Go
+            </button>
+
+            <button type="button" class="btn-clear" (click)="clearFilters()">Clear</button>
+
+            <button type="button" class="btn-export-excel" (click)="exportToExcel()">
+              Export to Excel
+              <i class="fas fa-file-excel" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- SECOND ROW: ACTION BUTTONS -->
+        <!-- <div class="row g-3 mt-1 align-items-end">
+        <div class="col-12">
+          <div class="filter-action">
+            <button type="button" class="go-button" (click)="onSearch()">
+              <mat-icon>search</mat-icon>
+              Go
+            </button>
+
+            <button type="button" class="btn-clear" (click)="clearFilters()">Clear</button>
+
+            <button type="button" class="btn-export-excel" (click)="exportToExcel()">
+              Export to Excel
+              <i class="fas fa-file-excel" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </div> -->
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <!-- TOP SUMMARY + PAGINATION -->
+    <div class="table-section">
+      <!-- TOP PAGINATION -->
+      <div class="table-toolbar d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div class="record-summary">
+          {{ recordSummary }}
+        </div>
+
+        <div class="pagination d-flex align-items-center flex-wrap gap-1">
+          <button type="button" class="pagination-btn btn" (click)="goToFirstPage()" [disabled]="currentPage === 1">« First</button>
+
+          <button type="button" class="btn pagination-btn" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹ Prev</button>
+
+          <button type="button" class="btn pagination-btn" *ngFor="let p of pages()" (click)="goToPage(p)" [class.active-pagination]="p === currentPage">
+            {{ p }}
+          </button>
+
+          <button type="button" class="btn pagination-btn" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next ›</button>
+
+          <button type="button" class="pagination-btn btn" (click)="goToLastPage()" [disabled]="currentPage === totalPages">Last »</button>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="scroll-area" style="--table-min-width: 1100px">
+        <div class="top-scroll" #topScroll (scroll)="tableWrapper.scrollLeft = topScroll.scrollLeft">
+          <div class="top-scroll-inner"></div>
+        </div>
+
+        <div class="table-responsive table-scroll" #tableWrapper (scroll)="topScroll.scrollLeft = tableWrapper.scrollLeft">
+          <table class="table access-table mb-0">
+            <thead>
+              <tr>
+                <th>#</th>
+
+                <th
+                  *ngFor="let col of columns; let i = index"
+                  [class.sticky-2]="i === 0"
+                  [class.amount-col]="isAmountKey(col.key)"
+                  [class.count-col]="isCountKey(col.key)"
+                  [class.total-col]="isTotalKey(col.key)"
+                  [class.sortable-column]="col.sortable"
+                  (click)="col.sortable && sortData(col.key)"
+                >
+                  <div class="column-header">
+                    <span>{{ col.label }}</span>
+
+                    <span *ngIf="col.sortable" class="sort-icons">
+                      <span [class.sort-active]="sortColumn === col.key && sortDirection === 'asc'">▲</span>
+                      <span [class.sort-active]="sortColumn === col.key && sortDirection === 'desc'">▼</span>
+                    </span>
+                  </div>
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <!-- DATA ROWS -->
+              <tr class="user-row" *ngFor="let row of pagedRows; let i = index">
+                <td class="serial-cell">
+                  {{ startIndex + i + 1 }}
+                </td>
+
+                <td *ngFor="let col of columns" [class.amount-col]="isAmountKey(col.key)" [class.count-col]="isCountKey(col.key)" [class.total-col]="isTotalKey(col.key)">
+                  @if (col.key === 'addedByName') {
+                    <span class="wrap-text">
+                      {{ row.addedByName || '-' }}
+                    </span>
+                  } @else if (isAmountKey(col.key)) {
+                    {{ rowValue(row, col.key) | number: '1.2-2' }}
+                  } @else {
+                    {{ rowValue(row, col.key) ?? '-' }}
+                  }
+                </td>
+              </tr>
+
+              <!-- NO DATA -->
+              <tr *ngIf="!loading && (!rows || rows.length === 0)">
+                <td [attr.colspan]="columns.length + 1" class="no-records no-record-center">
+                  <div class="no-record-content">
+                    <mat-icon class="align-middle me-1">info_outline</mat-icon>
+                    <span class="align-middle">No records found</span>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- LOADING -->
+              <tr *ngIf="loading">
+                <td [attr.colspan]="columns.length + 1" class="no-records no-record-center">
+                  <span>Loading records...</span>
+                </td>
+              </tr>
+            </tbody>
+
+            <!-- TOTAL FOOTER -->
+            <tfoot *ngIf="!loading && rows.length > 0">
+              <tr class="total-row">
+                <td></td>
+
+                <td
+                  *ngFor="let col of columns"
+                  [class.amount-col]="isAmountKey(col.key)"
+                  [class.count-col]="isCountKey(col.key)"
+                  [class.total-col]="isTotalKey(col.key)"
+                  [class.total-label-cell]="col.key === 'addedByName'"
+                >
+                  @if (col.key === 'addedByName') {
+                    <span class="total-label">Total (all pages)</span>
+                  } @else if (isAmountKey(col.key)) {
+                    {{ totalValue(col.key) | number: '1.2-2' }}
+                  } @else {
+                    {{ totalValue(col.key) }}
+                  }
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- BOTTOM SUMMARY + PAGINATION -->
+        <div class="table-toolbar bottom-toolbar d-flex align-items-center justify-content-between flex-wrap gap-3">
+          <div class="record-summary">
+            {{ recordSummary }}
+          </div>
+
+          <div class="pagination d-flex align-items-center flex-wrap gap-1">
+            <button type="button" class="pagination-btn btn" (click)="goToFirstPage()" [disabled]="currentPage === 1">« First</button>
+
+            <button type="button" class="btn pagination-btn" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹ Prev</button>
+
+            <button type="button" class="btn pagination-btn" *ngFor="let p of pages()" (click)="goToPage(p)" [class.active-pagination]="p === currentPage">
+              {{ p }}
+            </button>
+
+            <button type="button" class="btn pagination-btn" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next ›</button>
+
+            <button type="button" class="pagination-btn btn" (click)="goToLastPage()" [disabled]="currentPage === totalPages">Last »</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

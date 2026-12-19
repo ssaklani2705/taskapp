@@ -520,3 +520,42 @@ input[type='file'].form-control {
 }
 
 .category-dropdown-item { padding-left: 12px; }
+
+//Assigned To
+//Assigned To
+.task-category-dropdown .cat-panel {
+  background: #fff;
+}
+
+.cat-list.assignee-scroll {
+  max-height: 280px;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  .list-group-item {
+    font-size: 13px;
+    color: var(--text);
+    border-color: var(--border-light);
+  }
+
+  // TL rows
+  .list-group-item.lead-item {
+    background: var(--table-header);
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  .list-group-item-action:hover,
+  .list-group-item-action:focus {
+    background: var(--table-hover);
+    color: var(--primary-blue-dark);
+  }
+
+  // selected row: light blue instead of Bootstrap's dark blue
+  .list-group-item.active {
+    background: var(--primary-blue-light);
+    color: var(--navy);
+    font-weight: 600;
+    border-color: transparent;
+  }
+}

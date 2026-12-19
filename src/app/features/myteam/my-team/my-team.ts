@@ -585,62 +585,62 @@ export class MyTeam implements OnInit {
   // =========================================================
   // DELETE USER
   // =========================================================
-  onDeleteUser(userId: number): void {
-    const createdBy = Number(sessionStorage.getItem('userId') || 0);
+  // onDeleteUser(userId: number): void {
+  //   const createdBy = Number(sessionStorage.getItem('userId') || 0);
 
-    if (!userId) {
-      Swal.fire({ icon: 'error', title: 'Invalid User', text: 'User ID is missing.' });
-      return;
-    }
+  //   if (!userId) {
+  //     Swal.fire({ icon: 'error', title: 'Invalid User', text: 'User ID is missing.' });
+  //     return;
+  //   }
 
-    if (!createdBy) {
-      Swal.fire({ icon: 'error', title: 'Session Expired', text: 'Unable to identify the logged-in user.' });
-      return;
-    }
+  //   if (!createdBy) {
+  //     Swal.fire({ icon: 'error', title: 'Session Expired', text: 'Unable to identify the logged-in user.' });
+  //     return;
+  //   }
 
-    Swal.fire({
-      title: 'Are you sure?',
-      text: 'You want to delete this user?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'Yes, delete it!',
-      cancelButtonText: 'Cancel',
-      customClass: { popup: 'small-confirm-popup' },
-      reverseButtons: true,
-    }).then((result) => {
-      if (!result.isConfirmed) {
-        return;
-      }
+  //   Swal.fire({
+  //     title: 'Are you sure?',
+  //     text: 'You want to delete this user?',
+  //     icon: 'warning',
+  //     showCancelButton: true,
+  //     confirmButtonText: 'Yes, delete it!',
+  //     cancelButtonText: 'Cancel',
+  //     customClass: { popup: 'small-confirm-popup' },
+  //     reverseButtons: true,
+  //   }).then((result) => {
+  //     if (!result.isConfirmed) {
+  //       return;
+  //     }
 
-      this.dataprovider.deleteUserManagement(userId, String(createdBy)).subscribe({
-        next: (response: any) => {
-          if (response?.success) {
-            Swal.fire({
-              icon: 'success',
-              title: 'Deleted!',
-              text: response.message || 'User deleted successfully.',
-              timer: 1500,
-              showConfirmButton: false,
-            });
+  //     this.dataprovider.deleteUserManagement(userId, String(createdBy)).subscribe({
+  //       next: (response: any) => {
+  //         if (response?.success) {
+  //           Swal.fire({
+  //             icon: 'success',
+  //             title: 'Deleted!',
+  //             text: response.message || 'User deleted successfully.',
+  //             timer: 1500,
+  //             showConfirmButton: false,
+  //           });
 
-            this.getUserDetails();
-          } else {
-            Swal.fire({ icon: 'error', title: 'Delete Failed', text: response?.message || 'Unable to delete user.' });
-          }
-        },
+  //           this.getUserDetails();
+  //         } else {
+  //           Swal.fire({ icon: 'error', title: 'Delete Failed', text: response?.message || 'Unable to delete user.' });
+  //         }
+  //       },
 
-        error: (error) => {
-          console.error('Delete user error:', error);
+  //       error: (error) => {
+  //         console.error('Delete user error:', error);
 
-          Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: error?.error?.message || 'Something went wrong while deleting the user.',
-          });
-        },
-      });
-    });
-  }
+  //         Swal.fire({
+  //           icon: 'error',
+  //           title: 'Error',
+  //           text: error?.error?.message || 'Something went wrong while deleting the user.',
+  //         });
+  //       },
+  //     });
+  //   });
+  // }
 
   // =========================================================
   // STATUS
@@ -1229,4 +1229,167 @@ selectReportingPerson(id: number | null): void {
       },
     });
   }
+
+
+
+  // ===================== DELETE + REASSIGN =====================
+// ===================== DELETE + REASSIGN =====================
+showReassignModal = false;
+deleteInfo: any = null;
+newUserId: number | null = null;
+isDeleting = false;
+private deleteInfoLoading = false;
+
+onDeleteUser(userId: number): void {
+  if (!userId || this.deleteInfoLoading) {
+    return;
+  }
+
+  if (!this.userId) {
+    Swal.fire({
+      icon: 'error',
+      title: 'Session Expired',
+      text: 'Unable to identify the logged-in user.',
+    });
+    return;
+  }
+
+  this.deleteInfoLoading = true;
+
+  this.dataprovider.getUserDeleteInfo(userId).subscribe({
+    next: (info: any) => {
+      this.deleteInfoLoading = false;
+
+      this.deleteInfo = {
+        ...info,
+        userId: info?.userId ?? userId,
+        clientCount: Number(info?.clientCount) || 0,
+        taskCount: Number(info?.taskCount) || 0,
+        userCount: Number(info?.userCount) || 0,
+        candidates: info?.candidates ?? [],
+      };
+
+      // Always open the modal, even when all counts are 0
+      this.newUserId = null;
+      this.showReassignModal = true;
+    },
+    error: (error: any) => {
+      this.deleteInfoLoading = false;
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: error?.error?.message || 'Unable to check user data.',
+      });
+    },
+  });
+}
+
+private escapeHtml(value: any): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+private confirmDelete(info: any): void {
+  Swal.fire({
+    title: 'Are you sure?',
+    html: `<div class="delete-confirm-text">
+             You want to delete <strong>${this.escapeHtml(info.userName)}</strong>?
+           </div>`,
+    icon: 'warning',
+    width: 440,
+    showCancelButton: true,
+    confirmButtonText: 'Yes, delete it!',
+    customClass: { popup: 'small-confirm-popup' },
+    reverseButtons: true,
+  }).then((result) => {
+    if (result.isConfirmed) {
+      this.performDelete(info.userId, null);
+    }
+  });
+}
+
+resetReassign(): void {
+  this.newUserId = null;
+}
+
+closeReassignModal(): void {
+  if (this.isDeleting) {
+    return;
+  }
+  this.showReassignModal = false;
+  this.deleteInfo = null;
+  this.newUserId = null;
+}
+
+private performDelete(userId: number, newUserId: number | null): void {
+  this.isDeleting = true;
+
+  this.dataprovider.deleteUserWithReassign(userId, this.userId, newUserId).subscribe({
+    next: (response: any) => {
+      this.isDeleting = false;
+      this.closeReassignModal();
+      Swal.fire({
+        icon: 'success',
+        title: 'Deleted!',
+        text: response.message,
+        timer: 1500,
+        showConfirmButton: false,
+      });
+      this.getUserDetails();
+      this.loadReportingPersons();
+    },
+    error: (error: any) => {
+      this.isDeleting = false;
+      Swal.fire({
+        icon: 'error',
+        title: 'Delete Failed',
+        text: error?.error?.message || 'Unable to delete user.',
+      });
+    },
+  });
+}
+
+submitReassign(): void {
+  if (!this.newUserId || this.isDeleting || !this.deleteInfo) {
+    return;
+  }
+
+  const userId = this.deleteInfo.userId;
+  const newUserId = this.newUserId;
+  const newUserName = this.deleteInfo.candidates?.find(
+    (c: any) => c.userId === newUserId,
+  )?.firstName;
+
+  Swal.fire({
+    title: 'Are you sure?',
+    html: `Transfer work to <b>${this.escapeHtml(newUserName)}</b><br>and delete <b>${this.escapeHtml(this.deleteInfo.userName)}</b>?`,
+    icon: 'warning',
+    width: 440,
+    showCancelButton: true,
+    confirmButtonText: 'Yes, transfer and delete',
+    cancelButtonText: 'Cancel',
+    confirmButtonColor: '#dc2626',
+    customClass: { popup: 'transfer-confirm-popup' },
+    reverseButtons: true,
+  }).then((result) => {
+    if (result.isConfirmed) {
+      this.performDelete(userId, newUserId);
+    }
+  });
+}
+
+// Hides the delete icon for System Admin, CGM and Director (designation IDs 1, 2 and 3).
+private readonly noDeleteDesignationIds = [1, 2, 3];
+
+canDelete(user: User): boolean {
+  if (!user.designationName) {
+    return true;
+  }
+  const id = this.designationList.find((d) => d.name === user.designationName)?.desigmationId;
+  return id != null && !this.noDeleteDesignationIds.includes(Number(id));
+}
 }

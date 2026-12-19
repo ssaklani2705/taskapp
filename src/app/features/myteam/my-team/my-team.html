@@ -356,7 +356,7 @@
                       </button>
                     }
 
-                    @if (deletePer === 'Y') {
+                    @if (deletePer === 'Y' && canDelete(user)) {
                       <button type="button" class="btn action-btn delete-btn" title="Delete" (click)="onDeleteUser(user.userId)">
                         <i class="fa fa-trash"></i>
                       </button>
@@ -473,4 +473,72 @@
       </div>
     </div>
   </ng-container>
+<ng-container *ngIf="showReassignModal && deleteInfo">
+  <div class="ra-overlay" (click)="closeReassignModal()">
+    <div class="ra-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <!-- HEADER -->
+      <div class="ra-header">
+        <div class="ra-header-icon"><mat-icon>person_remove</mat-icon></div>
+        <div class="ra-heading">
+          <div class="ra-title">Delete User</div>
+          <div class="ra-subtitle">Transfer this user's work before deleting</div>
+        </div>
+        <button type="button" class="ra-close" aria-label="Close" (click)="closeReassignModal()" [disabled]="isDeleting">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <!-- BODY -->
+      <div class="ra-body">
+        <div class="ra-user">
+          <div class="ra-avatar">{{ deleteInfo.userName?.charAt(0) }}</div>
+          <div>
+            <div class="ra-label">User to delete</div>
+            <div class="ra-name">{{ deleteInfo.userName }}</div>
+          </div>
+        </div>
+
+       <div class="ra-stats">
+  <div class="ra-stat">
+    <mat-icon>business</mat-icon>
+    <strong>{{ deleteInfo.clientCount }}</strong>
+    <span>Clients</span>
+  </div>
+  <div class="ra-stat">
+    <mat-icon>assignment</mat-icon>
+    <strong>{{ deleteInfo.taskCount }}</strong>
+    <span>Open tasks</span>
+  </div>
+  <div class="ra-stat">
+    <mat-icon>groups</mat-icon>
+    <strong>{{ deleteInfo.userCount }}</strong>
+    <span>Reporting users</span>
+  </div>
+</div>
+
+        <label class="ra-field-label" for="raNewUser">Transfer to <span>*</span></label>
+        <select id="raNewUser" class="ra-select" [(ngModel)]="newUserId"
+                [disabled]="isDeleting || !deleteInfo.candidates?.length">
+          <option [ngValue]="null" disabled>Select user</option>
+          <option *ngFor="let c of deleteInfo.candidates" [ngValue]="c.userId">{{ c.firstName }}</option>
+        </select>
+
+        <div class="ra-warning" *ngIf="!deleteInfo.candidates?.length">
+          <mat-icon>info</mat-icon>
+          <span>No other active user with the same designation and reporting person. Add or move one first.</span>
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="ra-footer">
+        <button type="button" class="ra-btn ra-btn-link" (click)="resetReassign()" [disabled]="isDeleting">Reset</button>
+        <button type="button" class="ra-btn ra-btn-light" (click)="closeReassignModal()" [disabled]="isDeleting">Cancel</button>
+        <button type="button" class="ra-btn ra-btn-danger" (click)="submitReassign()" [disabled]="!newUserId || isDeleting">
+          <mat-icon>{{ isDeleting ? 'hourglass_top' : 'delete' }}</mat-icon>
+          {{ isDeleting ? 'Submitting...' : 'Submit' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-container>
 </div>

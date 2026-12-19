@@ -48,32 +48,21 @@
           </div>
         </div>
 
-        <!-- DEPARTMENT -->
+        <!-- FINANCE -->
         <div class="col-12 col-md-6 col-xl-3">
-          <label class="field-label">Department</label>
+          <label class="field-label">Finance</label>
 
-          <div class="department-dropdown">
-            <button type="button" class="department-select" (click)="showDepartmentDropdown = !showDepartmentDropdown" [attr.aria-expanded]="showDepartmentDropdown">
-              <span>
-                {{ selectedDepartmentIds.length === 0 ? '-- Select Department --' : selectedDepartmentIds.length + ' Department(s) Selected' }}
-              </span>
+          <div class="finance-dropdown">
+            <select class="finance-select" [(ngModel)]="financeType" (ngModelChange)="onFinanceChange($event)">
+              <option [ngValue]="-1">-- Select Finance --</option>
+              <option [ngValue]="1">Finance Year</option>
+              <option [ngValue]="2">Quarter-1</option>
+              <option [ngValue]="3">Quarter-2</option>
+              <option [ngValue]="4">Quarter-3</option>
+              <option [ngValue]="5">Quarter-4</option>
+            </select>
 
-              <mat-icon>
-                {{ showDepartmentDropdown ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}
-              </mat-icon>
-            </button>
-
-            <div class="department-options" *ngIf="showDepartmentDropdown">
-              <label class="department-option" *ngFor="let department of departments">
-                <input type="checkbox" [checked]="selectedDepartmentIds.includes(+department.departmentId)" (change)="onDepartmentChange(+department.departmentId, $any($event.target).checked)" />
-
-                <span>{{ department.name }}</span>
-              </label>
-
-              <div class="no-departments" *ngIf="!departments || departments.length === 0">No departments available.</div>
-
-              <button type="button" class="clear-departments" *ngIf="selectedDepartmentIds.length > 0" (click)="clearDepartments()">Clear departments</button>
-            </div>
+            <mat-icon class="finance-caret">keyboard_arrow_down</mat-icon>
           </div>
         </div>
 
@@ -109,30 +98,37 @@
           </div>
         </div>
 
-        <!-- FINANCE -->
+        <!-- DEPARTMENT -->
         <div class="col-12 col-md-6 col-xl-3">
-          <label class="field-label">Finance</label>
+          <label class="field-label">Department</label>
 
-          <div class="finance-dropdown">
-            <select class="finance-select" [(ngModel)]="financeType" (ngModelChange)="onFinanceChange($event)">
-              <option [ngValue]="-1">-- Select Finance --</option>
-              <option [ngValue]="1">Finance Year</option>
-              <option [ngValue]="2">Quarter-1</option>
-              <option [ngValue]="3">Quarter-2</option>
-              <option [ngValue]="4">Quarter-3</option>
-              <option [ngValue]="5">Quarter-4</option>
-            </select>
+          <div class="department-dropdown">
+            <button type="button" class="department-select" (click)="showDepartmentDropdown = !showDepartmentDropdown" [attr.aria-expanded]="showDepartmentDropdown">
+              <span>
+                {{ selectedDepartmentIds.length === 0 ? '-- Select Department --' : selectedDepartmentIds.length + ' Department(s) Selected' }}
+              </span>
 
-            <mat-icon class="finance-caret">keyboard_arrow_down</mat-icon>
+              <mat-icon>
+                {{ showDepartmentDropdown ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}
+              </mat-icon>
+            </button>
+
+            <div class="department-options" *ngIf="showDepartmentDropdown">
+              <label class="department-option" *ngFor="let department of departments">
+                <input type="checkbox" [checked]="selectedDepartmentIds.includes(+department.departmentId)" (change)="onDepartmentChange(+department.departmentId, $any($event.target).checked)" />
+
+                <span>{{ department.name }}</span>
+              </label>
+
+              <div class="no-departments" *ngIf="!departments || departments.length === 0">No departments available.</div>
+
+              <button type="button" class="clear-departments" *ngIf="selectedDepartmentIds.length > 0" (click)="clearDepartments()">Clear departments</button>
+            </div>
           </div>
         </div>
 
-        
-      </div>
-
-      <!-- ACTION BUTTONS -->
-      <div class="row mt-3">
-        <div class="col-12">
+        <!-- ACTION BUTTONS -->
+        <div class="col-12 col-md-6 col-xl-5">
           <div class="filter-action">
             <button type="button" class="go-button" (click)="onSearch()">
               <mat-icon>search</mat-icon>

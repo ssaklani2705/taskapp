@@ -88,8 +88,10 @@ export class GenericRecurringIndex {
 
   loginType = '';
   isAdmin: any;
-   isHod = '';
-designationId: number = 0;
+  isHod = '';
+
+  designationId: number = 0;
+
   ngOnInit(): void {
     this.sessionService.clearOtherSessions(this.filterKey);
     this.isAdmin = sessionStorage.getItem('isAdmin');
@@ -98,7 +100,6 @@ designationId: number = 0;
 
     if (isPlatformBrowser(this.platformId)) {
       const storedUserId = sessionStorage.getItem('userId');
-      
 
       if (storedUserId) {
         this.userId = Number(storedUserId);
@@ -131,43 +132,6 @@ designationId: number = 0;
     this.restoreFilterState();
     this.getGenericRecurringDetails();
   }
-
-  // private loadTaskCategories(): void {
-  //   this.dataprovider.getActiveTaskCategoriesForRecurringForIndex(this.userId, this.isAdmin, this.loginType).subscribe({
-  //     next: (response: any) => {
-  //       console.log('Task Categories:', response);
-
-  //       this.taskCategories = response || [];
-  //       this.buildGroupedCategories();
-  //     },
-
-  //     error: (error) => {
-  //       console.error('Error fetching task categories:', error);
-
-  //       this.taskCategories = [];
-  //       this.groupedCategories = [];
-  //     },
-  //   });
-  // }
-
-  // private buildGroupedCategories(): void {
-  //   const map = new Map<string, TaskCategory[]>();
-
-  //   for (const c of this.taskCategories) {
-  //     const key = c.departmentName || 'Other';
-  //     if (!map.has(key)) {
-  //       map.set(key, []);
-  //     }
-  //     map.get(key)!.push(c);
-  //   }
-
-  //   const asc = (x: string, y: string) => x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' });
-
-  //   this.groupedCategories = Array.from(map, ([department, items]) => ({
-  //     department,
-  //     items: [...items].sort((a, b) => asc(a.name || '', b.name || '')), // category A-Z
-  //   })).sort((a, b) => asc(a.department, b.department)); // department A-Z
-  // }
 
   getGenericRecurringDetails(): void {
     this.isLoading = true;
@@ -207,7 +171,7 @@ designationId: number = 0;
         },
 
         error: (error) => {
-          console.error('Error fetching generic recurring details:', error);
+          console.error('Error fetching generic recurring details:', error);[]
 
           this.recurring = [];
           this.totalRecords = 0;
@@ -577,7 +541,7 @@ designationId: number = 0;
     switch (Number(forValue)) {
       case 1:
         return 'ALL';
-        case 2:
+      case 2:
         return 'TDS';
       case 3:
         return 'GST';
@@ -662,11 +626,11 @@ designationId: number = 0;
   }
 
   columns = [
-    {
-      key: 'forValue',
-      label: 'For',
-      sortable: true,
-    },
+    // {
+    //   key: 'forValue',
+    //   label: 'For',
+    //   sortable: true,
+    // },
     {
       key: 'title',
       label: 'Title',
@@ -826,31 +790,25 @@ designationId: number = 0;
     this.onFilterChange();
   }
 
-
   existingTaskCategoryIds: number[] = [];
-private loadTaskCategories(): void {
-  const userId = this.userId;
-  const loginType = this.loginType;
-  const isAdmin = this.isAdmin;
-  const isHod = this.isHod;
-  this.dataprovider.getTaskCategoriesUsedInGenericRecurring(
-    userId,
-    loginType,
-    isAdmin,
-    isHod
-  ).subscribe({
-    next: (response: any) => {
-      console.log('Task categories used in Generic Recurring:', response);
-      this.taskCategories = response?.data ?? response ?? [];
-      this.buildGroupedCategories();
-    },
-    error: (error) => {
-      console.error('Error fetching recurring task categories:', error);
-      this.taskCategories = [];
-      this.groupedCategories = [];
-    }
-  });
-}
+  private loadTaskCategories(): void {
+    const userId = this.userId;
+    const loginType = this.loginType;
+    const isAdmin = this.isAdmin;
+    const isHod = this.isHod;
+    this.dataprovider.getTaskCategoriesUsedInGenericRecurring(userId, loginType, isAdmin, isHod).subscribe({
+      next: (response: any) => {
+        console.log('Task categories used in Generic Recurring:', response);
+        this.taskCategories = response?.data ?? response ?? [];
+        this.buildGroupedCategories();
+      },
+      error: (error) => {
+        console.error('Error fetching recurring task categories:', error);
+        this.taskCategories = [];
+        this.groupedCategories = [];
+      },
+    });
+  }
   private buildGroupedCategories(): void {
     const map = new Map<string, TaskCategory[]>();
     for (const category of this.taskCategories) {
@@ -870,7 +828,8 @@ private loadTaskCategories(): void {
       items: [...items].sort((a, b) => asc(a.name || '', b.name || '')),
     })).sort((a, b) => asc(a.department, b.department));
   }
+
   get canAddRecurring(): boolean {
-  return this.addPer === 'Y' && ![1, 2].includes(this.designationId);
-}
+    return this.addPer === 'Y' && ![1, 2].includes(this.designationId);
+  }
 }

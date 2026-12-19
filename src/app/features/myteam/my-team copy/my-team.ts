@@ -1,4 +1,4 @@
-import { Component, Inject, PLATFORM_ID, OnInit, HostListener } from '@angular/core';
+import { Component, Inject, PLATFORM_ID, OnInit, HostListener, ViewChild, ElementRef } from '@angular/core';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -8,6 +8,7 @@ import Swal from 'sweetalert2';
 import { environment } from '../../../../environments/environment';
 import { SESSION_KEYS } from '../../../service/session-storage.keys';
 import { SessionStorageService } from '../../../service/session-storage.service';
+import * as XLSX from 'xlsx';
 
 interface User {
   userId: number;
@@ -38,6 +39,7 @@ export class MyTeam implements OnInit {
   // API RESPONSE
   // =========================================================
   apiResponseUserDetails: any;
+  userId!: number;
 
   // =========================================================
   // USER DATA
@@ -51,6 +53,7 @@ export class MyTeam implements OnInit {
   search: string = '';
   selectedStatus: string = '';
   statusIndex: number = 0;
+  exportExcel: string = 'N';
 
   // =========================================================
   // FILTER VALUES
@@ -75,6 +78,11 @@ export class MyTeam implements OnInit {
   size: number = environment.size;
   totalRecords: number = 0;
   totalPages: number = 1;
+
+  showUploadModal = false;
+  selectedFile: File | null = null;
+  fileError = '';
+  isUploading = false;
 
   // =========================================================
   // SORTING
@@ -145,6 +153,14 @@ export class MyTeam implements OnInit {
   ngOnInit(): void {
     this.sessionService.clearOtherSessions(this.filterKey);
 
+     if (isPlatformBrowser(this.platformId)) {
+      const storedUserId = sessionStorage.getItem('userId');
+
+      if (storedUserId) {
+        this.userId = Number(storedUserId);
+      }
+    }
+
     this.restoreFilterState();
 
     this.loadDepartments();
@@ -174,6 +190,7 @@ export class MyTeam implements OnInit {
           this.viewPer = parsed.viewPer ?? 'N';
           this.approvePer = parsed.approvePer ?? 'N';
           this.adminApprovePer = parsed.adminApprovePer ?? 'N';
+          this.exportExcel = parsed.exportExcel ?? 'N';
         } catch (error) {
           console.error('Error parsing selectedModuleDetail:', error);
         }
@@ -282,10 +299,20 @@ export class MyTeam implements OnInit {
     this.resetAndLoad();
   }
 
+  // onServiceChange(serviceId: number | null): void {
+  //   this.selectedServiceId = serviceId;
+  //   this.resetAndLoad();
+  // }
+
   onServiceChange(serviceId: number | null): void {
-    this.selectedServiceId = serviceId;
-    this.resetAndLoad();
-  }
+  this.selectedServiceId = serviceId;
+
+  // the previously selected reporting person may not belong to this service
+  this.selectedReportingPersonId = null;
+  this.loadReportingPersons();
+
+  this.resetAndLoad();
+}
 
   // =========================================================
   // PAGE NAVIGATION
@@ -558,62 +585,62 @@ export class MyTeam implements OnInit {
   // =========================================================
   // DELETE USER
   // =========================================================
-  onDeleteUser(userId: number): void {
-    const createdBy = Number(sessionStorage.getItem('userId') || 0);
+  // onDeleteUser(userId: number): void {
+  //   const createdBy = Number(sessionStorage.getItem('userId') || 0);
 
-    if (!userId) {
-      Swal.fire({ icon: 'error', title: 'Invalid User', text: 'User ID is missing.' });
-      return;
-    }
+  //   if (!userId) {
+  //     Swal.fire({ icon: 'error', title: 'Invalid User', text: 'User ID is missing.' });
+  //     return;
+  //   }
 
-    if (!createdBy) {
-      Swal.fire({ icon: 'error', title: 'Session Expired', text: 'Unable to identify the logged-in user.' });
-      return;
-    }
+  //   if (!createdBy) {
+  //     Swal.fire({ icon: 'error', title: 'Session Expired', text: 'Unable to identify the logged-in user.' });
+  //     return;
+  //   }
 
-    Swal.fire({
-      title: 'Are you sure?',
-      text: 'You want to delete this user?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'Yes, delete it!',
-      cancelButtonText: 'Cancel',
-      customClass: { popup: 'small-confirm-popup' },
-      reverseButtons: true,
-    }).then((result) => {
-      if (!result.isConfirmed) {
-        return;
-      }
+  //   Swal.fire({
+  //     title: 'Are you sure?',
+  //     text: 'You want to delete this user?',
+  //     icon: 'warning',
+  //     showCancelButton: true,
+  //     confirmButtonText: 'Yes, delete it!',
+  //     cancelButtonText: 'Cancel',
+  //     customClass: { popup: 'small-confirm-popup' },
+  //     reverseButtons: true,
+  //   }).then((result) => {
+  //     if (!result.isConfirmed) {
+  //       return;
+  //     }
 
-      this.dataprovider.deleteUserManagement(userId, String(createdBy)).subscribe({
-        next: (response: any) => {
-          if (response?.success) {
-            Swal.fire({
-              icon: 'success',
-              title: 'Deleted!',
-              text: response.message || 'User deleted successfully.',
-              timer: 1500,
-              showConfirmButton: false,
-            });
+  //     this.dataprovider.deleteUserManagement(userId, String(createdBy)).subscribe({
+  //       next: (response: any) => {
+  //         if (response?.success) {
+  //           Swal.fire({
+  //             icon: 'success',
+  //             title: 'Deleted!',
+  //             text: response.message || 'User deleted successfully.',
+  //             timer: 1500,
+  //             showConfirmButton: false,
+  //           });
 
-            this.getUserDetails();
-          } else {
-            Swal.fire({ icon: 'error', title: 'Delete Failed', text: response?.message || 'Unable to delete user.' });
-          }
-        },
+  //           this.getUserDetails();
+  //         } else {
+  //           Swal.fire({ icon: 'error', title: 'Delete Failed', text: response?.message || 'Unable to delete user.' });
+  //         }
+  //       },
 
-        error: (error) => {
-          console.error('Delete user error:', error);
+  //       error: (error) => {
+  //         console.error('Delete user error:', error);
 
-          Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: error?.error?.message || 'Something went wrong while deleting the user.',
-          });
-        },
-      });
-    });
-  }
+  //         Swal.fire({
+  //           icon: 'error',
+  //           title: 'Error',
+  //           text: error?.error?.message || 'Something went wrong while deleting the user.',
+  //         });
+  //       },
+  //     });
+  //   });
+  // }
 
   // =========================================================
   // STATUS
@@ -852,17 +879,18 @@ onReportingPersonChange(reportingPersonId: number | null): void {
 
 private loadReportingPersons(): void {
   const designationId = this.selectedDesignationId;
+  const serviceId = this.selectedServiceId;
   this.reportingPersonList = [];
   this.reportingLoading = true;
 
   const request$ = designationId
-    ? this.dataprovider.getReportingPersonsNew(designationId)
-    : this.dataprovider.getAllReportingPersons();
+    ? this.dataprovider.getReportingPersons(designationId)
+    : this.dataprovider.getAllReportingPersonsForIndex(serviceId);
 
   request$.subscribe({
     next: (res: any[]) => {
-      // ignore a late reply for a designation that is no longer selected
-      if (designationId !== this.selectedDesignationId) {
+      // ignore a late reply if the designation or service has changed since
+      if (designationId !== this.selectedDesignationId || serviceId !== this.selectedServiceId) {
         return;
       }
       this.reportingPersonList = res ?? [];
@@ -874,6 +902,31 @@ private loadReportingPersons(): void {
     },
   });
 }
+
+// private loadReportingPersons(): void {
+//   const designationId = this.selectedDesignationId;
+//   this.reportingPersonList = [];
+//   this.reportingLoading = true;
+
+//   const request$ = designationId
+//     ? this.dataprovider.getReportingPersons(designationId)
+//     : this.dataprovider.getAllReportingPersons();
+
+//   request$.subscribe({
+//     next: (res: any[]) => {
+//       // ignore a late reply for a designation that is no longer selected
+//       if (designationId !== this.selectedDesignationId) {
+//         return;
+//       }
+//       this.reportingPersonList = res ?? [];
+//       this.reportingLoading = false;
+//     },
+//     error: (error: any) => {
+//       console.error('Error loading reporting persons', error);
+//       this.reportingLoading = false;
+//     },
+//   });
+// }
 
 reportingOpen = false;
 reportingSearch = '';
@@ -910,6 +963,409 @@ selectReportingPerson(id: number | null): void {
 }
 
 
-//NEW REPORTING CHanges
 
+  exportToExcel(): void {
+    if (this.exportExcel !== 'Y') {
+      return;
+    }
+
+    this.isLoading = true;
+
+    this.dataprovider
+      .getUserManagementDetails(
+        0,
+        999999,
+        this.statusIndex,
+        this.search,
+        this.selectedDepartmentId,
+        this.selectedDesignationId,
+        this.selectedWeeklyOff,
+        this.selectComapnyId,
+        this.selectedShiftId,
+        this.selectedRoleId,
+        this.selectedServiceId,
+        this.selectedReportingPersonId,
+      )
+      .subscribe({
+        next: (response: any) => {
+          this.isLoading = false;
+
+          const allUsers: any[] = response?.data ?? [];
+
+          if (!allUsers.length) {
+            Swal.fire({
+              icon: 'info',
+              title: 'No Data',
+              text: 'No user data available to export.',
+              confirmButtonText: 'OK',
+            });
+            return;
+          }
+
+          const exportData = allUsers.map((user: any, index: number) => {
+            return {
+              'Sr No.': index + 1,
+              'User Name *': user.firstName || '',
+              'User Name (Email) *': user.email || '',
+              'Expiry Date *': user.expiryDate || '',
+              'Mobile Number *': user.mobile || '',
+              'Telephone Number': user.telephone || '',
+              'greytHR - Employee ID': user.greatHrEmpId || '',
+              'Department *': user.departmentName || '',
+              'Role *': user.roleName || '',
+              'Designation *': user.designationName || '',
+              'Service *': user.serviceName || '',
+              'Reporting Person *': user.reportingPersonName || '',
+              'Company *': user.companyName || '',
+              Shift: user.shiftName ? `${user.shiftName} (${user.fromTime || ''} - ${user.toTime || ''})` : '',
+              'Weekly off': user.weeklyOffNames || '',
+              Status: this.getStatusLabel(user.status),
+            };
+          });
+
+          const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(exportData);
+
+          const headers = Object.keys(exportData[0]);
+
+          worksheet['!cols'] = headers.map((header) => {
+            let maxLength = header.length;
+
+            exportData.forEach((row: any) => {
+              const value = row[header];
+
+              if (value !== null && value !== undefined) {
+                maxLength = Math.max(maxLength, String(value).length);
+              }
+            });
+
+            return {
+              wch: Math.min(Math.max(maxLength + 2, 12), 40),
+            };
+          });
+
+          worksheet['!freeze'] = {
+            xSplit: 0,
+            ySplit: 1,
+          };
+
+          const workbook: XLSX.WorkBook = XLSX.utils.book_new();
+
+          XLSX.utils.book_append_sheet(workbook, worksheet, 'Users');
+
+          const date = new Date().toISOString().slice(0, 10);
+
+          const fileName = `Users_All_${date}.xlsx`;
+
+          XLSX.writeFile(workbook, fileName);
+
+          Swal.fire({
+            icon: 'success',
+            title: 'Export Successful',
+            text: `${allUsers.length} user(s) exported successfully.`,
+            confirmButtonText: 'OK',
+          });
+        },
+
+        error: (error: any) => {
+          this.isLoading = false;
+
+          console.error('Failed to fetch user data for export:', error);
+
+          Swal.fire({
+            icon: 'error',
+            title: 'Export Failed',
+            text: 'Unable to export user data. Please try again.',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#d33',
+          });
+        },
+      });
+  }
+
+  openUploadModal(): void {
+    this.selectedFile = null;
+    this.fileError = '';
+    this.isUploading = false;
+    this.showUploadModal = true;
+  }
+
+  closeUploadModal(): void {
+    if (this.isUploading) {
+      return;
+    }
+
+    this.showUploadModal = false;
+    this.selectedFile = null;
+    this.fileError = '';
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+
+    this.fileError = '';
+    this.selectedFile = null;
+
+    if (!input.files || input.files.length === 0) {
+      this.fileError = 'Please select an Excel file.';
+      return;
+    }
+
+    const file = input.files[0];
+
+    const validExtensions = ['xls', 'xlsx'];
+
+    const extension = file.name.split('.').pop()?.toLowerCase();
+
+    if (!extension || !validExtensions.includes(extension)) {
+      this.fileError = 'Invalid file type. Only .xls or .xlsx files are allowed.';
+
+      input.value = '';
+
+      return;
+    }
+
+    this.selectedFile = file;
+  }
+
+  @ViewChild('excelFileInput') excelFileInput!: ElementRef<HTMLInputElement>;
+  removeSelectedFile(): void {
+    this.selectedFile = null;
+    this.fileError = '';
+
+    if (this.excelFileInput) {
+      this.excelFileInput.nativeElement.value = '';
+    }
+  }
+
+  submitUpload(): void {
+    if (!this.selectedFile) {
+      this.fileError = 'Excel file is required';
+      return;
+    }
+
+    const userId = this.userId;
+
+    if (!userId) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Upload Failed',
+        text: 'User information is missing. Please login again.',
+        confirmButtonColor: '#d33',
+      });
+
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', this.selectedFile, this.selectedFile.name);
+    formData.append('userId', String(userId));
+
+    this.isUploading = true;
+    this.fileError = '';
+
+    this.dataprovider.uploadUsersExcel(formData).subscribe({
+      next: (res: any) => {
+        this.isUploading = false;
+
+        console.log('User Excel Upload Response:', res);
+
+        if (!res?.success) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Upload Failed',
+            text: res?.message || 'Something went wrong during user upload.',
+            confirmButtonColor: '#d33',
+          });
+          return;
+        }
+
+        this.showUploadModal = false;
+        this.selectedFile = null;
+
+        if (res.downloadFilePath) {
+          const url = res.downloadFilePath;
+
+          Swal.fire({
+            icon: 'warning',
+            title: 'Partial Upload',
+            html: `
+            <p>${res.message || 'Some users could not be uploaded.'}</p>
+            <p>
+              Failed records have been exported. Please refer to the last column of the downloaded file for the failure reasons.
+            </p>
+            <a href="${url}" target="_blank" rel="noopener noreferrer">
+              Download Failed Records
+            </a>
+          `,
+            confirmButtonText: 'OK',
+          }).then(() => {
+            this.getUserDetails();
+          });
+        } else {
+          Swal.fire({
+            icon: 'success',
+            title: 'Upload Successful',
+            text: res.message || 'Users uploaded successfully!',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#3085d6',
+          }).then(() => {
+            this.getUserDetails();
+          });
+        }
+      },
+
+      error: (error) => {
+        console.error('User Excel Upload Error:', error);
+
+        this.isUploading = false;
+
+        Swal.fire({
+          icon: 'error',
+          title: 'Upload Error',
+          text: error?.error?.message || 'Upload failed. Please check your Excel file and try again.',
+          confirmButtonColor: '#d33',
+          confirmButtonText: 'OK',
+        });
+      },
+    });
+  }
+
+
+
+  // ===================== DELETE + REASSIGN =====================
+showReassignModal = false;
+deleteInfo: any = null;
+newUserId: number | null = null;
+isDeleting = false;
+private deleteInfoLoading = false;
+
+onDeleteUser(userId: number): void {
+    console.log('1. clicked', { userId, loggedIn: this.userId, busy: this.deleteInfoLoading });
+
+    // TEMPORARY TEST: remove these 3 lines afterwards
+  // this.deleteInfo = { userId, userName: 'Test', clientCount: 1, taskCount: 0, userCount: 0, candidates: [] };
+  // this.showReassignModal = true;
+  // return;
+  if (!userId || this.deleteInfoLoading) {
+    return;
+  }
+
+  if (!this.userId) {
+    Swal.fire({ icon: 'error', title: 'Session Expired', text: 'Unable to identify the logged-in user.' });
+    return;
+  }
+
+  this.deleteInfoLoading = true;
+
+  this.dataprovider.getUserDeleteInfo(userId).subscribe({
+    next: (info: any) => {
+      this.deleteInfoLoading = false;
+
+      if (info.clientCount + info.taskCount + info.userCount === 0) {
+        this.confirmDelete(info);
+        return;
+      }
+
+      this.deleteInfo = info;
+      this.newUserId = null;
+      this.showReassignModal = true;
+    },
+    error: (error: any) => {
+      this.deleteInfoLoading = false;
+      Swal.fire({ icon: 'error', title: 'Error', text: error?.error?.message || 'Unable to check user data.' });
+    },
+  });
+}
+
+
+
+private confirmDelete(info: any): void {
+  Swal.fire({
+    title: 'Are you sure?',
+    html: `<div class="delete-confirm-text">
+             You want to delete <strong>${info.userName}</strong>?
+           </div>`,
+    icon: 'warning',
+    width: 440,
+    showCancelButton: true,
+    confirmButtonText: 'Yes, delete it!',
+    customClass: {
+      popup: 'small-confirm-popup'
+    },
+    reverseButtons: true,
+  }).then((result) => {
+    if (result.isConfirmed) {
+      this.performDelete(info.userId, null);
+    }
+  });
+}
+
+resetReassign(): void {
+  this.newUserId = null;
+}
+
+closeReassignModal(): void {
+  if (this.isDeleting) {
+    return;
+  }
+  this.showReassignModal = false;
+  this.deleteInfo = null;
+  this.newUserId = null;
+}
+
+private performDelete(userId: number, newUserId: number | null): void {
+  this.isDeleting = true;
+
+  this.dataprovider.deleteUserWithReassign(userId, this.userId, newUserId).subscribe({
+    next: (response: any) => {
+      this.isDeleting = false;
+      this.closeReassignModal();
+      Swal.fire({ icon: 'success', title: 'Deleted!', text: response.message, timer: 1500, showConfirmButton: false });
+      this.getUserDetails();
+      this.loadReportingPersons();
+    },
+    error: (error: any) => {
+      this.isDeleting = false;
+      Swal.fire({ icon: 'error', title: 'Delete Failed', text: error?.error?.message || 'Unable to delete user.' });
+    },
+  });
+}
+
+
+submitReassign(): void {
+  if (!this.newUserId || this.isDeleting) {
+    return;
+  }
+
+  const userId = this.deleteInfo.userId;
+  const newUserId = this.newUserId;
+  const newUserName = this.deleteInfo.candidates.find((c: any) => c.userId === newUserId)?.firstName;
+
+  Swal.fire({
+  title: 'Are you sure?',
+  html: `Transfer work to <b>${newUserName}</b><br>and delete <b>${this.deleteInfo.userName}</b>?`,
+  icon: 'warning',
+  width: 440,
+  showCancelButton: true,
+  confirmButtonText: 'Yes, transfer and delete',
+  cancelButtonText: 'Cancel',
+  confirmButtonColor: '#dc2626',
+  customClass: { popup: 'transfer-confirm-popup' },
+  reverseButtons: true,
+}).then((result) => {
+  if (result.isConfirmed) {
+    this.performDelete(userId, newUserId);
+  }
+});
+}
+
+//This hides the delete icon for System Admin, CGM and Director (designation IDs 1, 2 and 3).
+private readonly noDeleteDesignationIds = [1, 2, 3]; // System Admin, CGM, Director
+canDelete(user: User): boolean {
+  if (!user.designationName) {
+    return true;
+  }
+  const id = this.designationList.find((d) => d.name === user.designationName)?.desigmationId;
+  return id != null && !this.noDeleteDesignationIds.includes(Number(id));
+}
 }

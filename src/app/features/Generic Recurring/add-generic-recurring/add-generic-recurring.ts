@@ -75,7 +75,7 @@ export class AddGenericRecurring implements OnInit {
   private initializeForm(): void {
     this.recurringForm = this.fb.group({
       genericRecurringId: [null],
-      forValue: [null, Validators.required],
+      // forValue: [null, Validators.required],
       title: ['', [Validators.required, Validators.maxLength(500)]],
       description: ['', Validators.maxLength(5000)],
       type: [1, Validators.required],
@@ -121,35 +121,15 @@ export class AddGenericRecurring implements OnInit {
     this.dataprovider.getActiveTaskCategoriesForGeneric(this.userId, this.isAdmin, this.loginType, this.isHod).subscribe({
       next: (response: any) => {
         this.taskCategories = response || [];
-        // this.buildGroupedCategories();
+
         this.autoSelectSingleCategory();
       },
       error: (error) => {
         console.error('Error fetching task categories:', error);
         this.taskCategories = [];
-        // this.groupedCategories = [];
       },
     });
   }
-
-  // private buildGroupedCategories(): void {
-  //   const map = new Map<string, TaskCategory[]>();
-
-  //   for (const c of this.taskCategories) {
-  //     const key = c.departmentName || 'Other';
-  //     if (!map.has(key)) {
-  //       map.set(key, []);
-  //     }
-  //     map.get(key)!.push(c);
-  //   }
-
-  //   const asc = (x: string, y: string) => x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' });
-
-  //   this.groupedCategories = Array.from(map, ([department, items]) => ({
-  //     department,
-  //     items: [...items],
-  //   }));
-  // }
 
   private autoSelectSingleCategory(): void {
     const isAdminOrManager = String(this.isAdmin).toUpperCase() === 'Y' || String(this.loginType).toLowerCase() === 'manager';
@@ -162,7 +142,6 @@ export class AddGenericRecurring implements OnInit {
 
     if (matched.length === 1) {
       this.recurringForm.patchValue({ taskCatId: matched[0].taskcategoryId });
-      // this.onTaskCategoryChange();
     }
   }
 
@@ -301,12 +280,38 @@ export class AddGenericRecurring implements OnInit {
     monthControl?.updateValueAndValidity();
   }
 
+  private getFormErrors(): any {
+    const errors: any = {};
+
+    Object.keys(this.recurringForm.controls).forEach((key) => {
+      const control = this.recurringForm.get(key);
+
+      if (control?.invalid) {
+        errors[key] = {
+          value: control.value,
+          errors: control.errors,
+        };
+      }
+    });
+
+    return errors;
+  }
+
   onSubmit(): void {
+    console.log('Submit button clicked');
+    console.log('Form value:', this.recurringForm.getRawValue());
+    console.log('Form valid:', this.recurringForm.valid);
+    console.log('Form errors:', this.getFormErrors());
+    console.log('isSubmitting:', this.isSubmitting);
+    console.log('checkingTaskCategoryEmployee:', this.checkingTaskCategoryEmployee);
+
     if (this.isSubmitting) {
+      console.log('Stopped: already submitting');
       return;
     }
 
     if (this.checkingTaskCategoryEmployee) {
+      console.log('Stopped: checkingTaskCategoryEmployee is true');
       return;
     }
 
@@ -340,6 +345,10 @@ export class AddGenericRecurring implements OnInit {
     console.log('Generic Recurring Request:', requestData);
 
     this.isSubmitting = true;
+
+    console.log('Calling Generic Recurring API');
+    console.log('Request:', requestData);
+    console.log('User ID:', this.userId);
 
     this.dataprovider.addOrUpdateGenericRecurring(requestData, this.userId).subscribe({
       next: (response: any) => {
@@ -376,17 +385,6 @@ export class AddGenericRecurring implements OnInit {
           confirmButtonText: 'OK',
         });
       },
-      // error: (error) => {
-      //   console.error('Error saving generic recurring:', error);
-
-      //   this.isSubmitting = false;
-
-      //   Swal.fire({
-      //     icon: 'error',
-      //     title: 'Error',
-      //     text: error?.error?.message || error?.error || 'Unable to save generic recurring.',
-      //   });
-      // },
     });
   }
 
@@ -486,30 +484,6 @@ export class AddGenericRecurring implements OnInit {
 
   taskCategoryEmployeeError = false;
   checkingTaskCategoryEmployee = false;
-
-  // onTaskCategoryChange(): void {
-  //   const taskCategoryId = this.recurringForm.get('taskCatId')?.value;
-  //   this.taskCategoryEmployeeError = false;
-  //   if (!taskCategoryId) {
-  //     this.checkingTaskCategoryEmployee = false;
-  //     return;
-  //   }
-  //   this.checkingTaskCategoryEmployee = true;
-  //   this.dataprovider.isEmployeeAvailableForTaskCategory(Number(taskCategoryId)).subscribe({
-  //     next: (available: boolean) => {
-  //       console.log('Task Category:', taskCategoryId);
-  //       console.log('Usable employee available:', available);
-  //       this.checkingTaskCategoryEmployee = false;
-  //       this.taskCategoryEmployeeError = !available;
-  //     },
-  //     error: (error) => {
-  //       console.error('Error checking employee availability:', error);
-  //       this.checkingTaskCategoryEmployee = false;
-  //       this.taskCategoryEmployeeError = false;
-  //     },
-  //   });
-  // }
-
   showTaskCategoryDropdown = false;
   categorySearchText = '';
 
@@ -521,22 +495,6 @@ export class AddGenericRecurring implements OnInit {
 
     return c ? c.name : '';
   }
-
-  // get filteredGroupedCategories(): { department: string; items: TaskCategory[] }[] {
-  //   const q = this.categorySearchText.trim().toLowerCase();
-
-  //   if (!q) return this.groupedCategories;
-
-  //   return this.groupedCategories
-  //     .map((g) => {
-  //       if (g.department.toLowerCase().includes(q)) return g;
-  //       return {
-  //         department: g.department,
-  //         items: g.items.filter((c) => (c.name || '').toLowerCase().includes(q)),
-  //       };
-  //     })
-  //     .filter((g) => g.items.length > 0);
-  // }
 
   get filteredTaskCategories(): TaskCategory[] {
     const q = this.categorySearchText.trim().toLowerCase();

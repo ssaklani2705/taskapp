@@ -230,13 +230,9 @@ export class TaskIndex implements OnInit {
 
       const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
       this.loginTypenew = Number(sub.loginType ?? 0);
-      // Director, TL and Executive never get admin view on the task screen
-      // if (this.loginTypenew >= 2) {
-      //   this.isAdmin = 'N';
-      // }
       if (this.isAdmin !== 'Y' && this.loginTypenew >= 2) {
-  this.isAdmin = 'N';
-}
+        this.isAdmin = 'N';
+      }
 
       this.dids = (sub.dids || []).map(Number);
       this.tlids = (sub.tlids || []).map(Number);
@@ -525,9 +521,9 @@ export class TaskIndex implements OnInit {
           const id = Number(u.userId);
           // this.usersById.set(id, { userId: id, name: (u.name || '').trim() || `User ${id}` });
           const name = (u.name || '').trim();
-if (name) {
-  this.usersById.set(id, { userId: id, name });
-}
+          if (name) {
+            this.usersById.set(id, { userId: id, name });
+          }
           if (u.reportingId != null) {
             const parent = Number(u.reportingId);
             const list = this.childrenOf.get(parent) || [];
@@ -698,52 +694,25 @@ if (name) {
     this.onSearch();
   }
 
-  // assignee ids for the API, most specific wins: Executive > TL > Assigned To. Empty = no filter
-  // private getAssigneeIds(): number[] {
-  //   const withTeam = (id: number) => [id, ...this.descendants(id)];
-
-  //   if (this.showExec) {
-  //     // some ticked: send only those
-  //     if (this.selExecIds.length > 0) {
-  //       return this.selExecIds;
-  //     }
-  //     // none ticked ("All Executives"): send every executive in the list
-  //     if (this.execUsers.length > 0) {
-  //       return this.execUsers.map((u) => u.userId);
-  //     }
-  //   }
-
-  //   if (this.showTl && this.selTl > 0) {
-  //     return withTeam(this.selTl);
-  //   }
-  //   if (this.showAddedBy && this.selAddedBy === -2) {
-  //     return [Number(this.userId)];
-  //   }
-  //   if (this.showAddedBy && this.selAddedBy > 0) {
-  //     return withTeam(this.selAddedBy);
-  //   }
-  //   return [];
-  // }
-
   private getAssigneeIds(): number[] {
-  const withTeam = (id: number) => [id, ...this.descendants(id)];
+    const withTeam = (id: number) => [id, ...this.descendants(id)];
 
-  // Executives ticked: send only those
-  if (this.showExec && this.selExecIds.length > 0) {
-    return this.selExecIds;
-  }
+    // Executives ticked: send only those
+    if (this.showExec && this.selExecIds.length > 0) {
+      return this.selExecIds;
+    }
 
-  if (this.showTl && this.selTl > 0) {
-    return withTeam(this.selTl);
+    if (this.showTl && this.selTl > 0) {
+      return withTeam(this.selTl);
+    }
+    if (this.showAddedBy && this.selAddedBy === -2) {
+      return [Number(this.userId)];
+    }
+    if (this.showAddedBy && this.selAddedBy > 0) {
+      return withTeam(this.selAddedBy);
+    }
+    return []; // no filter: the backend access control decides what he sees
   }
-  if (this.showAddedBy && this.selAddedBy === -2) {
-    return [Number(this.userId)];
-  }
-  if (this.showAddedBy && this.selAddedBy > 0) {
-    return withTeam(this.selAddedBy);
-  }
-  return []; // no filter: the backend access control decides what he sees
-}
 
   // whose tasks the server may return: TL = self + executives, Director / CGM = team
   private get visibilityTeamIds(): number[] {
@@ -1509,7 +1478,19 @@ if (name) {
       return true;
     }
 
-    if (Number(task.taskStatus) === 5) {
+    const taskStatus = Number(task.taskStatus);
+    if (taskStatus === 5) {
+      return true;
+    }
+
+    const userId = Number(this.userId);
+    const isAssignor = Number(task.addedBy) === userId;
+    const isAssignee = Number(task.assignedTo) === userId;
+    const isSelfAssigned = Number(task.addedBy) === Number(task.assignedTo);
+    const isAssigneeClosed = taskStatus === 2 || taskStatus === 4;
+
+    // Self-assigned and waiting for final close: the same person cannot do it
+    if (isSelfAssigned && isAssignee && isAssigneeClosed) {
       return true;
     }
 
@@ -1517,29 +1498,20 @@ if (name) {
       return false;
     }
 
-    const userId = Number(this.userId);
-    const isAssignor = Number(task.addedBy) === userId;
-    const isAssignee = Number(task.assignedTo) === userId;
     const isManager = Number(task.managerId) === userId;
     const isTeamLead = this.level <= 3 && (this.teamIds.includes(Number(task.assignedTo)) || this.teamIds.includes(Number(task.addedBy)));
 
-    if (isAssignor && isAssignee) {
-      return false;
-    }
-
-    const taskStatus = Number(task.taskStatus);
-    let canAct = false;
-
     if (taskStatus === 1 || taskStatus === 3) {
-      canAct = isAssignee;
-    } else if (taskStatus === 2 || taskStatus === 4) {
-      canAct = isAssignor || isManager || isTeamLead;
+      return !isAssignee;
     }
 
-    return !canAct;
+    if (isAssigneeClosed) {
+      return !(isAssignor || isManager || isTeamLead);
+    }
+
+    return true;
   }
 
-  // ===================== EXPORT =====================
   isExporting = false;
 
   exportToExcel(): void {
@@ -2462,12 +2434,6 @@ if (name) {
   // 2 = Assignee Closure, 4 = Assignee Re-Closure, 5 = Assignor Closure
   private readonly buddyLockedStatuses = [2, 4, 5];
 
-  // canBuddyUser(task: any): boolean {
-  //   const isOwnBuddy = Number(task.buddyId) === Number(this.userId);
-  //   const isClosed = this.buddyLockedStatuses.includes(Number(task.taskStatus));
-  //   return !isOwnBuddy && !isClosed;
-  // }
-
   getSortIcon(column: string): string {
     if (this.sortColumn !== column) return 'fa-sort';
     return this.sortDirection === 'asc' ? 'fa-sort-up' : 'fa-sort-down';
@@ -2498,98 +2464,37 @@ if (name) {
   }
 
   //New added
-// Admin, Assigned By, or a reporting person of the assignee
-private isAdminAssignorOrReporting(task: any): boolean {
-  const isAssignor = Number(task.addedBy) === Number(this.userId);
-  const isReportingPerson = this.teamIds.includes(Number(task.assignedTo));
+  // Admin, Assigned By, or a reporting person of the assignee
+  private isAdminAssignorOrReporting(task: any): boolean {
+    const isAssignor = Number(task.addedBy) === Number(this.userId);
+    const isReportingPerson = this.teamIds.includes(Number(task.assignedTo));
 
-  return this.isAdmin === 'Y' || isAssignor || isReportingPerson;
-}
-
-// Re-assign: Admin, Assigned By, Reporting Person, Assigned To
-// canReassignTask(task: any): boolean {
-//   const isAssigned = !!task.assignedToName && task.assignedToName !== '0';
-//   const isOpen = Number(task.status) === 1 &&
-//                  [1, 3].includes(Number(task.taskStatus));
-
-//   if (!isAssigned || !isOpen || Number(task.taskCategoryId) === 1) {
-//     return false;
-//   }
-
-//   // Admin can reassign userType 2 tasks also
-//   // if (this.isAdmin === 'Y') {
-//   //   return true;
-//   // }
-//    // Admin and task creator can always reassign (userType 2 tasks also)
-//   if (this.isAdmin === 'Y' || Number(task.addedBy) === Number(this.userId) ||  Number(task.buddyId) === Number(this.userId)) {
-//     return true;
-//   }
-
-//   // Non-admin restriction
-//   if (Number(task.userType) === 2) {
-//     return false;
-//   }
-
-//   const isAssignee = Number(task.assignedTo) === Number(this.userId);
-// // alert(isAssignee);
-//   return this.canAssignUser(task) &&
-//          (isAssignee || this.isAdminAssignorOrReporting(task));
-// }
-
-// Add / Change buddy: Admin, Assigned By, Reporting Person
-// canBuddyUser(task: any): boolean {
-//   if (Number(task.status) !== 1) {
-//     return false;
-//   }
-
-//   // Do not allow Buddy changes after closure
-//   if (this.buddyLockedStatuses.includes(Number(task.taskStatus))) {
-//     return false;
-//   }
-
-//   // Admin can manage Buddy even for userType 2 tasks
-//   // if (this.isAdmin === 'Y') {
-//   //   return true;
-//   // }
-
-//    // Admin and task creator can always reassign (userType 2 tasks also)
-//   if (this.isAdmin === 'Y' || Number(task.addedBy) === Number(this.userId) || Number(task.buddyId) === Number(this.userId)) {
-//     return true;
-//   }
-
-//   const isOwnBuddy = Number(task.buddyId) === Number(this.userId);
-
-//   if (Number(task.userType) === 2 || isOwnBuddy) {
-//     return false;
-//   }
-
-//   return this.isAdminAssignorOrReporting(task);
-// }
-
-
-// Re-assign: Admin, Assigned By, Assigned To, Reporting Person
-canReassignTask(task: any): boolean {
-  const isAssigned = !!task.assignedToName && task.assignedToName !== '0';
-  const isOpen = Number(task.status) === 1 && [1, 3].includes(Number(task.taskStatus));
-
-  if (!isAssigned || !isOpen || Number(task.taskCategoryId) === 1) {
-    return false;
+    return this.isAdmin === 'Y' || isAssignor || isReportingPerson;
   }
 
-  if (this.isAdminAssignorOrReporting(task)) {
-    return true;
+  // Re-assign: Admin, Assigned By, Assigned To, Reporting Person
+  canReassignTask(task: any): boolean {
+    const isAssigned = !!task.assignedToName && task.assignedToName !== '0';
+    const isOpen = Number(task.status) === 1 && [1, 3].includes(Number(task.taskStatus));
+
+    if (!isAssigned || !isOpen || Number(task.taskCategoryId) === 1) {
+      return false;
+    }
+
+    if (this.isAdminAssignorOrReporting(task)) {
+      return true;
+    }
+
+    // Assignee: not allowed for userType 2 tasks (your existing restriction)
+    return Number(task.assignedTo) === Number(this.userId) && Number(task.userType) !== 2;
   }
 
-  // Assignee: not allowed for userType 2 tasks (your existing restriction)
-  return Number(task.assignedTo) === Number(this.userId) && Number(task.userType) !== 2;
-}
+  // Add / Change buddy: Admin, Assigned By, Reporting Person
+  canBuddyUser(task: any): boolean {
+    if (Number(task.status) !== 1 || this.buddyLockedStatuses.includes(Number(task.taskStatus))) {
+      return false;
+    }
 
-// Add / Change buddy: Admin, Assigned By, Reporting Person
-canBuddyUser(task: any): boolean {
-  if (Number(task.status) !== 1 || this.buddyLockedStatuses.includes(Number(task.taskStatus))) {
-    return false;
+    return this.isAdminAssignorOrReporting(task);
   }
-
-  return this.isAdminAssignorOrReporting(task);
-}
 }

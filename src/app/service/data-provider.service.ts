@@ -1292,8 +1292,29 @@ export class DataProviderService {
     });
   }
 
+  // getTaskRatingSummary(fromDate?: string | null, toDate?: string | null, username?: string | null, departmentIds: number[] = [], page: number = 0, size: number = 10): Observable<any> {
+  //   let params = new HttpParams().set('page', page.toString()).set('size', size.toString());
+  //   if (fromDate) {
+  //     params = params.set('fromDate', fromDate);
+  //   }
+  //   if (toDate) {
+  //     params = params.set('toDate', toDate);
+  //   }
+  //   if (username?.trim()) {
+  //     params = params.set('username', username.trim());
+  //   }
+  //   departmentIds.forEach((id) => {
+  //     params = params.append('departmentIds', id.toString());
+  //   });
+  //   return this.http.get<any>(`${environment.apiBaseUrl}admin/task/rating-summary`, { params });
+  // }
+
   getTaskRatingSummary(fromDate?: string | null, toDate?: string | null, username?: string | null, departmentIds: number[] = [], page: number = 0, size: number = 10): Observable<any> {
-    let params = new HttpParams().set('page', page.toString()).set('size', size.toString());
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString())
+      .set('userId', (Number(sessionStorage.getItem('userId')) || 0).toString())
+      .set('loginLevel', this.getLoginType().toString());
     if (fromDate) {
       params = params.set('fromDate', fromDate);
     }
@@ -1308,6 +1329,7 @@ export class DataProviderService {
     });
     return this.http.get<any>(`${environment.apiBaseUrl}admin/task/rating-summary`, { params });
   }
+
   getRatingReportDepartments(username?: string | null): Observable<any[]> {
     let params = new HttpParams();
     if (username?.trim()) {
@@ -1316,7 +1338,33 @@ export class DataProviderService {
     return this.http.get<any[]>(`${environment.apiBaseUrl}admin/task/rating-summary/departments`, { params });
   }
 
-  getTaskReassignReport(
+  // getTaskReassignReport(
+  //   page: number,
+  //   size: number,
+  //   search: string,
+  //   fromDate: string,
+  //   toDate: string,
+  //   taskCategoryId: number,
+  //   clientId: number,
+  //   userId: number,
+  //   departmentIds: string,
+  // ): Observable<any> {
+  //   let params = new HttpParams()
+  //     .set('page', page)
+  //     .set('size', size)
+  //     .set('search', search ?? '')
+  //     .set('taskCategoryId', taskCategoryId)
+  //     .set('clientId', clientId)
+  //     .set('userId', userId)
+  //     .set('departmentIds', departmentIds);
+
+  //   if (fromDate) params = params.set('fromDate', fromDate);
+  //   if (toDate) params = params.set('toDate', toDate);
+
+  //   return this.http.get<any>(`${environment.apiBaseUrl}admin/task_reassign/report`, { params });
+  // }
+
+    getTaskReassignReport(
     page: number,
     size: number,
     search: string,
@@ -1333,8 +1381,10 @@ export class DataProviderService {
       .set('search', search ?? '')
       .set('taskCategoryId', taskCategoryId)
       .set('clientId', clientId)
-      .set('userId', userId)
-      .set('departmentIds', departmentIds);
+      .set('userId', userId) // selected user filter (unchanged)
+      .set('departmentIds', departmentIds)
+      .set('loginUserId', Number(sessionStorage.getItem('userId')) || 0)
+      .set('loginLevel', this.getLoginType());
 
     if (fromDate) params = params.set('fromDate', fromDate);
     if (toDate) params = params.set('toDate', toDate);
@@ -1400,8 +1450,34 @@ export class DataProviderService {
     return this.http.get<any[]>(`${environment.apiBaseUrl}admin/task_reassign/reassign-summary/departments`);
   }
 
-  getOldUserTaskCount(page: number, size: number, fromDate?: string, toDate?: string, search?: string, departmentIds?: number[]) {
-    let params = new HttpParams().set('page', page.toString()).set('size', size.toString());
+  // getOldUserTaskCount(page: number, size: number, fromDate?: string, toDate?: string, search?: string, departmentIds?: number[]) {
+  //   let params = new HttpParams().set('page', page.toString()).set('size', size.toString());
+
+  //   if (fromDate) {
+  //     params = params.set('fromDate', fromDate);
+  //   }
+
+  //   if (toDate) {
+  //     params = params.set('toDate', toDate);
+  //   }
+
+  //   if (search && search.trim()) {
+  //     params = params.set('search', search.trim());
+  //   }
+
+  //   if (departmentIds && departmentIds.length > 0) {
+  //     params = params.set('departmentIds', departmentIds.join(','));
+  //   }
+
+  //   return this.http.get<any>(`${environment.apiBaseUrl}admin/task_reassign/old-user-task-count`, { params });
+  // }
+
+    getOldUserTaskCount(page: number, size: number, fromDate?: string, toDate?: string, search?: string, departmentIds?: number[]) {
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString())
+      .set('userId', (Number(sessionStorage.getItem('userId')) || 0).toString())
+      .set('loginLevel', this.getLoginType().toString());
 
     if (fromDate) {
       params = params.set('fromDate', fromDate);
@@ -1481,8 +1557,15 @@ export class DataProviderService {
     return this.http.get<any[]>(`${environment.apiBaseUrl}admin/reopen-report/reopened-by-users`);
   }
 
-  getReopenCountByAssignedUser(page: number, size: number, search: string, fromDate: string, toDate: string, departmentIds: number[]) {
-    let params = new HttpParams().set('page', page.toString()).set('size', size.toString());
+    getReopenCountByAssignedUser(page: number, size: number, search: string, fromDate: string, toDate: string, departmentIds: number[]) {
+    const userId = Number(sessionStorage.getItem('userId')) || 0;
+    const loginLevel = this.getLoginType();
+
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString())
+      .set('userId', userId.toString())
+      .set('loginLevel', loginLevel.toString());
 
     if (search?.trim()) {
       params = params.set('search', search.trim());
@@ -1502,6 +1585,41 @@ export class DataProviderService {
 
     return this.http.get<any>(`${environment.apiBaseUrl}admin/reopen-report/assigned-user-count`, { params });
   }
+
+  /** 1 = Admin/CGM/others, 2 = Director, 3 = TL, 4 = Executive (from login subordinates.loginType) */
+  getLoginType(): number {
+    const direct = Number(sessionStorage.getItem('loginLevel'));
+    if (direct) return direct;
+    try {
+      return Number(JSON.parse(sessionStorage.getItem('subordinates') || '{}').loginType) || 1;
+    } catch {
+      return 1;
+    }
+  }
+
+  // getReopenCountByAssignedUser(page: number, size: number, search: string, fromDate: string, toDate: string, departmentIds: number[]) {
+  //   let params = new HttpParams().set('page', page.toString()).set('size', size.toString());
+
+  //   if (search?.trim()) {
+  //     params = params.set('search', search.trim());
+  //   }
+
+  //   if (fromDate) {
+  //     params = params.set('fromDate', fromDate);
+  //   }
+
+  //   if (toDate) {
+  //     params = params.set('toDate', toDate);
+  //   }
+
+  //   if (departmentIds?.length) {
+  //     params = params.set('departmentIds', departmentIds.join(','));
+  //   }
+
+  //   return this.http.get<any>(`${environment.apiBaseUrl}admin/reopen-report/assigned-user-count`, { params });
+  // }
+
+  
 
   getActiveRoles(): Observable<RoleResponse[]> {
     return this.http.get<RoleResponse[]>(`${environment.apiBaseUrl}admin/role/active`);
@@ -1706,35 +1824,60 @@ export class DataProviderService {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/user-client-counts`, { params });
   }
 
-  getReopenReport(
+    getReopenReport(
     page: number,
     size: number,
     search?: string,
     fromDate?: string,
     toDate?: string,
     reopenById?: number | null,
-    scope?: { ids: number[] | null; includeTeam: boolean; isAdmin: string },
   ) {
-    let params = new HttpParams().set('page', page.toString()).set('size', size.toString());
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString())
+      .set('userId', (Number(sessionStorage.getItem('userId')) || 0).toString())
+      .set('loginLevel', this.getLoginType().toString());
 
     if (search) params = params.set('search', search);
     if (fromDate) params = params.set('fromDate', fromDate);
     if (toDate) params = params.set('toDate', toDate);
 
     if (reopenById != null && reopenById !== 0) {
-      params = params.set('reopenById', reopenById.toString()); // old, unchanged
-    }
-
-    if (scope) {
-      params = params.set('includeTeam', scope.includeTeam).set('isAdmin', scope.isAdmin);
-
-      if (scope.ids && scope.ids.length > 0) {
-        params = params.set('addedByIds', scope.ids.join(',')); // was 'scopeIds'
-      }
+      params = params.set('reopenById', reopenById.toString());
     }
 
     return this.http.get<any>(`${environment.apiBaseUrl}admin/reopen-report`, { params });
   }
+
+  // getReopenReport(
+  //   page: number,
+  //   size: number,
+  //   search?: string,
+  //   fromDate?: string,
+  //   toDate?: string,
+  //   reopenById?: number | null,
+  //   scope?: { ids: number[] | null; includeTeam: boolean; isAdmin: string },
+  // ) {
+  //   let params = new HttpParams().set('page', page.toString()).set('size', size.toString());
+
+  //   if (search) params = params.set('search', search);
+  //   if (fromDate) params = params.set('fromDate', fromDate);
+  //   if (toDate) params = params.set('toDate', toDate);
+
+  //   if (reopenById != null && reopenById !== 0) {
+  //     params = params.set('reopenById', reopenById.toString()); // old, unchanged
+  //   }
+
+  //   if (scope) {
+  //     params = params.set('includeTeam', scope.includeTeam).set('isAdmin', scope.isAdmin);
+
+  //     if (scope.ids && scope.ids.length > 0) {
+  //       params = params.set('addedByIds', scope.ids.join(',')); // was 'scopeIds'
+  //     }
+  //   }
+
+  //   return this.http.get<any>(`${environment.apiBaseUrl}admin/reopen-report`, { params });
+  // }
 
   getAssignmentTeamLeaders(): Observable<any> {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/assignment-tls`);
@@ -1750,4 +1893,19 @@ export class DataProviderService {
   getActiveServicesForRecurring(): Observable<ApiResponse<Service[]>> {
     return this.http.get<ApiResponse<Service[]>>(`${environment.apiBaseUrl}admin/service/activeRecurring`);
   }
+
+  //new
+  getUserDeleteInfo(userId: number) {
+  return this.http.get<any>(`${environment.apiBaseUrl}admin/getInfo/${userId}`);
+}
+
+
+
+deleteUserWithReassign(userId: number, deletedBy: number, newUserId: number | null) {
+  let params = new HttpParams().set('deletedBy', deletedBy);
+  if (newUserId) {
+    params = params.set('newUserId', newUserId);
+  }
+  return this.http.post<any>(`${environment.apiBaseUrl}admin/${userId}`, null, { params });
+}
 }

@@ -300,7 +300,7 @@
         <tbody>
           <tr *ngFor="let history of transactionHistory; let i = index">
             <td>{{ i + 1 }}</td>
-            <td>{{ history.name || '-' }}</td>
+            <td>{{ history.name || 'System' }}</td>
             <td>{{ history.entryDate || '-' }}</td>
             <td>
               <span class="badge action-badge">{{ history.action || '-' }}</span>
