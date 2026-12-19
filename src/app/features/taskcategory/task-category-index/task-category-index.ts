@@ -148,6 +148,7 @@ export class IndexTaskCategory {
       this.selectedStatus = this.statusIndex > 0 ? String(this.statusIndex) : '';
       // this.selectedDepartment = filterState.departmentId ? String(filterState.departmentId) : '';
       this.selectedService = Number(filterState.serviceId ?? 0);
+      this.selectedType = Number(filterState.userType ?? 0);
     } catch (error) {
       console.error('Failed to restore task category filter state:', error);
     }
