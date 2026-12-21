@@ -835,4 +835,8 @@ export class RecurringIndex {
   get canAddRecurring(): boolean {
   return this.addPer === 'Y' && ![1, 2].includes(this.designationId);
 }
+
+get canEditRecurring(): boolean {
+  return this.editPer === 'Y' && ![1, 2].includes(this.designationId);
+}
 }

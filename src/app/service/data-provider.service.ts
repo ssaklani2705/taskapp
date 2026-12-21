@@ -1909,4 +1909,30 @@ deleteUserWithReassign(userId: number, deletedBy: number, newUserId: number | nu
   }
   return this.http.post<any>(`${environment.apiBaseUrl}admin/${userId}`, null, { params });
 }
+
+changesCategoryIdgetUserFilterDataForReassign(
+  userId: number,
+  loginType: string,
+  clientId: number,
+  categoryId: number,
+  systemFlag: number,
+  startDate: string | null,
+  endDate: string | null,
+  userType: number | undefined,
+  assignedTo: number,
+): Observable<any> {
+  return this.http.get<any>(`${environment.apiBaseUrl}admin/task/reassignUserFilterData`, {
+    params: {
+      userId: userId.toString(),
+      loginType: loginType.toString(),
+      clientId: clientId ?? '',
+      categoryId: categoryId ?? '',
+      systemFlag: (systemFlag ?? 0).toString(),
+      startDate: startDate?.toString() || '',
+      endDate: endDate?.toString() || '',
+      userType: userType ?? '',
+      assignedTo: assignedTo.toString(),
+    },
+  });
+}
 }

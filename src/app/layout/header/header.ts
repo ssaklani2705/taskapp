@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, inject, Inject, OnInit, Output, PLATFORM_ID } from '@angular/core';
+import { Component, EventEmitter, HostListener, inject, Inject, OnInit, Output, PLATFORM_ID, Input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { LoginService } from '../../service/login.service';
@@ -37,6 +37,9 @@ export class Header implements OnInit {
   userId: any;
   departmentName: string = '';
 
+  @Input() sidebarOpened = true;
+  @Input() isMobile = false;
+
   constructor(
     private router: Router,
     private loginService: LoginService,
@@ -51,12 +54,6 @@ export class Header implements OnInit {
   menuToggle = new EventEmitter<void>();
 
   private readonly tabSync = inject(TabSyncService);
-  // username: string = '';
-  // showProfileMenu: boolean = false;
-
-  // ngOnInit(): void {
-  //   this.username = sessionStorage.getItem('username') || '';
-  // }
 
   ngOnInit(): void {
     this.username = sessionStorage.getItem('username') || '';
@@ -139,42 +136,6 @@ export class Header implements OnInit {
     logoutRequest.subscribe({ next: finish, error: finish });
   }
 
-  // onLogout(): void {
-  //   if (!isPlatformBrowser(this.platformId)) {
-  //     return;
-  //   }
-
-  //   const loginType = sessionStorage.getItem('loginType') || 'other';
-
-  //   const redirectUrl = loginType === 'manager' ? '/manager-login' : '/login';
-
-  //   const logoutRequest = this.loginService.logout();
-
-  //   if (!logoutRequest) {
-  //     this.loginService.clearSession();
-
-  //     this.router.navigate([redirectUrl]);
-
-  //     return;
-  //   }
-
-  //   logoutRequest.subscribe({
-  //     next: () => {
-  //       this.loginService.clearSession();
-
-  //       this.router.navigate([redirectUrl]);
-  //     },
-  //     error: () => {
-  //       this.loginService.clearSession();
-
-  //       this.router.navigate([redirectUrl]);
-  //     },
-  //   });
-  // }
-
-  // onProfileClick(): void {
-  //   this.closeProfileMenu();
-  // }
   onProfileClick(): void {
     this.closeProfileMenu();
     this.showProfileModal = true;
@@ -233,12 +194,10 @@ export class Header implements OnInit {
       this.changePasswordForm.updateValueAndValidity();
     }
 
-    // Reset password visibility
     this.showOldPassword = false;
     this.showNewPassword = false;
     this.showConfirmPassword = false;
 
-    // Reset any loading state
     this.isChangingPassword = false;
   }
 

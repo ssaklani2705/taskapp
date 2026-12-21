@@ -1,12 +1,7 @@
-
 :host {
   display: block;
   width: 100%;
 }
-
-/* =========================================================
-   HEADER BAR
-   ========================================================= */
 
 .header {
   position: relative;
@@ -24,14 +19,25 @@
   box-shadow: 0 3px 10px rgba(10, 25, 47, 0.25);
 }
 
-/* Hamburger - visible on all screen sizes */
+// .menu-toggle {
+//   display: flex;
+//   width: 38px;
+//   height: 38px;
+//   min-width: 38px;
+//   margin: 0;
+//   padding: 0;
+//   align-items: center;
+//   justify-content: center;
+//   color: #ffffff;
+//   flex-shrink: 0;
+// }
 
 .menu-toggle {
   display: flex;
   width: 38px;
   height: 38px;
   min-width: 38px;
-  margin: 0;
+  margin-left: 175px;
   padding: 0;
   align-items: center;
   justify-content: center;
@@ -39,18 +45,45 @@
   flex-shrink: 0;
 }
 
-/* ---------- Logo ---------- */
+// .header-title {
+//   width: 170px;
+//   min-width: 170px;
+//   height: 60px;
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+//   margin: 0;
+//   flex-shrink: 0;
+// }
+
+// .header-logo {
+//   width: 170px;
+//   height: 56px;
+//   display: block;
+//   object-fit: contain;
+//   background: #ffffff;
+//   padding: 3px 8px;
+//   border-radius: 6px;
+//   box-sizing: border-box;
+//   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+//   margin: 0;
+// }
 
 .header-title {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 197px;
+  height: 100%;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   margin: 0;
   flex-shrink: 0;
 }
 
 .header-logo {
-  width: 182px;
+  width: 170px;
   height: 56px;
   display: block;
   object-fit: contain;
@@ -62,7 +95,26 @@
   margin: 0;
 }
 
-/* ---------- Right side ---------- */
+.header.sidebar-collapsed {
+  .header-title {
+    display: none;
+  }
+
+  .menu-toggle {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
 
 .header-right {
   display: flex;
@@ -92,8 +144,6 @@
   align-items: center;
   gap: 14px;
 }
-
-/* ---------- Profile pill ---------- */
 
 .profile-wrapper {
   position: relative;
@@ -174,8 +224,6 @@
   }
 }
 
-/* ---------- Profile dropdown ---------- */
-
 .profile-dropdown {
   position: absolute;
   top: calc(100% + 10px);
@@ -243,8 +291,6 @@
   margin: 4px 0;
 }
 
-/* ---------- Client assignment warning ---------- */
-
 .client-assignment-warning {
   display: flex;
   align-items: center;
@@ -278,10 +324,6 @@
     opacity: 0.4;
   }
 }
-
-/* =========================================================
-   PROFILE MODAL
-   ========================================================= */
 
 .profile-modal-backdrop {
   position: fixed;
@@ -466,10 +508,6 @@
     transform: translateY(0);
   }
 }
-
-/* =========================================================
-   CHANGE PASSWORD MODAL
-   ========================================================= */
 
 .change-password-modal-backdrop {
   position: fixed;
@@ -710,17 +748,17 @@
   }
 }
 
-/* =========================================================
-   RESPONSIVE DESIGN
-   ========================================================= */
-
-/* Tablet and smaller desktop */
-
 @media (max-width: 900px) {
   .header {
     min-height: 56px;
     padding: 8px 14px;
     gap: 10px;
+  }
+
+  .header-title {
+    width: auto;
+    min-width: 0;
+    height: auto;
   }
 
   .organization {
@@ -740,8 +778,6 @@
     display: none;
   }
 }
-
-/* Mobile */
 
 @media (max-width: 600px) {
   .header {
@@ -766,8 +802,6 @@
   }
 }
 
-/* Very small mobile screens */
-
 @media (max-width: 360px) {
   .header {
     padding: 6px 8px;
@@ -784,8 +818,6 @@
     height: 38px;
   }
 }
-
-/* Profile modal - mobile */
 
 @media (max-width: 480px) {
   .profile-modal-backdrop {
@@ -808,8 +840,6 @@
     max-width: 55%;
   }
 }
-
-/* Change password modal - mobile */
 
 @media (max-width: 480px) {
   .change-password-modal-backdrop {

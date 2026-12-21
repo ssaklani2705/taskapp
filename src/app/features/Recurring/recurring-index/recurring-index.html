@@ -240,7 +240,7 @@
                   }
 
                   <ng-container *ngIf="item.status === 1 || item.status === 2">
-                    @if (editPer === 'Y') {
+                    @if (canEditRecurring) {
                       <button type="button" class="action-button edit-button" title="Edit" (click)="editRecurring(item.recurringId)">
                         <mat-icon> edit </mat-icon>
                       </button>

@@ -10,6 +10,13 @@ import { DataProviderService } from '../../../service/data-provider.service';
 import { MyDateAdapter } from '../../../classes/my-date-adapter';
 import Swal from 'sweetalert2';
 
+interface NamedUser {
+  userId: number;
+  name: string;
+}
+
+type LoginLevel = 1 | 2 | 3 | 4;
+
 @Component({
   selector: 'app-reimbursement-index',
   standalone: true,
@@ -23,26 +30,41 @@ import Swal from 'sweetalert2';
 })
 export class ReimbursementIndex implements OnInit {
   list: any[] = [];
+  addedByUsers: NamedUser[] = [];
+  tlUsers: NamedUser[] = [];
+  execUsers: NamedUser[] = [];
   loading = false;
   isPanelVisible = true;
 
-  // pagination (1-based, same as your existing API)
+  selAddedBy = -1;
+  selTl = -1;
+  selExec = -1;
+  level: LoginLevel = 4;
+
+  openDropdown: 'addedBy' | 'tl' | 'exec' | null = null;
+  dropdownSearch = '';
+
+  private tlids: number[] = [];
+  private eids: number[] = [];
+  private addedByIds: number[] = [];
+
+  private usersById = new Map<number, NamedUser>();
+  private childrenOf = new Map<number, number[]>();
+
   currentPage = 1;
   recordsPerPage: number = environment.recordsPerPage;
   totalElements = 0;
 
-  // values bound to the filter form
   remarksQuery = '';
   dateFromQuery: Date | null = null;
   dateToQuery: Date | null = null;
   selectedStatus = '';
   selectedApproval = '';
-  selectedUser = -1; // -1 All, -2 Self, or a user id
+  selectedUser = -1;
 
-  // values actually applied (sent to API)
   remarks = '';
-  dateFrom = ''; // yyyy-MM-dd
-  dateTo = ''; // yyyy-MM-dd
+  dateFrom = '';
+  dateTo = '';
   status: number | null = null;
   approvalStatus: number | null = null;
   addedByUser = -1;
@@ -50,17 +72,16 @@ export class ReimbursementIndex implements OnInit {
   maxDate: Date = new Date();
 
   userId: number | null = null;
-  designationId: number | null = null; // add this
+  designationId: number | null = null;
   isApprover = false;
 
-  // team (from login subordinates)
   teamIds: number[] = [];
   teamUsers: { userId: number; name: string }[] = [];
 
   sortColumn = '';
   sortDirection: 'asc' | 'desc' = 'asc';
 
-  filterKey = 'REIMBURSEMENT_FILTER'; // swap for SESSION_KEYS.REIMBURSEMENT_FILTER if you add one
+  filterKey = 'REIMBURSEMENT_FILTER';
 
   baseColumns = [
     { key: 'date', label: 'Date', sortable: true },
@@ -86,22 +107,43 @@ export class ReimbursementIndex implements OnInit {
   ) {
     this.maxDate.setHours(0, 0, 0, 0);
   }
-  allUsers: { userId: number; name: string }[] = []; // System Admin dropdown
-  isSystemAdmin = false; // add this
+
+  allUsers: { userId: number; name: string }[] = [];
+  isSystemAdmin = false;
+
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       this.userId = Number(sessionStorage.getItem('userId')) || null;
-      this.designationId = Number(sessionStorage.getItem('designationId')) || null; // add this
-      // ADJUST: decide who can approve from your own session values
+      this.designationId = Number(sessionStorage.getItem('designationId')) || null;
       this.isApprover = sessionStorage.getItem('loginType') === 'admin';
       this.isSystemAdmin = sessionStorage.getItem('isAdmin') === 'Y';
-      const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
-      const dids: number[] = sub.dids || [];
-      const tlids: number[] = sub.tlids || [];
-      const eids: number[] = sub.eids || [];
 
-      this.teamIds = [...dids, ...tlids, ...eids]; // everyone below (used for "All")
-      this.dropdownIds = dids.length ? dids : tlids.length ? tlids : eids; // direct reports only
+      // const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
+      // const dids: number[] = sub.dids || [];
+      // const tlids: number[] = sub.tlids || [];
+      // const eids: number[] = sub.eids || [];
+
+      // this.teamIds = [...dids, ...tlids, ...eids];
+      // this.dropdownIds = dids.length ? dids : tlids.length ? tlids : eids;
+
+      const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
+
+      const dids: number[] = sub.dids || [];
+      this.tlids = sub.tlids || [];
+      this.eids = sub.eids || [];
+
+      this.teamIds = [...dids, ...this.tlids, ...this.eids];
+
+      this.dropdownIds = dids.length ? dids : this.tlids.length ? this.tlids : this.eids;
+
+      const lt = Number(sub.loginType);
+      this.level = (lt >= 1 && lt <= 4 ? lt : 4) as LoginLevel;
+
+      if (this.isSystemAdmin) {
+        this.level = 1;
+      }
+
+      this.addedByIds = this.level === 1 ? dids : this.level === 2 ? this.tlids : this.level === 3 ? this.eids : [];
 
       const saved = sessionStorage.getItem(this.filterKey);
       if (saved) {
@@ -124,15 +166,15 @@ export class ReimbursementIndex implements OnInit {
     }
 
     this.loadTeamUsers();
-    this.loadList();
+    this.loadTeamTree();
     this.loadAllUsers();
+    this.loadList();
   }
 
   togglePanel(): void {
     this.isPanelVisible = !this.isPanelVisible;
   }
 
-  // ===================== TEAM =====================
   get showAddedBy(): boolean {
     return this.isApprover || this.isSystemAdmin || this.teamIds.length > 0;
   }
@@ -155,8 +197,7 @@ export class ReimbursementIndex implements OnInit {
           .map((u) => ({
             userId: Number(u.userId),
             name: (u.name || '').trim() || `User ${u.userId}`,
-          }))
-          // .sort((a, b) => a.name.localeCompare(b.name));
+          }));
       },
       error: (err) => {
         console.error('Failed to load team users', err);
@@ -165,23 +206,83 @@ export class ReimbursementIndex implements OnInit {
     });
   }
 
+  // private buildAddedByIds(): number[] | null {
+  //   const me = this.userId as number;
+  //   if (this.addedByUser === -2) {
+  //     return [me];
+  //   }
+  //   if (this.addedByUser > 0) {
+  //     return [this.addedByUser];
+  //   }
+
+  //   return this.isApprover || this.isSystemAdmin ? null : [me, ...this.dropdownIds];
+  // }
+
+  // private shouldIncludeTeam(): boolean {
+  //   if (this.isSystemAdmin) {
+  //     return false;
+  //   }
+  //   return this.addedByUser > 0;
+  // }
+
   private buildAddedByIds(): number[] | null {
-    const me = this.userId as number;
-    if (this.addedByUser === -2) {
-      return [me]; // Self
+    const me = this.userId;
+
+    if (me == null) {
+      return null;
     }
-    if (this.addedByUser > 0) {
-      return [this.addedByUser]; // one person picked
+
+    // Existing User dropdown takes priority when selected.
+    if (this.selectedUser === -2) {
+      return [me];
     }
-    // All (-1): approvers and System Admin see everything; others send self + direct reports
-    return this.isApprover || this.isSystemAdmin ? null : [me, ...this.dropdownIds];
+
+    if (this.selectedUser > 0) {
+      return [this.selectedUser];
+    }
+
+    // New hierarchy filters
+    if (this.selAddedBy === -2) {
+      return [me];
+    }
+
+    if (this.selExec > 0) {
+      return [this.selExec];
+    }
+
+    if (this.selTl > 0) {
+      return [this.selTl];
+    }
+
+    if (this.selAddedBy > 0) {
+      return [this.selAddedBy];
+    }
+
+    if (this.isSystemAdmin || this.isApprover) {
+      return null;
+    }
+
+    return [...new Set([me, ...this.teamIds])];
   }
 
   private shouldIncludeTeam(): boolean {
-    if (this.isSystemAdmin) {
+    // Existing User dropdown: exact user only
+    if (this.selectedUser !== -1) {
       return false;
     }
-    return this.addedByUser > 0; // expand only when a person is picked in the dropdown
+
+    // Self
+    if (this.selAddedBy === -2) {
+      return false;
+    }
+
+    // Executive: exact user only
+    if (this.selExec > 0) {
+      return false;
+    }
+
+    // Director or TL: include descendants
+    return this.selAddedBy > 0 || this.selTl > 0;
   }
 
   loadList(): void {
@@ -192,9 +293,8 @@ export class ReimbursementIndex implements OnInit {
         page: this.currentPage,
         size: this.recordsPerPage,
         addedByIds: this.buildAddedByIds(),
-        // includeTeam: this.addedByUser > 0, // a person was picked: include everyone under them
         includeTeam: this.shouldIncludeTeam(),
-        isAdmin: this.isSystemAdmin || this.isApprover ? 'Y' : 'N', // add
+        isAdmin: this.isSystemAdmin || this.isApprover ? 'Y' : 'N',
         userId: this.userId,
         remarks: this.remarks,
         dateFrom: this.dateFrom,
@@ -237,6 +337,15 @@ export class ReimbursementIndex implements OnInit {
     this.selectedStatus = '';
     this.selectedApproval = '';
     this.selectedUser = -1;
+
+    this.selAddedBy = -1;
+    this.selTl = -1;
+    this.selExec = -1;
+
+    this.addedByUser = -1;
+
+    this.refreshDropdowns();
+
     this.onSearch();
   }
 
@@ -249,7 +358,6 @@ export class ReimbursementIndex implements OnInit {
     }
   }
 
-  // ===================== PAGINATION =====================
   get totalPages(): number {
     return Math.max(1, Math.ceil(this.totalElements / this.recordsPerPage));
   }
@@ -293,7 +401,6 @@ export class ReimbursementIndex implements OnInit {
     this.goToPage(this.totalPages);
   }
 
-  // ===================== SORT (current page) =====================
   sortData(column: string): void {
     if (!column) {
       return;
@@ -324,7 +431,6 @@ export class ReimbursementIndex implements OnInit {
     });
   }
 
-  // ===================== ACTIONS =====================
   private saveFilter(): void {
     if (isPlatformBrowser(this.platformId)) {
       sessionStorage.setItem(
@@ -357,16 +463,9 @@ export class ReimbursementIndex implements OnInit {
     this.router.navigate(['/edit-reimbursement', row.reimbursementId]);
   }
 
-  // canEdit(row: any): boolean {
-  //   return row.approvalStatus === 0 && (this.isApprover || row.addedBy === this.userId);
-  // }
   canEdit(row: any): boolean {
-  return (
-    Number(row.status) !== 3 && // deleted records cannot be edited or deleted
-    Number(row.approvalStatus) === 0 &&
-    (this.isApprover || Number(row.addedBy) === this.userId)
-  );
-}
+    return Number(row.status) !== 3 && Number(row.approvalStatus) === 0 && (this.isApprover || Number(row.addedBy) === this.userId);
+  }
 
   viewFile(row: any, download = false): void {
     this.dataProvider.getReimbursementFile(row.reimbursementId, download).subscribe({
@@ -434,7 +533,6 @@ export class ReimbursementIndex implements OnInit {
     return (name || '').toLowerCase().endsWith('.pdf') ? 'fa-file-pdf' : 'fa-image';
   }
 
-  // ===================== DATE HELPERS =====================
   private formatDateForApi(date: Date): string {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -450,7 +548,7 @@ export class ReimbursementIndex implements OnInit {
     return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
   }
 
-  dropdownIds: number[] = []; // direct reports only, used for the dropdown
+  dropdownIds: number[] = [];
 
   private loadAllUsers(): void {
     if (!this.isSystemAdmin) {
@@ -465,8 +563,7 @@ export class ReimbursementIndex implements OnInit {
           .map((u) => ({
             userId: Number(u.userId),
             name: ((u.firstName ?? u.name) || '').trim() || `User ${u.userId}`,
-          }))
-          // .sort((a, b) => a.name.localeCompare(b.name));
+          }));
       },
       error: (err) => {
         console.error('Failed to load users', err);
@@ -475,85 +572,75 @@ export class ReimbursementIndex implements OnInit {
     });
   }
 
-  // ===================== SEARCHABLE USER DROPDOWN =====================
-userDropdownOpen = false;
-userSearch = '';
+  userDropdownOpen = false;
+  userSearch = '';
 
-// admin sees all users, others see their direct reports
-get userOptions(): { userId: number; name: string }[] {
-  return this.isSystemAdmin ? this.allUsers : this.teamUsers;
-}
-
-get filteredUserOptions(): { userId: number; name: string }[] {
-  const q = this.userSearch.trim().toLowerCase();
-  return q ? this.userOptions.filter((u) => u.name.toLowerCase().includes(q)) : this.userOptions;
-}
-
-get allUsersLabel(): string {
-  return this.isSystemAdmin ? 'All Users' : 'All';
-}
-
-get selectedUserName(): string {
-  if (this.selectedUser === -2) {
-    return 'Self';
+  get userOptions(): { userId: number; name: string }[] {
+    return this.isSystemAdmin ? this.allUsers : this.teamUsers;
   }
-  return this.userOptions.find((u) => u.userId === this.selectedUser)?.name ?? this.allUsersLabel;
-}
 
-toggleUserDropdown(): void {
-  this.userDropdownOpen = !this.userDropdownOpen;
-  this.userSearch = '';
-}
-
-selectUser(userId: number): void {
-  this.closeUserDropdown();
-  if (userId !== this.selectedUser) {
-    this.selectedUser = userId;
-    this.onSearch();
+  get filteredUserOptions(): { userId: number; name: string }[] {
+    const q = this.userSearch.trim().toLowerCase();
+    return q ? this.userOptions.filter((u) => u.name.toLowerCase().includes(q)) : this.userOptions;
   }
-}
 
-// close when clicking outside or pressing Esc
-@HostListener('document:click')
-@HostListener('document:keydown.escape')
-closeUserDropdown(): void {
-  this.userDropdownOpen = false;
-  this.userSearch = '';
-}
+  get allUsersLabel(): string {
+    return this.isSystemAdmin ? 'All Users' : 'All';
+  }
 
-  //Approval
+  get selectedUserName(): string {
+    if (this.selectedUser === -2) {
+      return 'Self';
+    }
+    return this.userOptions.find((u) => u.userId === this.selectedUser)?.name ?? this.allUsersLabel;
+  }
+
+  toggleUserDropdown(): void {
+    this.userDropdownOpen = !this.userDropdownOpen;
+    this.userSearch = '';
+  }
+
+  selectUser(userId: number): void {
+    this.closeUserDropdown();
+
+    if (userId !== this.selectedUser) {
+      this.selectedUser = userId;
+
+      // Clear new hierarchy selections
+      this.selAddedBy = -1;
+      this.selTl = -1;
+      this.selExec = -1;
+
+      this.refreshDropdowns();
+      this.onSearch();
+    }
+  }
+
+  @HostListener('document:click')
+  @HostListener('document:keydown.escape')
+  closeUserDropdown(): void {
+    this.userDropdownOpen = false;
+    this.userSearch = '';
+  }
+
   showApprovalModal = false;
   selectedRow: any = null;
-  approvalAction = 1; // 1 = approve, 2 = reject
+  approvalAction = 1;
   approvalRemarks = '';
   approvalSubmitted = false;
   isSavingApproval = false;
 
-  // canApprove(row: any): boolean {
-  //   return Number(row.approvalStatus) === 0 && Number(row.addedBy) !== this.userId && row.status !== 3; // not deleted
-  // }
+  canApprove(row: any): boolean {
+    if (Number(row.approvalStatus) !== 0 || Number(row.status) === 3) {
+      return false;
+    }
 
-// canApprove(row: any): boolean {
-//   return (
-//     Number(row.approvalStatus) === 0 &&
-//     Number(row.status) !== 3 &&
-//     (Number(this.designationId) === 2 || this.isSystemAdmin)
-//   );
-// }
+    if (Number(this.designationId) === 2 || this.isSystemAdmin) {
+      return true;
+    }
 
-canApprove(row: any): boolean {
-  if (Number(row.approvalStatus) !== 0 || Number(row.status) === 3) {
-    return false;
+    return Number(row.addedBy) !== Number(this.userId);
   }
-
-  // Designation 2 and admin can approve any claim, including their own
-  if (Number(this.designationId) === 2 || this.isSystemAdmin) {
-    return true;
-  }
-
-  // Everyone else can approve only claims added by someone else
-  return Number(row.addedBy) !== Number(this.userId);
-}
   get isUpdate(): boolean {
     return !!this.selectedRow && this.selectedRow.approvalStatus !== 0;
   }
@@ -582,12 +669,12 @@ canApprove(row: any): boolean {
     if (this.isSavingApproval || !this.selectedRow) {
       return;
     }
-    this.approvalAction = action; // 1 = approve, 2 = reject
+    this.approvalAction = action;
     this.approvalSubmitted = true;
     const remarks = this.approvalRemarks.trim();
 
     if (action === 2 && !remarks) {
-      return; // remarks required for reject
+      return;
     }
 
     this.isSavingApproval = true;
@@ -612,11 +699,196 @@ canApprove(row: any): boolean {
 
   remarksRow: any = null;
 
-openRemarksModal(row: any): void {
-  this.remarksRow = row;
-}
+  openRemarksModal(row: any): void {
+    this.remarksRow = row;
+  }
 
-closeRemarksModal(): void {
-  this.remarksRow = null;
-}
+  closeRemarksModal(): void {
+    this.remarksRow = null;
+  }
+
+  selectedName(users: NamedUser[], id: number, allLabel: string): string {
+    if (id === -2) {
+      return 'Self';
+    }
+    return users.find((u) => u.userId === id)?.name ?? allLabel;
+  }
+
+  toggleDropdown(name: 'addedBy' | 'tl' | 'exec'): void {
+    this.openDropdown = this.openDropdown === name ? null : name;
+    this.dropdownSearch = '';
+  }
+
+  filterUsers(users: NamedUser[]): NamedUser[] {
+    const q = this.dropdownSearch.trim().toLowerCase();
+    return q ? users.filter((u) => u.name.toLowerCase().includes(q)) : users;
+  }
+
+  selectAddedBy(userId: number): void {
+    this.closeDropdowns();
+    if (userId !== this.selAddedBy) {
+      this.onAddedByChange(userId);
+    }
+  }
+
+  selectTl(userId: number): void {
+    this.closeDropdowns();
+    if (userId !== this.selTl) {
+      this.onTlChange(userId);
+    }
+  }
+
+  selectExec(userId: number): void {
+    this.closeDropdowns();
+    if (userId !== this.selExec) {
+      this.onExecChange(userId);
+    }
+  }
+
+  @HostListener('document:click')
+  @HostListener('document:keydown.escape')
+  closeDropdowns(): void {
+    this.openDropdown = null;
+    this.dropdownSearch = '';
+  }
+
+  onAddedByChange(userId: number): void {
+    this.selAddedBy = userId;
+    this.selTl = -1;
+    this.selExec = -1;
+
+    // Clear existing User filter
+    this.selectedUser = -1;
+    this.addedByUser = -1;
+
+    this.refreshDropdowns();
+    this.onSearch();
+  }
+
+  onTlChange(userId: number): void {
+    this.selTl = userId;
+    this.selExec = -1;
+
+    this.selectedUser = -1;
+    this.addedByUser = -1;
+
+    this.refreshDropdowns();
+    this.onSearch();
+  }
+
+  onExecChange(userId: number): void {
+    this.selExec = userId;
+
+    this.selectedUser = -1;
+    this.addedByUser = -1;
+
+    this.onSearch();
+  }
+
+  private refreshDropdowns(): void {
+    this.addedByUsers = this.toUsers(this.addedByIds);
+
+    if (this.selAddedBy === -2) {
+      this.tlUsers = [];
+      this.execUsers = [];
+      return;
+    }
+
+    let tlIds = this.tlids;
+    if (this.selAddedBy > 0) {
+      const under = this.descendants(this.selAddedBy);
+      tlIds = this.tlids.filter((id) => under.has(id));
+    }
+    this.tlUsers = this.toUsers(tlIds);
+
+    let execIds = this.eids;
+    const parent = this.selTl > 0 ? this.selTl : this.selAddedBy > 0 ? this.selAddedBy : 0;
+    if (parent > 0) {
+      const under = this.descendants(parent);
+      execIds = this.eids.filter((id) => under.has(id));
+    }
+    this.execUsers = this.toUsers(execIds);
+  }
+
+  private descendants(rootId: number): Set<number> {
+    const out = new Set<number>();
+    let level = [rootId];
+    while (level.length) {
+      const next: number[] = [];
+      for (const id of level) {
+        for (const c of this.childrenOf.get(id) || []) {
+          if (!out.has(c)) {
+            out.add(c);
+            next.push(c);
+          }
+        }
+      }
+      level = next;
+    }
+    return out;
+  }
+
+  private toUsers(ids: number[]): NamedUser[] {
+    return ids
+      .map((id) => this.usersById.get(id))
+      .filter((u): u is NamedUser => !!u)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  get showAddedBy1(): boolean {
+    return this.level === 1 || this.level === 2;
+  }
+
+  get showTl(): boolean {
+    return this.level === 1 || this.level === 2;
+  }
+
+  get showExec(): boolean {
+    return this.level === 1 || this.level === 2;
+  }
+  get childDisabled(): boolean {
+    return this.selAddedBy === -2;
+  }
+
+  private loadTeamTree(): void {
+    if (!this.teamIds.length) {
+      this.refreshDropdowns();
+      return;
+    }
+
+    this.dataProvider.getReimbursementTeamTree(this.teamIds).subscribe({
+      next: (res: any) => {
+        const rows: any[] = Array.isArray(res?.data) ? res.data : [];
+
+        this.usersById.clear();
+        this.childrenOf.clear();
+
+        rows.forEach((u) => {
+          if (u?.userId == null) {
+            return;
+          }
+
+          const id = Number(u.userId);
+
+          this.usersById.set(id, {
+            userId: id,
+            name: (u.name || '').trim() || `User ${id}`,
+          });
+
+          if (u.reportingId != null) {
+            const parent = Number(u.reportingId);
+            const children = this.childrenOf.get(parent) || [];
+
+            children.push(id);
+            this.childrenOf.set(parent, children);
+          }
+        });
+
+        this.refreshDropdowns();
+      },
+      error: (err) => {
+        console.error('Failed to load reimbursement team tree', err);
+      },
+    });
+  }
 }

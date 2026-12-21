@@ -1,16 +1,8 @@
-/* =========================================================
-   SIDEBAR HOST
-========================================================= */
-
 :host {
   display: block;
   width: 100%;
   height: 100%;
 }
-
-/* =========================================================
-   SIDEBAR
-========================================================= */
 
 .sidebar {
   width: 100%;
@@ -23,10 +15,6 @@
   overflow: hidden;
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06);
 }
-
-/* =========================================================
-   BRAND
-========================================================= */
 
 .sidebar-brand {
   height: 64px;
@@ -81,17 +69,12 @@
   }
 }
 
-/* =========================================================
-   MENU
-========================================================= */
-
 .sidebar-menu {
   flex: 1;
   padding: 10px 9px;
   overflow-y: auto;
 }
 
-/* small section label above the items (remove this block if not wanted) */
 .sidebar-menu::before {
   content: 'MAIN MENU';
   display: block;
@@ -192,10 +175,6 @@
   }
 }
 
-/* =========================================================
-   USER CARD
-========================================================= */
-
 .sidebar-user {
   min-height: 56px;
   display: flex;
@@ -224,7 +203,6 @@
   font-size: 10px;
   font-weight: 700;
 
-  /* small "online" dot */
   &::after {
     content: '';
     position: absolute;
@@ -268,10 +246,6 @@
   }
 }
 
-/* =========================================================
-   MORE BUTTON
-========================================================= */
-
 .more-button {
   width: 28px;
   height: 28px;
@@ -299,10 +273,6 @@
     color: #ffffff;
   }
 }
-
-/* =========================================================
-   MATERIAL USER MENU
-========================================================= */
 
 ::ng-deep .mat-mdc-menu-panel.user-menu,
 ::ng-deep .user-menu {
@@ -336,10 +306,6 @@
 ::ng-deep .user-menu .mat-mdc-menu-item:hover {
   background: #fdecea !important;
 }
-
-/* =========================================================
-   RESPONSIVE
-========================================================= */
 
 @media (max-width: 900px) {
   .sidebar-brand {
@@ -380,9 +346,6 @@
     height: 40px;
   }
 }
-
-
-/* REPORTS SUBMENU */
 
 .submenu {
   margin: 2px 0 7px;
@@ -432,4 +395,61 @@
 .menu-item.expanded {
   color: #ffffff;
   background: rgba(255, 255, 255, 0.08);
+}
+
+/* ================= COLLAPSED SIDEBAR ================= */
+.sidebar {
+  transition: width 0.25s ease;
+}
+
+.sidebar.collapsed {
+  align-items: center;
+}
+
+.sidebar.collapsed .sidebar-brand {
+  width: 100%;
+  justify-content: center;
+  padding: 0;
+}
+
+.sidebar.collapsed .brand-logo {
+  margin: 0;
+}
+
+.sidebar.collapsed .sidebar-menu {
+  width: 100%;
+  padding: 10px 7px;
+  box-sizing: border-box;
+}
+
+.sidebar.collapsed .sidebar-menu::before {
+  display: none;
+}
+
+.sidebar.collapsed .menu-item {
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  width: 100%;
+  height: 42px;
+}
+
+.sidebar.collapsed .menu-item > mat-icon:first-child {
+  margin: 0;
+}
+
+.sidebar.collapsed .menu-item:hover {
+  transform: none;
+}
+
+.sidebar.collapsed .submenu {
+  display: none;
+}
+
+.sidebar.collapsed .menu-item.active::before {
+  left: -7px;
+}
+
+.sidebar.collapsed .submenu-arrow {
+  display: none;
 }

@@ -84,7 +84,6 @@ export class Sidebar implements OnInit, OnDestroy {
     this.setActiveMenuFromRoute(this.router.url);
     this.expandActiveParents(this.menuItems);
 
-    // Update selected menu after navigation
     this.routerSubscription = this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
       this.setActiveMenuFromRoute(event.urlAfterRedirects);
       this.expandActiveParents(this.menuItems);
@@ -94,10 +93,6 @@ export class Sidebar implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.routerSubscription?.unsubscribe();
   }
-
-  // =========================================================
-  // RESPONSIVE SIDEBAR
-  // =========================================================
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
@@ -119,7 +114,23 @@ export class Sidebar implements OnInit, OnDestroy {
     this.closeSidebar();
   }
 
+  // closeSidebar(): void {
+  //   if (!this.opened) {
+  //     return;
+  //   }
+
+  //   this.opened = false;
+  //   this.openedChange.emit(false);
+  // }
+
   closeSidebar(): void {
+    if (isPlatformBrowser(this.platformId) && window.innerWidth > 900) {
+      // Desktop: collapse instead of hiding
+      this.opened = false;
+      this.openedChange.emit(false);
+      return;
+    }
+
     if (!this.opened) {
       return;
     }
@@ -128,21 +139,25 @@ export class Sidebar implements OnInit, OnDestroy {
     this.openedChange.emit(false);
   }
 
+  toggleSidebar(): void {
+    this.opened = !this.opened;
+    this.openedChange.emit(this.opened);
+  }
+
   openSidebar(): void {
     this.opened = true;
     this.openedChange.emit(true);
   }
 
-  toggleSidebar(): void {
-    if (this.opened) {
-      this.closeSidebar();
-    } else {
-      this.openSidebar();
-    }
-  }
+  // toggleSidebar(): void {
+  //   if (this.opened) {
+  //     this.closeSidebar();
+  //   } else {
+  //     this.openSidebar();
+  //   }
+  // }
 
   private getInitialMenu(): MenuItem[] {
-    // MANAGER MENU
     if (this.loginType === 'manager') {
       return [
         {
@@ -386,19 +401,13 @@ export class Sidebar implements OnInit, OnDestroy {
     ];
   }
 
-  // =========================================================
-  // FILTER MENU ITEMS BY PERMISSIONS
-  // =========================================================
-
   private filterMenuItems(items: MenuItem[], allowedIds: number[]): MenuItem[] {
     return items
       .map((item) => {
-        // Dashboard / special menu
         if (item.moduleId === -1) {
           return { ...item };
         }
 
-        // Parent menu with children
         if (item.children?.length) {
           const filteredChildren = this.filterMenuItems(item.children, allowedIds);
 
@@ -412,7 +421,6 @@ export class Sidebar implements OnInit, OnDestroy {
           };
         }
 
-        // Normal module
         if (item.moduleId !== undefined && allowedIds.includes(Number(item.moduleId))) {
           return { ...item };
         }
@@ -421,10 +429,6 @@ export class Sidebar implements OnInit, OnDestroy {
       })
       .filter((item): item is MenuItem => item !== null);
   }
-
-  // =========================================================
-  // SUBMENU ACTIVE STATE
-  // =========================================================
 
   isSubItemActive(subItem: MenuItem): boolean {
     if (subItem.moduleId !== undefined && subItem.moduleId === this.selectedModuleId) {
@@ -447,7 +451,6 @@ export class Sidebar implements OnInit, OnDestroy {
     return !!item.children?.some((child) => this.activeMenu === child.label || this.isSubItemActive(child));
   }
 
-  // Accordion: only the parent that contains the active page stays open
   private expandActiveParents(items: MenuItem[]): void {
     const activeParent = items.find((item) => item.children?.length && item.children.some((child) => this.isSubItemActive(child)));
 
@@ -467,10 +470,6 @@ export class Sidebar implements OnInit, OnDestroy {
       }
     });
   }
-
-  // =========================================================
-  // SELECT MENU AND NAVIGATE
-  // =========================================================
 
   selectMenu(item: MenuItem): void {
     // Parent menu: toggle it and close every other parent
@@ -505,10 +504,6 @@ export class Sidebar implements OnInit, OnDestroy {
       this.closeSidebar();
     }
   }
-
-  // =========================================================
-  // ACTIVE MENU FROM CURRENT ROUTE
-  // =========================================================
 
   private setActiveMenuFromRoute(url: string): void {
     const currentUrl = url.split('?')[0].split('#')[0];
@@ -601,10 +596,6 @@ export class Sidebar implements OnInit, OnDestroy {
     return items.flatMap((item) => [item, ...(item.children ? this.flattenMenuItems(item.children) : [])]);
   }
 
-  // =========================================================
-  // MODULE DETAILS
-  // =========================================================
-
   getModuleDetail(moduleId: number | undefined): any {
     if (moduleId === undefined) {
       return null;
@@ -613,18 +604,10 @@ export class Sidebar implements OnInit, OnDestroy {
     return this.modules.find((module) => Number(module.moduleId) === Number(moduleId)) || null;
   }
 
-  // =========================================================
-  // SETTINGS
-  // =========================================================
-
   openSettings(): void {
     this.router.navigate(['/settings']);
     this.closeSidebar();
   }
-
-  // =========================================================
-  // LOGOUT
-  // =========================================================
 
   onLogout(): void {
     if (!isPlatformBrowser(this.platformId)) {
@@ -655,10 +638,6 @@ export class Sidebar implements OnInit, OnDestroy {
     });
   }
 
-  // =========================================================
-  // USER INITIALS
-  // =========================================================
-
   getInitials(name: string): string {
     if (!name) {
       return '';
@@ -672,10 +651,6 @@ export class Sidebar implements OnInit, OnDestroy {
 
     return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
   }
-
-  // =========================================================
-  // SHORT USER NAME
-  // =========================================================
 
   getShortName(name: string): string {
     if (!name) {

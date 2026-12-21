@@ -1,81 +1,56 @@
-<div class="sidebar">
-  <!-- =====================================================
-       BRAND
-  ====================================================== -->
-
+<div class="sidebar" [class.collapsed]="!opened">
+  <!-- BRAND -->
   <div class="sidebar-brand">
     <div class="brand-logo">
-      <mat-icon> domain </mat-icon>
+      <mat-icon>domain</mat-icon>
     </div>
 
-    <div class="brand-info">
-      <strong> Society 123 </strong>
-
-      <span> Business Portal </span>
+    <div class="brand-info" *ngIf="opened">
+      <strong>Society 123</strong>
+      <span>Business Portal</span>
     </div>
   </div>
 
-  <!-- =====================================================
-       MENU
-  ====================================================== -->
-
+  <!-- MENU -->
   <nav class="sidebar-menu">
     <ng-container *ngFor="let item of menuItems">
-
-      <!-- Parent Menu -->
+      <!-- PARENT MENU -->
       <ng-container *ngIf="item.children?.length; else normalMenu">
-
         <button
           type="button"
           class="menu-item"
           [class.active]="item.expanded && isParentActive(item)"
           [class.expanded]="item.expanded"
-          (click)="selectMenu(item)">
-
+          [class.icon-only]="!opened"
+          [title]="!opened ? item.label : ''"
+          (click)="selectMenu(item)"
+        >
           <mat-icon>{{ item.icon }}</mat-icon>
 
-          <span>{{ item.label }}</span>
+          <span *ngIf="opened">{{ item.label }}</span>
 
-          <mat-icon class="submenu-arrow">
+          <mat-icon class="submenu-arrow" *ngIf="opened">
             {{ item.expanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}
           </mat-icon>
-
         </button>
 
-        <!-- Submenu -->
-        <div class="submenu" *ngIf="item.expanded">
-
-          <button
-            type="button"
-            class="menu-item submenu-item"
-            *ngFor="let child of item.children"
-            [class.active]="isSubItemActive(child)"
-            (click)="selectMenu(child)">
-
+        <!-- SUBMENU: ONLY WHEN EXPANDED -->
+        <div class="submenu" *ngIf="opened && item.expanded">
+          <button type="button" class="menu-item submenu-item" *ngFor="let child of item.children" [class.active]="isSubItemActive(child)" [title]="child.label" (click)="selectMenu(child)">
             <mat-icon>{{ child.icon }}</mat-icon>
-
             <span>{{ child.label }}</span>
-
           </button>
-
         </div>
       </ng-container>
 
-      <!-- Normal Menu -->
+      <!-- NORMAL MENU -->
       <ng-template #normalMenu>
-        <button
-          type="button"
-          class="menu-item"
-          [class.active]="activeMenu === item.label"
-          (click)="selectMenu(item)">
-
+        <button type="button" class="menu-item" [class.active]="activeMenu === item.label" [class.icon-only]="!opened" [title]="!opened ? item.label : ''" (click)="selectMenu(item)">
           <mat-icon>{{ item.icon }}</mat-icon>
 
-          <span>{{ item.label }}</span>
-
+          <span *ngIf="opened">{{ item.label }}</span>
         </button>
       </ng-template>
-
     </ng-container>
   </nav>
 </div>

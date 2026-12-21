@@ -1955,8 +1955,19 @@ export class TaskIndex implements OnInit {
     this.holidayError = '';
     this.recommendationNote = '';
 
-    const usersRequest = this.dataprovider.changesCategoryIdgetUserFilterData(
-      this.isAdmin,
+    // const usersRequest = this.dataprovider.changesCategoryIdgetUserFilterData(
+    //   this.isAdmin,
+    //   this.userId,
+    //   this.loginType,
+    //   this.selectedAssignTask.clientId,
+    //   this.selectedAssignTask.taskCategoryId,
+    //   Number(this.selectedAssignTask.systemFlag ?? 0),
+    //   startDate,
+    //   endDate,
+    //   this.selectedAssignTask.userType,
+    // );
+
+    const usersRequest = this.dataprovider.changesCategoryIdgetUserFilterDataForReassign(
       this.userId,
       this.loginType,
       this.selectedAssignTask.clientId,
@@ -1965,6 +1976,7 @@ export class TaskIndex implements OnInit {
       startDate,
       endDate,
       this.selectedAssignTask.userType,
+      currentAssignedUserId,
     );
 
     const workloadRequest = this.dataprovider.getAssigneeWorkload(this.selectedAssignTask.taskCategoryId, workloadStart, workloadEnd, currentAssignedUserId > 0 ? currentAssignedUserId : undefined);
@@ -2427,9 +2439,18 @@ export class TaskIndex implements OnInit {
   }
 
   // Hide Assign / Re-assign when the logged-in user is the buddy of this task
+  // canAssignUser(task: any): boolean {
+  //   return Number(task.buddyId) !== Number(this.userId);
+  // }
   canAssignUser(task: any): boolean {
-    return Number(task.buddyId) !== Number(this.userId);
-  }
+        const userId = Number(this.userId);
+
+
+        const isSameAssignorAndBuddy = Number(task.addedBy) === userId && Number(task.buddyId) === userId;
+
+
+        return isSameAssignorAndBuddy || Number(task.buddyId) !== userId;
+      }
 
   // 2 = Assignee Closure, 4 = Assignee Re-Closure, 5 = Assignor Closure
   private readonly buddyLockedStatuses = [2, 4, 5];

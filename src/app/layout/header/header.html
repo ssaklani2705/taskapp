@@ -1,11 +1,11 @@
-<header class="header">
-  <button type="button" class="menu-toggle" mat-icon-button (click)="toggleMenu()">
-    <mat-icon> menu </mat-icon>
-  </button>
-
+<header class="header" [class.sidebar-collapsed]="!sidebarOpened && !isMobile">
   <div class="header-title">
     <img src="assets/logo/logo.png" alt="Logo" class="header-logo" />
   </div>
+
+  <button type="button" class="menu-toggle" mat-icon-button (click)="toggleMenu()">
+    <mat-icon> menu </mat-icon>
+  </button>
 
   <div class="header-right">
     <div class="header-identity">
