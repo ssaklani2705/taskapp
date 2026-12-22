@@ -143,11 +143,10 @@ export class RecurringIndex {
       return;
     }
 
-    this.dataprovider.getRecurringClientsForIndex(this.userId, this.isAdmin, this.loginType).subscribe({
+    this.dataprovider.getRecurringClientsForIndex(this.userId, this.isAdmin).subscribe({
       next: (response: any) => {
-        console.log('Recurring Clients:', response);
-
         this.clients = response || [];
+
         if (this.selectedClientId > 0) {
           const selectedClient = this.clients.find((x: any) => x.clientId == this.selectedClientId);
 
@@ -167,8 +166,6 @@ export class RecurringIndex {
   private loadTaskCategories(): void {
     this.dataprovider.getActiveTaskCategoriesForRecurringForIndex(this.userId, this.isAdmin, this.loginType).subscribe({
       next: (response: any) => {
-        console.log('Task Categories:', response);
-
         this.taskCategories = response || [];
       },
 
@@ -201,8 +198,6 @@ export class RecurringIndex {
       )
       .subscribe({
         next: (response: any) => {
-          console.log('Recurring Details Response:', response);
-
           this.recurring = response?.data || [];
           this.totalRecords = Number(response?.totalElements || 0);
           this.totalPages = Number(response?.totalPages || 1);
@@ -544,6 +539,8 @@ export class RecurringIndex {
         return 'Monthly';
       case 4:
         return 'Yearly';
+      case 5:
+        return 'Quarter End';
       default:
         return 'Unknown';
     }
@@ -833,10 +830,10 @@ export class RecurringIndex {
   }
 
   get canAddRecurring(): boolean {
-  return this.addPer === 'Y' && ![1, 2].includes(this.designationId);
-}
+    return this.addPer === 'Y' && ![1, 2].includes(this.designationId);
+  }
 
-get canEditRecurring(): boolean {
-  return this.editPer === 'Y' && ![1, 2].includes(this.designationId);
-}
+  get canEditRecurring(): boolean {
+    return this.editPer === 'Y' && ![1, 2].includes(this.designationId);
+  }
 }

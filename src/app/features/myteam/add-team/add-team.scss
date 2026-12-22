@@ -419,3 +419,9 @@
     width: 270px !important;
   }
 }
+
+select.readonly-input {
+  background-color: #f1f3f5;
+  pointer-events: none;
+  cursor: not-allowed;
+}

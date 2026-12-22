@@ -317,13 +317,13 @@ export class Sidebar implements OnInit, OnDestroy {
             icon: 'money',
             route: '/reimbursement-index',
           },
-          { moduleId: 27, label: 'TL Allotment Report', icon: 'assignment_ind', route: '/tl-allotment-report' },
+        
         ],
       },
 
       // TASK REPORTS MENU
       {
-        label: 'Task Reports',
+        label: 'Reports',
         icon: 'assessment',
         expanded: false,
         children: [
@@ -369,6 +369,7 @@ export class Sidebar implements OnInit, OnDestroy {
             icon: 'money',
             route: '/reimbursement-summary',
           },
+          { moduleId: 27, label: 'TL Allotment Report', icon: 'assignment_ind', route: '/tl-allotment-report' },
         ],
       },
 

@@ -157,8 +157,6 @@
                 </div>
               </div>
 
-              
-
               <!-- 3. Department (single select, searchable) -->
               <div class="col-12 col-sm-6 col-xl-3">
                 <label class="form-label user-label">Department <span class="required">*</span></label>
@@ -207,55 +205,45 @@
                 <div class="user-error" *ngIf="userForm.get('roleId')?.touched && userForm.get('roleId')?.hasError('required')">Role is required</div>
               </div>
 
-              <!-- 5. Designation -->
+              <!-- 5. Designation (locked in edit mode) -->
               <div class="col-12 col-sm-6 col-xl-3">
                 <label class="form-label user-label">Designation <span class="required">*</span></label>
-                <select class="form-select user-input" formControlName="desigmationId">
+                <select class="form-select user-input" formControlName="desigmationId" [class.readonly-input]="isEditMode">
                   <option [ngValue]="null">Select Designation</option>
                   <option *ngFor="let design of designationList" [ngValue]="design.desigmationId">{{ design.name }}</option>
                 </select>
-                <div class="user-error" *ngIf="userForm.get('desigmationId')?.touched && userForm.get('desigmationId')?.hasError('required')">Designation is required</div>
+                <div class="user-hint" *ngIf="isEditMode">Designation cannot be changed</div>
+                <div class="user-error" *ngIf="!isEditMode && userForm.get('desigmationId')?.touched && userForm.get('desigmationId')?.hasError('required')">Designation is required</div>
               </div>
 
-              <!-- 2. Service (hidden for System Admin / CGM) -->
+              <!-- 2. Service (hidden for System Admin / CGM, locked in edit mode) -->
               <div class="col-12 col-sm-6 col-xl-3" *ngIf="showService">
                 <label class="form-label user-label">Service <span class="required">*</span></label>
-                <select class="form-select user-input" formControlName="serviceId">
+                <select class="form-select user-input" formControlName="serviceId" [class.readonly-input]="isEditMode">
                   <option [ngValue]="null">Select Service</option>
                   <option *ngFor="let service of services" [ngValue]="service.serviceId">{{ service.name }}</option>
                 </select>
-                <div class="user-error" *ngIf="userForm.get('serviceId')?.touched && userForm.get('serviceId')?.hasError('required')">Service is required</div>
+                <div class="user-hint" *ngIf="isEditMode">Service cannot be changed</div>
+                <div class="user-error" *ngIf="!isEditMode && userForm.get('serviceId')?.touched && userForm.get('serviceId')?.hasError('required')">Service is required</div>
               </div>
 
-              <!-- 6. Reporting Person (hidden for System Admin / CGM) -->
-              <!-- <div class="col-12 col-sm-6 col-xl-3" *ngIf="showReportingPerson">
+              <!-- 6. Reporting Person (hidden for System Admin / CGM, locked in edit mode) -->
+              <div class="col-12 col-sm-6 col-xl-3" *ngIf="showReportingPerson">
                 <label class="form-label user-label">Reporting Person <span class="required">*</span></label>
-                <select class="form-select user-input" formControlName="reportingPersonId">
-                  <option [ngValue]="null">{{ reportingLoading ? 'Loading...' : '-- Select Reporting Person --' }}</option>
+                <select class="form-select user-input" formControlName="reportingPersonId" [class.readonly-input]="isEditMode">
+                  <option [ngValue]="null">
+                    {{ reportingLoading ? 'Loading...' : hasDesignation ? '-- Select Reporting Person --' : 'Select Reporting Person' }}
+                  </option>
                   <option *ngFor="let p of reportingPersons" [ngValue]="p.userId">{{ p.firstName ?? p.name }}</option>
                 </select>
-                <div class="user-error" *ngIf="userForm.get('reportingPersonId')?.touched && userForm.get('reportingPersonId')?.hasError('required')">
+                <div class="user-hint" *ngIf="isEditMode">Reporting Person cannot be changed</div>
+                <div class="user-error" *ngIf="!isEditMode && userForm.get('reportingPersonId')?.touched && userForm.get('reportingPersonId')?.hasError('required')">
                   Reporting Person is required
                 </div>
-                <div class="user-error" *ngIf="!reportingLoading && reportingPersons.length === 0">
+                <div class="user-error" *ngIf="!isEditMode && hasDesignation && !reportingLoading && reportingPersons.length === 0">
                   No reporting person available for this designation. Create that user first.
                 </div>
-              </div> -->
-              <div class="col-12 col-sm-6 col-xl-3" *ngIf="showReportingPerson">
-  <label class="form-label user-label">Reporting Person <span class="required">*</span></label>
-  <select class="form-select user-input" formControlName="reportingPersonId">
-    <option [ngValue]="null">
-      {{ reportingLoading ? 'Loading...' : hasDesignation ? '-- Select Reporting Person --' : 'Select Reporting Person' }}
-    </option>
-    <option *ngFor="let p of reportingPersons" [ngValue]="p.userId">{{ p.firstName ?? p.name }}</option>
-  </select>
-  <div class="user-error" *ngIf="userForm.get('reportingPersonId')?.touched && userForm.get('reportingPersonId')?.hasError('required')">
-    Reporting Person is required
-  </div>
-  <div class="user-error" *ngIf="hasDesignation && !reportingLoading && reportingPersons.length === 0">
-    No reporting person available for this designation. Create that user first.
-  </div>
-</div>
+              </div>
 
               <!-- 7. Company -->
               <div class="col-12 col-sm-6 col-xl-3">

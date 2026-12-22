@@ -357,7 +357,7 @@
                     }
 
                     @if (deletePer === 'Y' && canDelete(user)) {
-                      <button type="button" class="btn action-btn delete-btn" title="Delete" (click)="onDeleteUser(user.userId)">
+                      <button type="button" class="btn action-btn delete-btn" title="Delete" (click)="onDeleteUser(user)">
                         <i class="fa fa-trash"></i>
                       </button>
                     }
@@ -499,21 +499,25 @@
         </div>
 
        <div class="ra-stats">
-  <div class="ra-stat">
-    <mat-icon>business</mat-icon>
-    <strong>{{ deleteInfo.clientCount }}</strong>
-    <span>Clients</span>
-  </div>
+          @if (selectedUser && canShowClientCount(selectedUser)) {
+            <div class="ra-stat">
+              <mat-icon>business</mat-icon>
+              <strong>{{ deleteInfo.clientCount }}</strong>
+              <span>Clients</span>
+            </div>
+          }
   <div class="ra-stat">
     <mat-icon>assignment</mat-icon>
     <strong>{{ deleteInfo.taskCount }}</strong>
     <span>Open tasks</span>
   </div>
+    @if (selectedUser && canShowReportingUsers(selectedUser)) {
   <div class="ra-stat">
     <mat-icon>groups</mat-icon>
     <strong>{{ deleteInfo.userCount }}</strong>
     <span>Reporting users</span>
   </div>
+}
 </div>
 
         <label class="ra-field-label" for="raNewUser">Transfer to <span>*</span></label>

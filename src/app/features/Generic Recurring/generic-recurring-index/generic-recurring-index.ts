@@ -499,6 +499,8 @@ export class GenericRecurringIndex {
 
       case 4:
         return 'Yearly';
+       case 5:
+        return 'Quarter End';
 
       default:
         return 'Unknown';

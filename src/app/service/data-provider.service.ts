@@ -19,6 +19,17 @@ export interface UserActiveDTO {
   firstName: string;
 }
 
+export interface ExecutiveRequest {
+  clientId: number;
+  serviceId: number;
+}
+
+export interface ExecutiveResponse {
+  clientId: number;
+  serviceId: number;
+  executiveId: number | null;
+  executiveName?: string | null;
+}
 export interface StateDTO {
   stateId: number;
   stateName: string;
@@ -758,15 +769,15 @@ getTaskCategoryDetails(page: any, size: any, statusIndex: any, search: any, serv
     });
   }
 
-  getRecurringClientsForIndex(userId: number, isAdmin: string, loginType: string) {
-    return this.http.get<any>(`${environment.apiBaseUrl}admin/getRecurringClientsForIndex`, {
-      params: {
-        userId: userId,
-        isAdmin: isAdmin,
-        loginType: loginType,
-      },
-    });
-  }
+  // getRecurringClientsForIndex(userId: number, isAdmin: string, loginType: string) {
+  //   return this.http.get<any>(`${environment.apiBaseUrl}admin/getRecurringClientsForIndex`, {
+  //     params: {
+  //       userId: userId,
+  //       isAdmin: isAdmin,
+  //       loginType: loginType,
+  //     },
+  //   });
+  // }
 
   addOrUpdateRecurring(data: any, userId: number) {
     return this.http.post<any>(`${environment.apiBaseUrl}admin/addOrUpdateRecurring`, data, {
@@ -1934,5 +1945,22 @@ changesCategoryIdgetUserFilterDataForReassign(
       assignedTo: assignedTo.toString(),
     },
   });
+}
+
+getRecurringClientsForIndex(userId: number, isAdmin: string): Observable<any> {
+  return this.http.get<any>(`${environment.apiBaseUrl}admin/getRecurringClientsForIndex`, {
+    params: {
+      userId: userId.toString(),
+      isAdmin: isAdmin ?? 'N',
+    },
+  });
+}
+
+getExecutive(clientId: number, serviceId: number): Observable<ExecutiveResponse> {
+  const body: ExecutiveRequest = { clientId, serviceId };
+  return this.http.post<ExecutiveResponse>(
+    `${environment.apiBaseUrl}admin/task/executive`,
+    body
+  );
 }
 }

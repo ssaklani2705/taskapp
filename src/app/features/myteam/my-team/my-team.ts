@@ -26,6 +26,8 @@ interface User {
   roleName: any;
   serviceName: any;
   reportingPersonName: any;
+  serviceId: number;
+  // Keep remaining existing properties
 }
 
 @Component({
@@ -89,6 +91,8 @@ export class MyTeam implements OnInit {
   // =========================================================
   sortColumn: string = '';
   sortDirection: 'asc' | 'desc' = 'asc';
+
+  selectedUser: User | null = null;
 
   // =========================================================
   // PANEL
@@ -582,65 +586,6 @@ export class MyTeam implements OnInit {
     this.router.navigate(['/edit-user-management', userId], { state: filterState });
   }
 
-  // =========================================================
-  // DELETE USER
-  // =========================================================
-  // onDeleteUser(userId: number): void {
-  //   const createdBy = Number(sessionStorage.getItem('userId') || 0);
-
-  //   if (!userId) {
-  //     Swal.fire({ icon: 'error', title: 'Invalid User', text: 'User ID is missing.' });
-  //     return;
-  //   }
-
-  //   if (!createdBy) {
-  //     Swal.fire({ icon: 'error', title: 'Session Expired', text: 'Unable to identify the logged-in user.' });
-  //     return;
-  //   }
-
-  //   Swal.fire({
-  //     title: 'Are you sure?',
-  //     text: 'You want to delete this user?',
-  //     icon: 'warning',
-  //     showCancelButton: true,
-  //     confirmButtonText: 'Yes, delete it!',
-  //     cancelButtonText: 'Cancel',
-  //     customClass: { popup: 'small-confirm-popup' },
-  //     reverseButtons: true,
-  //   }).then((result) => {
-  //     if (!result.isConfirmed) {
-  //       return;
-  //     }
-
-  //     this.dataprovider.deleteUserManagement(userId, String(createdBy)).subscribe({
-  //       next: (response: any) => {
-  //         if (response?.success) {
-  //           Swal.fire({
-  //             icon: 'success',
-  //             title: 'Deleted!',
-  //             text: response.message || 'User deleted successfully.',
-  //             timer: 1500,
-  //             showConfirmButton: false,
-  //           });
-
-  //           this.getUserDetails();
-  //         } else {
-  //           Swal.fire({ icon: 'error', title: 'Delete Failed', text: response?.message || 'Unable to delete user.' });
-  //         }
-  //       },
-
-  //       error: (error) => {
-  //         console.error('Delete user error:', error);
-
-  //         Swal.fire({
-  //           icon: 'error',
-  //           title: 'Error',
-  //           text: error?.error?.message || 'Something went wrong while deleting the user.',
-  //         });
-  //       },
-  //     });
-  //   });
-  // }
 
   // =========================================================
   // STATUS
@@ -1240,8 +1185,52 @@ newUserId: number | null = null;
 isDeleting = false;
 private deleteInfoLoading = false;
 
-onDeleteUser(userId: number): void {
-  if (!userId || this.deleteInfoLoading) {
+// onDeleteUser(userId: number): void {
+//   if (!userId || this.deleteInfoLoading) {
+//     return;
+//   }
+
+//   if (!this.userId) {
+//     Swal.fire({
+//       icon: 'error',
+//       title: 'Session Expired',
+//       text: 'Unable to identify the logged-in user.',
+//     });
+//     return;
+//   }
+
+//   this.deleteInfoLoading = true;
+
+//   this.dataprovider.getUserDeleteInfo(userId).subscribe({
+//     next: (info: any) => {
+//       this.deleteInfoLoading = false;
+
+//       this.deleteInfo = {
+//         ...info,
+//         userId: info?.userId ?? userId,
+//         clientCount: Number(info?.clientCount) || 0,
+//         taskCount: Number(info?.taskCount) || 0,
+//         userCount: Number(info?.userCount) || 0,
+//         candidates: info?.candidates ?? [],
+//       };
+
+//       // Always open the modal, even when all counts are 0
+//       this.newUserId = null;
+//       this.showReassignModal = true;
+//     },
+//     error: (error: any) => {
+//       this.deleteInfoLoading = false;
+//       Swal.fire({
+//         icon: 'error',
+//         title: 'Error',
+//         text: error?.error?.message || 'Unable to check user data.',
+//       });
+//     },
+//   });
+// }
+
+onDeleteUser(user: User): void {
+  if (!user.userId || this.deleteInfoLoading) {
     return;
   }
 
@@ -1254,27 +1243,29 @@ onDeleteUser(userId: number): void {
     return;
   }
 
+  this.selectedUser = user;
   this.deleteInfoLoading = true;
 
-  this.dataprovider.getUserDeleteInfo(userId).subscribe({
+  this.dataprovider.getUserDeleteInfo(user.userId).subscribe({
     next: (info: any) => {
       this.deleteInfoLoading = false;
 
       this.deleteInfo = {
         ...info,
-        userId: info?.userId ?? userId,
+        userId: info?.userId ?? user.userId,
         clientCount: Number(info?.clientCount) || 0,
         taskCount: Number(info?.taskCount) || 0,
         userCount: Number(info?.userCount) || 0,
         candidates: info?.candidates ?? [],
       };
 
-      // Always open the modal, even when all counts are 0
       this.newUserId = null;
       this.showReassignModal = true;
     },
     error: (error: any) => {
       this.deleteInfoLoading = false;
+      this.selectedUser = null;
+
       Swal.fire({
         icon: 'error',
         title: 'Error',
@@ -1392,4 +1383,38 @@ canDelete(user: User): boolean {
   const id = this.designationList.find((d) => d.name === user.designationName)?.desigmationId;
   return id != null && !this.noDeleteDesignationIds.includes(Number(id));
 }
+
+private readonly noReportingUsersDesignationIds = [5, 7, 9, 11];
+
+canShowReportingUsers(user: User): boolean {
+  const id = this.designationList.find(
+    d => d.name === user.designationName
+  )?.desigmationId;
+
+  return id == null || !this.noReportingUsersDesignationIds.includes(Number(id));
+}
+
+
+// if user is executive or TL of taxation or sales service then no need to display client count.
+// private readonly noClientCountDesignationIds = [4, 5, 10, 11];
+
+private readonly noClientCountDesignationIds = [4, 5, 7, 9, 10, 11];
+private readonly noClientCountServiceIds = [1]; // Sales, Taxation
+
+// private readonly noClientCountServiceIds = [1, 4]; // Sales, Taxation
+
+canShowClientCount(user: User): boolean {
+  const designationId = this.designationList.find(
+    d => d.name === user.designationName
+  )?.desigmationId;
+
+  const serviceId = Number(user.serviceId);
+  // alert(serviceId);
+
+  return !(
+    this.noClientCountServiceIds.includes(serviceId) &&
+    this.noClientCountDesignationIds.includes(Number(designationId))
+  );
+}
+
 }

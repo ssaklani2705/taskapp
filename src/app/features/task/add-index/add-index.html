@@ -169,8 +169,12 @@
 
             <div class="position-relative task-category-dropdown" (click)="$event.stopPropagation()"
               [style.z-index]="assigneeOpen ? 1050 : null">
-              <button type="button" class="form-select text-start text-truncate" (click)="assigneeOpen = !assigneeOpen"
+              <!-- <button type="button" class="form-select text-start text-truncate" (click)="assigneeOpen = !assigneeOpen"
                 [disabled]="!task.taskCategoryId || (isEmployeeType && !task.startDate)">
+                {{ selectedAssigneeName }}
+              </button> -->
+              <button type="button" class="form-select text-start text-truncate" (click)="assigneeOpen = !assigneeOpen"
+                [disabled]="(!task.taskCategoryId && !executiveId) || (isEmployeeType && !task.startDate)">
                 {{ selectedAssigneeName }}
               </button>
 
@@ -185,7 +189,16 @@
                       {{ getAssigneeName(user) }}
                     </button>
 
-                    <div class="list-group-item text-center text-muted" *ngIf="users.length === 0">No users found</div>
+                    <!-- <div class="list-group-item text-center text-muted" *ngIf="users.length === 0">No users found</div> -->
+                     <button type="button" class="list-group-item list-group-item-action"
+  *ngIf="users.length === 0 && executiveId && executiveName"
+  [class.active]="task.assignedTo === executiveId"
+  (click)="selectAssignee(executiveId)">
+  {{ executiveName }}
+</button>
+
+<div class="list-group-item text-center text-muted"
+  *ngIf="users.length === 0 && !(executiveId && executiveName)">No users found</div>
                   </div>
                 </div>
               </div>
@@ -202,9 +215,12 @@
             <select class="form-select" [(ngModel)]="task.buddyId" name="buddyId"
               [disabled]="!task.taskCategoryId || !task.assignedTo">
               <option [ngValue]="null">Select Buddy</option>
-              <option *ngFor="let user of buddyUsers" [ngValue]="user.userId">
+              <!-- <option *ngFor="let user of buddyUsers" [ngValue]="user.userId">
                 {{ loginType !== 'manager' && user.userId == userId ? 'Self' : user.firstName }}
-              </option>
+              </option> -->
+              <option *ngFor="let user of buddyUsers" [ngValue]="user.userId">
+  {{ getAssigneeName(user) }}
+</option>
             </select>
           </div>
 
