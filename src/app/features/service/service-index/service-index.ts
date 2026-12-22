@@ -1,4 +1,3 @@
-
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -6,12 +5,10 @@ import { MatCardModule } from '@angular/material/card';
 import { MatDivider } from '@angular/material/divider';
 import { MatIcon } from '@angular/material/icon';
 import { Router, RouterModule } from '@angular/router';
-
 import { environment } from '../../../../environments/environment';
 import { SESSION_KEYS } from '../../../service/session-storage.keys';
 import { DataProviderService } from '../../../service/data-provider.service';
 import { SessionStorageService } from '../../../service/session-storage.service';
-
 import Swal from 'sweetalert2';
 import { Common } from '../../../classes/common';
 
@@ -26,19 +23,11 @@ interface Service {
 @Component({
   selector: 'app-service-index',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    RouterModule,
-    MatCardModule,
-    MatIcon,
-    MatDivider
-  ],
+  imports: [CommonModule, FormsModule, RouterModule, MatCardModule, MatIcon, MatDivider],
   templateUrl: './service-index.html',
-  styleUrl: './service-index.scss'
+  styleUrl: './service-index.scss',
 })
 export class ServiceIndex implements OnInit {
-
   services: Service[] = [];
   apiResponseService: any = {};
 
@@ -76,14 +65,14 @@ export class ServiceIndex implements OnInit {
 
   columns = [
     { key: 'name', label: 'Service Name', sortable: true },
-    { key: 'status', label: 'Status', sortable: true }
+    { key: 'status', label: 'Status', sortable: true },
   ];
 
   constructor(
     private dataprovider: DataProviderService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private router: Router,
-    private sessionService: SessionStorageService
+    private sessionService: SessionStorageService,
   ) {}
 
   ngOnInit(): void {
@@ -119,8 +108,7 @@ export class ServiceIndex implements OnInit {
         this.recordsPerPage = this.size;
 
         this.statusIndex = filterState.statusIndex ?? 0;
-        this.selectedStatus =
-          this.statusIndex > 0 ? String(this.statusIndex) : '';
+        this.selectedStatus = this.statusIndex > 0 ? String(this.statusIndex) : '';
 
         this.search = filterState.searchText ?? '';
         this.searchQuery = this.search;
@@ -136,7 +124,7 @@ export class ServiceIndex implements OnInit {
       statusIndex: this.statusIndex,
       searchText: this.search.trim(),
       page: this.page,
-      size: this.size
+      size: this.size,
     });
   }
 
@@ -145,41 +133,35 @@ export class ServiceIndex implements OnInit {
   }
 
   getServiceDetails(): void {
-    this.dataprovider
-      .getServiceList(this.page, this.size, this.statusIndex, this.search)
-      .subscribe({
-        next: (response: any) => {
-          const result = response?.data ?? {};
+    this.dataprovider.getServiceList(this.page, this.size, this.statusIndex, this.search).subscribe({
+      next: (response: any) => {
+        const result = response?.data ?? {};
 
-          this.apiResponseService = result;
-          this.services = result?.data ?? [];
+        this.apiResponseService = result;
+        this.services = result?.data ?? [];
 
-          // Support responses that return the list directly.
-          if (Array.isArray(response?.data)) {
-            this.services = response.data;
-            this.apiResponseService = {
-              totalElements: response.data.length
-            };
-          }
-
-          // Keep the page number valid if records were removed.
-          if (
-            this.services.length === 0 &&
-            this.currentPage > 1 &&
-            this.page >= this.totalPages
-          ) {
-            this.currentPage = Math.max(1, this.totalPages);
-            this.page = this.currentPage - 1;
-            this.saveFilterState();
-            this.getServiceDetails();
-          }
-        },
-        error: (error: any) => {
-          console.error('Error fetching service details:', error);
-          this.services = [];
-          this.apiResponseService = { totalElements: 0, data: [] };
+        // Support responses that return the list directly.
+        if (Array.isArray(response?.data)) {
+          this.services = response.data;
+          this.apiResponseService = {
+            totalElements: response.data.length,
+          };
         }
-      });
+
+        // Keep the page number valid if records were removed.
+        if (this.services.length === 0 && this.currentPage > 1 && this.page >= this.totalPages) {
+          this.currentPage = Math.max(1, this.totalPages);
+          this.page = this.currentPage - 1;
+          this.saveFilterState();
+          this.getServiceDetails();
+        }
+      },
+      error: (error: any) => {
+        console.error('Error fetching service details:', error);
+        this.services = [];
+        this.apiResponseService = { totalElements: 0, data: [] };
+      },
+    });
   }
 
   get paginatedServices(): Service[] {
@@ -188,8 +170,7 @@ export class ServiceIndex implements OnInit {
 
   onSearch(): void {
     this.search = this.searchQuery.trim();
-    this.statusIndex =
-      this.selectedStatus === '' ? 0 : Number(this.selectedStatus);
+    this.statusIndex = this.selectedStatus === '' ? 0 : Number(this.selectedStatus);
 
     this.currentPage = 1;
     this.page = 0;
@@ -252,19 +233,11 @@ export class ServiceIndex implements OnInit {
   }
 
   get recordSummary(): string {
-    const totalRecords = Number(
-      this.apiResponseService?.totalElements ?? 0
-    );
+    const totalRecords = Number(this.apiResponseService?.totalElements ?? 0);
 
-    const startRecord =
-      totalRecords === 0
-        ? 0
-        : (this.currentPage - 1) * this.recordsPerPage + 1;
+    const startRecord = totalRecords === 0 ? 0 : (this.currentPage - 1) * this.recordsPerPage + 1;
 
-    const endRecord = Math.min(
-      this.currentPage * this.recordsPerPage,
-      totalRecords
-    );
+    const endRecord = Math.min(this.currentPage * this.recordsPerPage, totalRecords);
 
     return `Page ${this.currentPage} of ${this.totalPages}, (${startRecord} - ${endRecord} of ${totalRecords} records)`;
   }
@@ -288,8 +261,7 @@ export class ServiceIndex implements OnInit {
     }
 
     if (this.sortColumn === column) {
-      this.sortDirection =
-        this.sortDirection === 'asc' ? 'desc' : 'asc';
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
     } else {
       this.sortColumn = column;
       this.sortDirection = 'asc';
@@ -299,10 +271,7 @@ export class ServiceIndex implements OnInit {
       let valA = a[column] ?? '';
       let valB = b[column] ?? '';
 
-      if (
-        typeof valA === 'number' ||
-        (valA !== '' && !isNaN(Number(valA)))
-      ) {
+      if (typeof valA === 'number' || (valA !== '' && !isNaN(Number(valA)))) {
         valA = Number(valA);
         valB = Number(valB);
       } else {
@@ -340,7 +309,7 @@ export class ServiceIndex implements OnInit {
   onDeleteService(serviceId: number): void {
     const payload = {
       serviceId,
-      userId: this.userId ? Number(this.userId) : null
+      userId: this.userId ? Number(this.userId) : null,
     };
 
     Swal.fire({
@@ -351,8 +320,8 @@ export class ServiceIndex implements OnInit {
       confirmButtonText: 'Yes, delete it!',
       cancelButtonText: 'No, keep it',
       customClass: {
-        popup: 'small-confirm-popup'
-      }
+        popup: 'small-confirm-popup',
+      },
     }).then((result) => {
       if (!result.isConfirmed) {
         return;
@@ -364,21 +333,13 @@ export class ServiceIndex implements OnInit {
             Swal.fire('Deleted!', response.message, 'success');
             this.getServiceDetails();
           } else {
-            Swal.fire(
-              'Error',
-              response?.message || 'Unable to delete service.',
-              'error'
-            );
+            Swal.fire('Error', response?.message || 'Unable to delete service.', 'error');
           }
         },
         error: (error: any) => {
           console.error('Error deleting service:', error);
-          Swal.fire(
-            'Error',
-            'Something went wrong while deleting the service.',
-            'error'
-          );
-        }
+          Swal.fire('Error', 'Something went wrong while deleting the service.', 'error');
+        },
       });
     });
   }
