@@ -204,14 +204,27 @@ export class EmployeeDashboard implements OnInit {
   ngOnInit(): void {
     this.username = sessionStorage.getItem('username') || 'Society 123';
     this.designationName = sessionStorage.getItem('designationName')?.trim() || '-';
-    this.designationId = Number(sessionStorage.getItem('designationId')) || null; // add this
+
+    // Same IDs as your summaryDesignationIds comment
+    const designationIds: Record<string, number> = {
+      'SYSTEM ADMIN': 1,
+      CGM: 2,
+      DIRECTOR: 3,
+    };
+
+    this.designationId = Number(sessionStorage.getItem('designationId')) || designationIds[this.designationName.toUpperCase()] || null;
+
+    // Save it so other pages in this tab can use it too
+    if (this.designationId !== null) {
+      sessionStorage.setItem('designationId', String(this.designationId));
+    }
 
     this.isAdmin = sessionStorage.getItem('isAdmin');
-
     this.userId = sessionStorage.getItem('userId');
-
     this.loginType = sessionStorage.getItem('loginType') || 'other';
-    this.isHod = sessionStorage.getItem('isHod') || 'N';
+
+    // Sends 'N' instead of undefined
+    this.isHod = sessionStorage.getItem('isHod') === 'Y' ? 'Y' : 'N';
 
     this.getDashboardClients();
     this.loadDashboard();
@@ -481,6 +494,7 @@ export class EmployeeDashboard implements OnInit {
     this.dataProviderService.getDashboardClients(this.userId, this.isAdmin, this.loginType, this.selectedClientId).subscribe({
       next: (res: any[]) => {
         this.clients = res;
+        this.addSummaryClients(this.clientSummary());
         if (this.selectedClientId > 0) {
           const client = this.clients.find((x) => x.clientId == this.selectedClientId);
 
@@ -670,8 +684,12 @@ export class EmployeeDashboard implements OnInit {
     if (!this.canViewSummary()) {
       return;
     }
+
     this.dataProviderService.getClientSummary(Number(this.userId)).subscribe({
-      next: (res: ClientSummary) => this.clientSummary.set(res),
+      next: (res: ClientSummary) => {
+        this.clientSummary.set(res);
+        this.addSummaryClients(res);
+      },
       error: (error) => console.error('Error loading client summary:', error),
     });
   }
@@ -698,5 +716,28 @@ export class EmployeeDashboard implements OnInit {
   @HostListener('document:keydown.escape')
   closeOutstandingModal(): void {
     this.showOutstandingModal.set(false);
+  }
+
+  private addSummaryClients(summary: ClientSummary | null): void {
+    if (!summary) {
+      return;
+    }
+
+    const byId = new Map<number, any>(this.clients.map((c) => [Number(c.clientId), c]));
+
+    for (const item of [...(summary.outstandingList || []), ...(summary.elections || [])]) {
+      if (!byId.has(Number(item.clientId))) {
+        byId.set(Number(item.clientId), {
+          clientId: item.clientId,
+          clientName: (item.societyName || '').trim(),
+        });
+      }
+    }
+
+    this.clients = [...byId.values()];
+
+    if (this.clientSearchText && !this.selectedClientId) {
+      this.filterClients();
+    }
   }
 }
