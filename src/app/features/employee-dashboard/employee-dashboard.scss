@@ -1785,3 +1785,13 @@
   th { position: sticky; top: 0; background: #f4f8fb; color: var(--heading); }
   .amount { text-align: right; white-space: nowrap; }
 }
+
+.stat-card.card-muted {
+  opacity: 0.45;
+  filter: grayscale(1) blur(1px);
+  pointer-events: none;
+  user-select: none;
+  transition:
+    opacity 0.2s ease,
+    filter 0.2s ease;
+}

@@ -126,24 +126,7 @@ export class Login {
           sessionStorage.setItem('sessionId', String(res.data.sessionId));
           sessionStorage.setItem('departmentName', res.data.designationName);
 
-          // Store subordinate details
-          // const subordinates = res.data.subordinates || {
-          //   loginType: 4,
-          //   dids: [],
-          //   tlids: [],
-          //   eids: []
-          // };
-
-          // sessionStorage.setItem(
-          //   'subordinates',
-          //   JSON.stringify(subordinates)
-          // );
-
-          // // Store loginType from subordinate response
-          // sessionStorage.setItem(
-          //   'loginType',
-          //   String(subordinates.loginType ?? 4)
-          // );
+         
           sessionStorage.setItem('categoryIds', JSON.stringify(res.data.categoryIds || []));
 
           this.tabSync.announceLogin(res.data.userId);

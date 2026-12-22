@@ -809,6 +809,7 @@ getTaskCategoryDetails(page: any, size: any, statusIndex: any, search: any, serv
     userId: number,
     isAdmin: string,
     loginType: string,
+    serviceId: number = 0,
   ) {
     const params: any = {
       page: page,
@@ -823,6 +824,7 @@ getTaskCategoryDetails(page: any, size: any, statusIndex: any, search: any, serv
       userId: userId,
       isAdmin: isAdmin,
       loginType: loginType,
+      serviceId: serviceId,
     };
 
     if (search && search.trim() !== '') {

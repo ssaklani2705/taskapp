@@ -167,13 +167,13 @@
           <div class="col-12 col-md-6 col-xl-4">
             <label class="form-label">Assigned To <span class="required">*</span></label>
 
-            <div class="position-relative task-category-dropdown" (click)="$event.stopPropagation()"
-              [style.z-index]="assigneeOpen ? 1050 : null">
+            <div class="position-relative task-category-dropdown assignee-dropdown"
+  [style.z-index]="assigneeOpen ? 1050 : null">
               <!-- <button type="button" class="form-select text-start text-truncate" (click)="assigneeOpen = !assigneeOpen"
                 [disabled]="!task.taskCategoryId || (isEmployeeType && !task.startDate)">
                 {{ selectedAssigneeName }}
               </button> -->
-              <button type="button" class="form-select text-start text-truncate" (click)="assigneeOpen = !assigneeOpen"
+              <button type="button" class="form-select text-start text-truncate" (click)="assigneeOpen = !assigneeOpen; buddyOpen = false"
                 [disabled]="(!task.taskCategoryId && !executiveId) || (isEmployeeType && !task.startDate)">
                 {{ selectedAssigneeName }}
               </button>
@@ -210,19 +210,49 @@
               required</div>
           </div>
           <!-- Buddy -->
-          <div class="col-12 col-md-6 col-xl-4">
+          <!-- <div class="col-12 col-md-6 col-xl-4">
             <label class="form-label">Buddy</label>
             <select class="form-select" [(ngModel)]="task.buddyId" name="buddyId"
-              [disabled]="!task.taskCategoryId || !task.assignedTo">
+              [disabled]="!task.assignedTo">
               <option [ngValue]="null">Select Buddy</option>
-              <!-- <option *ngFor="let user of buddyUsers" [ngValue]="user.userId">
-                {{ loginType !== 'manager' && user.userId == userId ? 'Self' : user.firstName }}
-              </option> -->
-              <option *ngFor="let user of buddyUsers" [ngValue]="user.userId">
-  {{ getAssigneeName(user) }}
-</option>
+             
+                      <option *ngFor="let user of buddyUsers" [ngValue]="user.userId">
+          {{ getAssigneeLabel(user) }}
+        </option>
             </select>
-          </div>
+          </div> -->
+          <!-- Buddy -->
+<div class="col-12 col-md-6 col-xl-4">
+  <label class="form-label">Buddy</label>
+
+<div class="position-relative task-category-dropdown buddy-dropdown"
+  [style.z-index]="buddyOpen ? 1050 : null">
+    <button type="button" class="form-select text-start text-truncate" (click)="toggleBuddy()"
+      [disabled]="!task.assignedTo">
+      {{ selectedBuddyName }}
+    </button>
+
+    <div class="card shadow position-absolute mt-1 cat-panel" *ngIf="buddyOpen && task.assignedTo">
+      <div class="card-body p-2">
+        <div class="list-group list-group-flush cat-list assignee-scroll">
+          <button type="button" class="list-group-item list-group-item-action" (click)="selectBuddy(null)">
+            Select Buddy
+          </button>
+
+          <button type="button" class="list-group-item list-group-item-action"
+            *ngFor="let user of buddyUsers" [class.lead-item]="isTeamLead(users.indexOf(user))"
+            [class.active]="user.userId === task.buddyId"
+            [style.padding-left.px]="12 + (userLevels[user.userId] || 0) * 22"
+            (click)="selectBuddy(user.userId)">
+            {{ getAssigneeName(user) }}
+          </button>
+
+          <div class="list-group-item text-center text-muted" *ngIf="buddyUsers.length === 0">No users found</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
           <!-- Priority -->
           <div class="col-12 col-md-6 col-xl-4">

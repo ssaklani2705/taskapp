@@ -98,6 +98,7 @@ export class AddIndexComponent implements OnInit {
 serviceId = 0;
 executiveId: number | null = null;
 executiveName = '';
+private userRequestSeq = 0;
   ngOnInit(): void {
     const savedFilter = sessionStorage.getItem(SESSION_KEYS.TASK_MASTER_FILTER);
 
@@ -205,6 +206,8 @@ private applyDefaultExecutive(): void {
   const inList = this.users.some((u: any) => Number(u.userId) === Number(this.executiveId));
   if (inList || !this.task.taskCategoryId) {
     this.task.assignedTo = this.executiveId;
+      this.clearBuddyIfSameAsAssignee();
+
   }
 }
   
@@ -602,6 +605,9 @@ this.executiveName = '';
   // Assigned To list: depends on Task Category and Start/End date (weekly off).
   // Employee workload is NOT checked any more.
 onchangeloadUserDropdownData(onLoaded?: () => void): void {
+  // first line of the method
+  const seq = ++this.userRequestSeq;
+
   const categoryId = Number(this.task.taskCategoryId || 0);
 
   // no category and no default executive: nothing to load yet
@@ -620,6 +626,8 @@ onchangeloadUserDropdownData(onLoaded?: () => void): void {
     .changesCategoryIdgetUserFilterData(this.isAdmin, this.userId, this.loginType, clientId, categoryId, 0, startDate, endDate, userType)
     .subscribe({
       next: (res: any) => {
+        // first line inside both next: and error:
+if (seq !== this.userRequestSeq) return;
         const data = res?.data || res;
         this.users = data?.assignedUsers || [];
         this.userLevels = res.levels ?? {};
@@ -640,6 +648,8 @@ onchangeloadUserDropdownData(onLoaded?: () => void): void {
         onLoaded?.();
       },
       error: (error: any) => {
+        // first line inside both next: and error:
+if (seq !== this.userRequestSeq) return;
         console.error('Error loading assigned users:', error);
         this.users = [];
       },
@@ -706,6 +716,7 @@ onchangeloadUserDropdownData(onLoaded?: () => void): void {
       return; // Employee list ignores the client
     }
 
+    this.userRequestSeq++;
     this.task.assignedTo = null;
     this.task.buddyId = null;
     this.users = [];
@@ -953,14 +964,14 @@ onchangeloadUserDropdownData(onLoaded?: () => void): void {
     this.onTaskCategoryChange();
   }
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    const target = event.target as HTMLElement;
-    if (!target.closest('.category-dropdown-container')) {
-      this.showCategoryDropdown = false;
-      this.categorySearchText = '';
-    }
-  }
+  // @HostListener('document:click', ['$event'])
+  // onDocumentClick(event: MouseEvent): void {
+  //   const target = event.target as HTMLElement;
+  //   if (!target.closest('.category-dropdown-container')) {
+  //     this.showCategoryDropdown = false;
+  //     this.categorySearchText = '';
+  //   }
+  // }
 
   groupedCategories: { department: string; items: any[] }[] = [];
 
@@ -1137,10 +1148,10 @@ selectAssignee(userId: number): void {
   this.onAssignedToChange(userId);
 }
 
-@HostListener('document:click')
-closeAssignee(): void {
-  this.assigneeOpen = false;
-}
+// @HostListener('document:click')
+// closeAssignee(): void {
+//   this.assigneeOpen = false;
+// }
 
 userLevels: Record<number, number> = {};
 
@@ -1159,5 +1170,50 @@ getAssigneeLabel(user: any): string {
 isTeamLead(index: number): boolean {
   const next = this.users[index + 1];
   return !!next && (this.userLevels[next.userId] ?? 0) > (this.userLevels[this.users[index].userId] ?? 0);
+}
+
+
+
+buddyOpen = false;
+
+toggleBuddy(): void {
+  this.assigneeOpen = false;
+  this.buddyOpen = !this.buddyOpen;
+}
+
+selectBuddy(userId: number | null): void {
+  this.task.buddyId = userId;
+  this.buddyOpen = false;
+}
+
+get selectedBuddyName(): string {
+  const user = this.users.find((u: any) => Number(u.userId) === Number(this.task.buddyId));
+  return user ? this.getAssigneeName(user) : 'Select Buddy';
+}
+
+@HostListener('document:click')
+closeAssignee(): void {
+  this.assigneeOpen = false;
+  this.buddyOpen = false;
+}
+
+
+@HostListener('document:click', ['$event'])
+onDocumentClick(event: MouseEvent): void {
+  const target = event.target as HTMLElement;
+
+  if (!target.closest('.category-dropdown-container')) {
+    this.showCategoryDropdown = false;
+    this.categorySearchText = '';
+  }
+  if (!target.closest('.assignee-dropdown')) {
+    this.assigneeOpen = false;
+  }
+  if (!target.closest('.buddy-dropdown')) {
+    this.buddyOpen = false;
+  }
+  if (!target.closest('.client-dropdown-container')) {
+    this.showClientDropdown = false;
+  }
 }
 }

@@ -11,35 +11,45 @@
     </div>
   </div>
 
-  <!-- MENU -->
-  <nav class="sidebar-menu">
+  <nav class="sidebar-menu" (scroll)="closeFlyout()">
     <ng-container *ngFor="let item of menuItems">
       <!-- PARENT MENU -->
       <ng-container *ngIf="item.children?.length; else normalMenu">
-        <button
-          type="button"
-          class="menu-item"
-          [class.active]="item.expanded && isParentActive(item)"
-          [class.expanded]="item.expanded"
-          [class.icon-only]="!opened"
-          [title]="!opened ? item.label : ''"
-          (click)="selectMenu(item)"
-        >
-          <mat-icon>{{ item.icon }}</mat-icon>
-
-          <span *ngIf="opened">{{ item.label }}</span>
-
-          <mat-icon class="submenu-arrow" *ngIf="opened">
-            {{ item.expanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}
-          </mat-icon>
-        </button>
-
-        <!-- SUBMENU: ONLY WHEN EXPANDED -->
-        <div class="submenu" *ngIf="opened && item.expanded">
-          <button type="button" class="menu-item submenu-item" *ngFor="let child of item.children" [class.active]="isSubItemActive(child)" [title]="child.label" (click)="selectMenu(child)">
-            <mat-icon>{{ child.icon }}</mat-icon>
-            <span>{{ child.label }}</span>
+        <div #group (mouseenter)="openFlyout(item, group)" (mouseleave)="closeFlyout()">
+          <button
+            type="button"
+            class="menu-item"
+            [class.active]="(!opened || item.expanded) && isParentActive(item)"
+            [class.expanded]="opened ? item.expanded : flyoutItem === item && !isParentActive(item)"
+            [class.icon-only]="!opened"
+            [attr.aria-label]="item.label"
+            (click)="opened ? selectMenu(item) : openFlyout(item, group)"
+          >
+            <mat-icon>{{ item.icon }}</mat-icon>
+            <span *ngIf="opened">{{ item.label }}</span>
+            <mat-icon class="submenu-arrow" *ngIf="opened">
+              {{ item.expanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}
+            </mat-icon>
           </button>
+
+          <!-- INLINE SUBMENU (sidebar open) -->
+          <div class="submenu" *ngIf="opened && item.expanded">
+            <button type="button" class="menu-item submenu-item" *ngFor="let child of item.children" [class.active]="isSubItemActive(child)" [title]="child.label" (click)="selectMenu(child)">
+              <mat-icon>{{ child.icon }}</mat-icon>
+              <span>{{ child.label }}</span>
+            </button>
+          </div>
+
+          <!-- FLYOUT SUBMENU (sidebar collapsed) -->
+          <div class="flyout" *ngIf="!opened && flyoutItem === item" [style.left.px]="flyoutLeft" [style.top.px]="flyoutTop" [style.bottom.px]="flyoutBottom">
+            <div class="flyout-panel" [style.max-height.px]="flyoutMaxHeight">
+              <div class="flyout-title">{{ item.label }}</div>
+              <button type="button" class="flyout-item" *ngFor="let child of item.children" [class.active]="isSubItemActive(child)" (click)="selectFlyoutItem(child)">
+                <mat-icon>{{ child.icon }}</mat-icon>
+                <span>{{ child.label }}</span>
+              </button>
+            </div>
+          </div>
         </div>
       </ng-container>
 
@@ -47,7 +57,6 @@
       <ng-template #normalMenu>
         <button type="button" class="menu-item" [class.active]="activeMenu === item.label" [class.icon-only]="!opened" [title]="!opened ? item.label : ''" (click)="selectMenu(item)">
           <mat-icon>{{ item.icon }}</mat-icon>
-
           <span *ngIf="opened">{{ item.label }}</span>
         </button>
       </ng-template>

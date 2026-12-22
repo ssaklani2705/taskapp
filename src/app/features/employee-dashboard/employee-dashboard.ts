@@ -37,6 +37,7 @@ export interface ClientOutstanding {
   clientId: number;
   societyName: string;
   outstanding: number;
+   noOfMembers: number;
 }
 
 interface ApiTask {
@@ -512,6 +513,11 @@ export class EmployeeDashboard implements OnInit {
   filterClients(): void {
     const search = this.clientSearchText?.trim().toLowerCase();
 
+    if (!this.clientSearchText.trim() && this.selectedClientId) {
+  this.clearClientFilter();
+  return;
+}
+
     if (!search || search.length < 3) {
       this.filteredClients = [];
       this.showClientDropdown = false;
@@ -690,7 +696,7 @@ export class EmployeeDashboard implements OnInit {
   readonly showOutstandingModal = signal(false);
 
   openOutstandingModal(): void {
-    if (this.clientSummary()?.outstandingList.length) {
+    if (this.displaySummary()?.outstandingList.length) {
       this.showOutstandingModal.set(true);
     }
   }
@@ -699,4 +705,26 @@ export class EmployeeDashboard implements OnInit {
   closeOutstandingModal(): void {
     this.showOutstandingModal.set(false);
   }
+
+  displaySummary(): ClientSummary | null {
+  const summary = this.clientSummary();
+  const clientId = Number(this.selectedClientId);
+
+
+  // no client selected: show overall totals
+  if (!summary || !clientId) {
+    return summary;
+  }
+
+
+  const client = summary.outstandingList.find((x) => x.clientId === clientId);
+
+
+  return {
+    ...summary,
+    totalMembers: client?.noOfMembers ?? 0,
+    totalOutstanding: client?.outstanding ?? 0,
+    outstandingList: client ? [client] : [],
+  };
+}
 }

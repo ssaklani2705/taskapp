@@ -1345,7 +1345,16 @@ private performDelete(userId: number, newUserId: number | null): void {
 }
 
 submitReassign(): void {
-  if (!this.newUserId || this.isDeleting || !this.deleteInfo) {
+  if (this.isDeleting || !this.deleteInfo) {
+    return;
+  }
+
+  if (!this.hasWork) {
+    this.confirmDelete(this.deleteInfo); // nothing to transfer
+    return;
+  }
+
+  if (!this.newUserId) {
     return;
   }
 
@@ -1398,7 +1407,8 @@ canShowReportingUsers(user: User): boolean {
 // if user is executive or TL of taxation or sales service then no need to display client count.
 // private readonly noClientCountDesignationIds = [4, 5, 10, 11];
 
-private readonly noClientCountDesignationIds = [4, 5, 7, 9, 10, 11];
+// private readonly noClientCountDesignationIds = [4, 5, 7, 9, 10, 11];
+private readonly noClientCountDesignationIds = [4, 5, 10, 11];
 private readonly noClientCountServiceIds = [1]; // Sales, Taxation
 
 // private readonly noClientCountServiceIds = [1, 4]; // Sales, Taxation
@@ -1412,9 +1422,14 @@ canShowClientCount(user: User): boolean {
   // alert(serviceId);
 
   return !(
-    this.noClientCountServiceIds.includes(serviceId) &&
+    // this.noClientCountServiceIds.includes(serviceId) &&
     this.noClientCountDesignationIds.includes(Number(designationId))
   );
 }
-
+get hasWork(): boolean {
+  return !!this.deleteInfo &&
+    (this.deleteInfo.clientCount > 0 ||
+      this.deleteInfo.taskCount > 0 ||
+      this.deleteInfo.userCount > 0);
+}
 }

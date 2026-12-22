@@ -29,9 +29,9 @@
       </div>
     </header>
 
-    @if (clientSummary(); as summary) {
+    @if (displaySummary(); as summary) {
       <section class="summary-grid">
-        <mat-card class="stat-card summary-clients">
+        <mat-card class="stat-card summary-clients" [class.card-muted]="selectedClientId > 0">
           <div class="stat-icon"><mat-icon>apartment</mat-icon></div>
           <div class="stat-content">
             <div class="stat-label">Total Clients</div>
@@ -339,7 +339,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (item of clientSummary()?.outstandingList; track item.clientId) {
+            @for (item of displaySummary()?.outstandingList; track item.clientId) {
               <tr>
                 <td>{{ $index + 1 }}</td>
                 <td>{{ item.societyName }}</td>
@@ -352,7 +352,7 @@
               <td></td>
               <td><strong>Total</strong></td>
               <td class="amount">
-                <strong>{{ clientSummary()?.totalOutstanding | number: '1.2-2' : 'en-IN' }}</strong>
+                <strong>{{ displaySummary()?.totalOutstanding | number: '1.2-2' : 'en-IN' }}</strong>
               </td>
             </tr>
           </tfoot>

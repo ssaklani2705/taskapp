@@ -96,6 +96,9 @@ export class RecurringIndex {
   loginType = '';
   isAdmin: any;
 
+  serviceId = 0;
+  viewAll = false;
+
   ngOnInit(): void {
     this.sessionService.clearOtherSessions(this.filterKey);
     this.isAdmin = sessionStorage.getItem('isAdmin');
@@ -134,6 +137,12 @@ export class RecurringIndex {
     this.loadRecurringClients();
     this.loadTaskCategories();
     this.restoreFilterState();
+    if (isPlatformBrowser(this.platformId)) {
+        this.serviceId = Number(sessionStorage.getItem('serviceId') || 0);
+        const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
+        this.viewAll = this.isAdmin === 'Y' || Number(sub.loginType) === 1; // 1 = CGM & Admin
+    }
+    // alert( this.serviceId )
     this.getRecurringDetails();
   }
 
@@ -193,8 +202,9 @@ export class RecurringIndex {
         this.sortColumn || 'title',
         this.sortDirection,
         this.userId,
-        this.isAdmin,
+        this.viewAll ? 'Y' : 'N',
         this.loginType,
+        this.serviceId ||0,
       )
       .subscribe({
         next: (response: any) => {

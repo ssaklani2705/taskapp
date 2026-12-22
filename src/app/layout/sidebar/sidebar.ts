@@ -52,7 +52,6 @@ export class Sidebar implements OnInit, OnDestroy {
     this.username = sessionStorage.getItem('username') || '';
     this.loginType = sessionStorage.getItem('loginType') || 'other';
 
-    // Load permitted modules
     const storedModules = sessionStorage.getItem('modules');
 
     if (storedModules) {
@@ -64,7 +63,6 @@ export class Sidebar implements OnInit, OnDestroy {
       }
     }
 
-    // Restore selected module
     const storedSelected = sessionStorage.getItem('selectedModuleDetail');
 
     if (storedSelected) {
@@ -114,18 +112,8 @@ export class Sidebar implements OnInit, OnDestroy {
     this.closeSidebar();
   }
 
-  // closeSidebar(): void {
-  //   if (!this.opened) {
-  //     return;
-  //   }
-
-  //   this.opened = false;
-  //   this.openedChange.emit(false);
-  // }
-
   closeSidebar(): void {
     if (isPlatformBrowser(this.platformId) && window.innerWidth > 900) {
-      // Desktop: collapse instead of hiding
       this.opened = false;
       this.openedChange.emit(false);
       return;
@@ -148,14 +136,6 @@ export class Sidebar implements OnInit, OnDestroy {
     this.opened = true;
     this.openedChange.emit(true);
   }
-
-  // toggleSidebar(): void {
-  //   if (this.opened) {
-  //     this.closeSidebar();
-  //   } else {
-  //     this.openSidebar();
-  //   }
-  // }
 
   private getInitialMenu(): MenuItem[] {
     if (this.loginType === 'manager') {
@@ -187,7 +167,6 @@ export class Sidebar implements OnInit, OnDestroy {
       ];
     }
 
-    // OTHER USERS MENU
     return [
       {
         moduleId: -1,
@@ -196,7 +175,6 @@ export class Sidebar implements OnInit, OnDestroy {
         route: '/employee-dashboard',
       },
 
-      // MASTER MENU
       {
         label: 'Masters',
         icon: 'storage',
@@ -265,7 +243,6 @@ export class Sidebar implements OnInit, OnDestroy {
         ],
       },
 
-      // MANAGEMENT MENU
       {
         label: 'Management',
         icon: 'groups',
@@ -287,7 +264,6 @@ export class Sidebar implements OnInit, OnDestroy {
         ],
       },
 
-      // TASK MANAGEMENT MENU
       {
         label: 'Activity',
         icon: 'task_alt',
@@ -317,11 +293,10 @@ export class Sidebar implements OnInit, OnDestroy {
             icon: 'money',
             route: '/reimbursement-index',
           },
-        
+          
         ],
       },
 
-      // TASK REPORTS MENU
       {
         label: 'Reports',
         icon: 'assessment',
@@ -373,7 +348,6 @@ export class Sidebar implements OnInit, OnDestroy {
         ],
       },
 
-      // SYSTEM REPORTS MENU
       {
         label: 'System Reports',
         icon: 'admin_panel_settings',
@@ -473,7 +447,6 @@ export class Sidebar implements OnInit, OnDestroy {
   }
 
   selectMenu(item: MenuItem): void {
-    // Parent menu: toggle it and close every other parent
     if (item.children?.length) {
       const willOpen = !item.expanded;
 
@@ -482,7 +455,6 @@ export class Sidebar implements OnInit, OnDestroy {
       return;
     }
 
-    // Top-level normal item (e.g. Dashboard): close any open parent
     if (this.menuItems.includes(item)) {
       this.collapseAllParents();
     }
@@ -500,7 +472,6 @@ export class Sidebar implements OnInit, OnDestroy {
       this.router.navigate([item.route]);
     }
 
-    // Close sidebar on mobile
     if (isPlatformBrowser(this.platformId) && window.innerWidth <= 900) {
       this.closeSidebar();
     }
@@ -509,14 +480,12 @@ export class Sidebar implements OnInit, OnDestroy {
   private setActiveMenuFromRoute(url: string): void {
     const currentUrl = url.split('?')[0].split('#')[0];
 
-    // Dashboard routes
     if (currentUrl === '/dashboard' || currentUrl === '/employee-dashboard') {
       this.activeMenu = 'Dashboard';
       this.selectedModuleId = null;
       return;
     }
 
-    // Match direct menu routes, including nested report children
     const allItems = this.flattenMenuItems(this.menuItems);
 
     const activeItem = allItems.find((item) => !!item.route && (currentUrl === item.route || currentUrl.startsWith(item.route + '/')));
@@ -527,7 +496,6 @@ export class Sidebar implements OnInit, OnDestroy {
       return;
     }
 
-    // Other CRUD routes
     const moduleRoutes: {
       label: string;
       moduleId: number;
@@ -676,5 +644,33 @@ export class Sidebar implements OnInit, OnDestroy {
       .join('.');
 
     return `${initials}. ${lastName}`;
+  }
+
+  flyoutItem: MenuItem | null = null;
+  flyoutLeft = 0;
+  flyoutTop: number | null = null;
+  flyoutBottom: number | null = null;
+  flyoutMaxHeight = 0;
+
+  openFlyout(item: MenuItem, group: HTMLElement): void {
+    if (this.opened) return;
+
+    const rect = group.getBoundingClientRect();
+    const openUpwards = rect.top > window.innerHeight / 2;
+
+    this.flyoutItem = item;
+    this.flyoutLeft = rect.right;
+    this.flyoutTop = openUpwards ? null : rect.top;
+    this.flyoutBottom = openUpwards ? window.innerHeight - rect.bottom : null;
+    this.flyoutMaxHeight = openUpwards ? rect.bottom - 72 : window.innerHeight - rect.top - 42;
+  }
+
+  closeFlyout(): void {
+    this.flyoutItem = null;
+  }
+
+  selectFlyoutItem(child: MenuItem): void {
+    this.selectMenu(child);
+    this.closeFlyout();
   }
 }
