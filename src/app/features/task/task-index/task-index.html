@@ -413,7 +413,7 @@
                     }
                   </td>
                   <!-- TASK STATUS (frozen) -->
-                  <td data-label="Task Status">
+                  <!-- <td data-label="Task Status">
                     <ng-container *ngIf="task.assignedToName && task.assignedToName !== '0'; else noStatus">
                       @if (canAssignUser(task)) {
                         <button
@@ -432,7 +432,18 @@
                       }
                     </ng-container>
                     <ng-template #noStatus>-</ng-template>
-                  </td>
+                  </td> -->
+                  <td data-label="Task Status">
+  <ng-container *ngIf="task.assignedToName && task.assignedToName !== '0'; else noStatus">
+    <button type="button" class="btn btn-sm change-manager-button"
+      (click)="openChangeManagerModal(task)"
+      [ngClass]="common.getTaskStatusClassNew(task.taskStatus)"
+      [disabled]="!canOpenStatus(task) || canDisableChangeManager(task)">
+      {{ common.getTaskStatusLabel(task.taskStatus) }}
+    </button>
+  </ng-container>
+  <ng-template #noStatus>-</ng-template>
+</td>
 
                   <!-- ACTION (frozen) -->
                   <td data-label="Action">

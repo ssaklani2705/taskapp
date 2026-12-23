@@ -130,38 +130,55 @@
             <div class="text-danger small mt-1" *ngIf="noEmployeeError">{{ noEmployeeError }}</div>
           </div>
 
-          <!-- Start Date -->
+         <!-- Start Date -->
           <div class="col-12 col-md-6 col-xl-4">
             <label class="form-label">Start Date &amp; Time <span class="required">*</span></label>
-            <div class="input-group">
-              <span class="input-group-text" role="button" [owlDateTimeTrigger]="picker1"><i
-                  class="fa fa-calendar"></i></span>
-              <input class="form-control" [owlDateTime]="picker1" [(ngModel)]="task.startDate"
-                (ngModelChange)="onStartDateChange($event)" name="startDate" required placeholder="DD-MM-YYYY HH:mm"
-                autocomplete="off" [min]="today" />
+            <div class="date-field">
+              <input
+                class="form-control"
+                [owlDateTime]="picker1"
+                [(ngModel)]="task.startDate"
+                (ngModelChange)="onStartDateChange($event)"
+                name="startDate"
+                required
+                placeholder="DD-MM-YYYY HH:mm"
+                autocomplete="off"
+                [min]="today"
+              />
+              <button type="button" class="date-trigger" [owlDateTimeTrigger]="picker1" aria-label="Choose start date and time">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+              </button>
               <owl-date-time #picker1 pickerType="both"></owl-date-time>
             </div>
-            <div class="text-danger small mt-1" *ngIf="taskForm?.submitted && !task.startDate">Start Date &amp; Time is
-              required</div>
+            <div class="text-danger small mt-1" *ngIf="taskForm?.submitted && !task.startDate">Start Date &amp; Time is required</div>
             <div class="text-danger small mt-1" *ngIf="holidayError">{{ holidayError }}</div>
           </div>
+
 
           <!-- End Date -->
           <div class="col-12 col-md-6 col-xl-4">
             <label class="form-label">End Date &amp; Time <span class="required">*</span></label>
-            <div class="input-group">
-              <span class="input-group-text" role="button" [owlDateTimeTrigger]="picker2"><i
-                  class="fa fa-calendar"></i></span>
-              <input type="text" class="form-control" [owlDateTime]="picker2" [(ngModel)]="task.endDate"
-                (ngModelChange)="onEndDateChange($event)" name="endDate" required placeholder="DD-MM-YYYY HH:mm"
-                autocomplete="off" [min]="endMinDate" />
+            <div class="date-field">
+              <input
+                type="text"
+                class="form-control"
+                [owlDateTime]="picker2"
+                [(ngModel)]="task.endDate"
+                (ngModelChange)="onEndDateChange($event)"
+                name="endDate"
+                required
+                placeholder="DD-MM-YYYY HH:mm"
+                autocomplete="off"
+                [min]="endMinDate"
+              />
+              <button type="button" class="date-trigger" [owlDateTimeTrigger]="picker2" aria-label="Choose end date and time">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+              </button>
               <owl-date-time #picker2 pickerType="both"></owl-date-time>
             </div>
-            <div class="text-danger small mt-1" *ngIf="taskForm?.submitted && !task.endDate">End Date &amp; Time is
-              required</div>
+            <div class="text-danger small mt-1" *ngIf="taskForm?.submitted && !task.endDate">End Date &amp; Time is required</div>
             <div class="text-danger small mt-1" *ngIf="endDateError">{{ endDateError }}</div>
-            <div class="duration-warning small mt-1" *ngIf="durationExceedsLimit">As this task exceeds 8 hours, kindly
-              adjust the Start Date and End Date manually.</div>
+            <div class="duration-warning small mt-1" *ngIf="durationExceedsLimit">As this task exceeds 8 hours, kindly adjust the Start Date and End Date manually.</div>
           </div>
 
           <!-- Assigned To -->

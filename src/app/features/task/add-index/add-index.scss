@@ -600,3 +600,211 @@ input[type='file'].form-control {
     font-weight: 600;
   }
 }
+
+
+/* ===== Date & time fields ===== */
+.date-field {
+  position: relative;
+
+
+  > .form-control {
+    padding-right: 48px;
+  }
+
+
+  .date-trigger {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    width: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-left: 1px solid var(--border);
+    background: var(--table-header);
+    color: var(--navy);
+    font-size: 15px;
+    cursor: pointer;
+
+
+    &:hover {
+      background: #e2edf4;
+    }
+
+
+    &:focus-visible {
+      outline: 2px solid var(--primary-blue);
+      outline-offset: -2px;
+    }
+  }
+}
+
+
+/* ===== Picker popup (owl-date-time) ===== */
+::ng-deep .owl-dt-popup {
+  .owl-dt-container {
+    background: #fff;
+    border: 1px solid #bccbda;
+    border-radius: 2px;
+    box-shadow: 0 6px 18px rgba(27, 59, 99, 0.16);
+    font-family: 'Open Sans', sans-serif;
+    color: #193b63;
+  }
+
+
+  /* month / year bar */
+  .owl-dt-calendar-control {
+    background: #1b3b63;
+    color: #fff;
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+    padding: 0 0.5em;
+
+
+    .owl-dt-control-button {
+      color: #fff;
+      font-weight: 600;
+    }
+
+
+    .owl-dt-control-button:hover .owl-dt-control-button-content {
+      background: #244c7b;
+    }
+  }
+
+
+  .owl-dt-control-button-content {
+    border-radius: 2px;
+  }
+
+
+  .owl-dt-calendar-header th {
+    color: #416789;
+    font-weight: 700;
+  }
+
+
+  /* days, months, years */
+  .owl-dt-calendar-cell-content {
+    border-radius: 2px;
+    color: #193b63;
+  }
+
+
+  .owl-dt-calendar-cell-out {
+    color: #a7b4c2;
+  }
+
+
+  .owl-dt-calendar-cell:not(.owl-dt-calendar-cell-disabled):hover > .owl-dt-calendar-cell-content:not(.owl-dt-calendar-cell-selected) {
+    background: #eef4f9;
+  }
+
+
+  .owl-dt-calendar-cell-today:not(.owl-dt-calendar-cell-selected) {
+    border-color: #3378a9;
+  }
+
+
+  .owl-dt-calendar-cell-selected {
+    background: #3378a9;
+    color: #fff;
+    box-shadow: none;
+  }
+
+
+  .owl-dt-calendar-cell-disabled > .owl-dt-calendar-cell-content {
+    color: #b8c1cc;
+  }
+
+
+  /* time */
+  .owl-dt-timer {
+    border-top: 1px solid #dce4ec;
+  }
+
+
+  .owl-dt-timer-input {
+    border: 1px solid #bccbda;
+    border-radius: 2px;
+    color: #193b63;
+
+
+    &:focus {
+      border-color: #3378a9;
+    }
+  }
+
+
+  /* Set / Cancel */
+  .owl-dt-container-buttons {
+    border-top: 1px solid #dce4ec;
+    color: #1b3b63;
+    font-weight: 600;
+
+
+    .owl-dt-container-control-button:hover .owl-dt-control-button-content {
+      background: #eef4f9;
+    }
+
+
+    .owl-dt-container-control-button:last-child {
+      background: #1b3b63;
+      color: #fff;
+    }
+
+
+    .owl-dt-container-control-button:last-child:hover .owl-dt-control-button-content {
+      background: #244c7b;
+    }
+  }
+}
+
+
+/* ===== Compact time section ===== */
+::ng-deep .owl-dt-popup {
+  .owl-dt-timer {
+    height: auto;
+    padding: 4px 0;
+  }
+
+
+  .owl-dt-timer-box {
+    width: 64px;
+    height: auto;
+
+
+    .owl-dt-control-button {
+      width: 24px;
+      height: 22px;
+      padding: 0;
+      font-size: 13px;
+    }
+  }
+
+
+  .owl-dt-timer-content {
+    flex: 0 0 auto;
+    margin: 2px 0;
+  }
+
+
+  .owl-dt-timer-input {
+    width: 36px;
+    height: 30px;
+    padding: 0;
+    font-size: 14px;
+    text-align: center;
+  }
+
+
+  /* smaller colon dots */
+  .owl-dt-timer-divider::before,
+  .owl-dt-timer-divider::after {
+    width: 4px;
+    height: 4px;
+  }
+}
