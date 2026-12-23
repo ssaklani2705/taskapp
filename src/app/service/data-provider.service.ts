@@ -372,18 +372,18 @@ export class DataProviderService {
   }
 
   //Task Category
-getTaskCategoryDetails(page: any, size: any, statusIndex: any, search: any, serviceId: any, userType: number = 0): Observable<any> {
-  return this.http.get(
-    `${environment.apiBaseUrl}admin/taskcategory/getTaskCategoryDetails` +
-      `?page=${page}` +
-      `&size=${size}` +
-      `&statusIndex=${statusIndex}` +
-      `&search=${encodeURIComponent(search || '')}` +
-      // `&departmentId=${departmentId || 0}` +
-      `&serviceId=${serviceId || 0}` +
-      `&userType=${userType || 0}`,
-  );
-}
+  getTaskCategoryDetails(page: any, size: any, statusIndex: any, search: any, serviceId: any, userType: number = 0): Observable<any> {
+    return this.http.get(
+      `${environment.apiBaseUrl}admin/taskcategory/getTaskCategoryDetails` +
+        `?page=${page}` +
+        `&size=${size}` +
+        `&statusIndex=${statusIndex}` +
+        `&search=${encodeURIComponent(search || '')}` +
+        // `&departmentId=${departmentId || 0}` +
+        `&serviceId=${serviceId || 0}` +
+        `&userType=${userType || 0}`,
+    );
+  }
 
   getTaskCategoryById(taskcategoryId: number): Observable<any> {
     return this.http.get(`${environment.apiBaseUrl}admin/taskcategory/${taskcategoryId}`);
@@ -757,7 +757,7 @@ getTaskCategoryDetails(page: any, size: any, statusIndex: any, search: any, serv
     return this.http.post(`${environment.apiBaseUrl}admin/task/update_task_status`, formData);
   }
 
-  getRecurringClients(userId: number, isAdmin: string, loginType: string, isHod: any,recurringGst: any) {
+  getRecurringClients(userId: number, isAdmin: string, loginType: string, isHod: any, recurringGst: any) {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/getRecurringClients`, {
       params: {
         userId: userId,
@@ -860,7 +860,7 @@ getTaskCategoryDetails(page: any, size: any, statusIndex: any, search: any, serv
   //   });
   // }
 
-   getActiveTaskCategoriesForRecurring(userId: any, isAdmin: any, loginType: any, isHod: any, clientId: any, recurringGst: boolean = false) {
+  getActiveTaskCategoriesForRecurring(userId: any, isAdmin: any, loginType: any, isHod: any, clientId: any, recurringGst: boolean = false) {
     const params: any = {
       userId: userId,
       isAdmin: isAdmin || 'N',
@@ -1323,51 +1323,47 @@ getTaskCategoryDetails(page: any, size: any, statusIndex: any, search: any, serv
   //   return this.http.get<any>(`${environment.apiBaseUrl}admin/task/rating-summary`, { params });
   // }
 
-getTaskRatingSummary(
-  fromDate?: string | null,
-  toDate?: string | null,
-  username?: string | null,
-  departmentIds: number[] = [],
-  page: number = 0,
-  size: number = 10,
-  addedByIds: number[] | null = null,
-  includeTeam: boolean = false
-): Observable<any> {
+  getTaskRatingSummary(
+    fromDate?: string | null,
+    toDate?: string | null,
+    username?: string | null,
+    departmentIds: number[] = [],
+    page: number = 0,
+    size: number = 10,
+    addedByIds: number[] | null = null,
+    includeTeam: boolean = false,
+  ): Observable<any> {
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString())
+      .set('userId', (Number(sessionStorage.getItem('userId')) || 0).toString())
+      .set('loginLevel', this.getLoginType().toString())
+      .set('includeTeam', includeTeam.toString());
 
-  let params = new HttpParams()
-    .set('page', page.toString())
-    .set('size', size.toString())
-    .set('userId', (Number(sessionStorage.getItem('userId')) || 0).toString())
-    .set('loginLevel', this.getLoginType().toString())
-    .set('includeTeam', includeTeam.toString());
+    if (fromDate) {
+      params = params.set('fromDate', fromDate);
+    }
 
-  if (fromDate) {
-    params = params.set('fromDate', fromDate);
-  }
+    if (toDate) {
+      params = params.set('toDate', toDate);
+    }
 
-  if (toDate) {
-    params = params.set('toDate', toDate);
-  }
+    if (username?.trim()) {
+      params = params.set('username', username.trim());
+    }
 
-  if (username?.trim()) {
-    params = params.set('username', username.trim());
-  }
-
-  departmentIds.forEach((id) => {
-    params = params.append('departmentIds', id.toString());
-  });
-
-  if (addedByIds !== null) {
-    addedByIds.forEach((id) => {
-      params = params.append('addedByIds', id.toString());
+    departmentIds.forEach((id) => {
+      params = params.append('departmentIds', id.toString());
     });
-  }
 
-  return this.http.get<any>(
-    `${environment.apiBaseUrl}admin/task/rating-summary`,
-    { params }
-  );
-}
+    if (addedByIds !== null) {
+      addedByIds.forEach((id) => {
+        params = params.append('addedByIds', id.toString());
+      });
+    }
+
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/task/rating-summary`, { params });
+  }
 
   getRatingReportDepartments(username?: string | null): Observable<any[]> {
     let params = new HttpParams();
@@ -1403,7 +1399,7 @@ getTaskRatingSummary(
   //   return this.http.get<any>(`${environment.apiBaseUrl}admin/task_reassign/report`, { params });
   // }
 
-    getTaskReassignReport(
+  getTaskReassignReport(
     page: number,
     size: number,
     search: string,
@@ -1413,6 +1409,7 @@ getTaskRatingSummary(
     clientId: number,
     userId: number,
     departmentIds: string,
+    userIds: string = '',
   ): Observable<any> {
     let params = new HttpParams()
       .set('page', page)
@@ -1427,6 +1424,7 @@ getTaskRatingSummary(
 
     if (fromDate) params = params.set('fromDate', fromDate);
     if (toDate) params = params.set('toDate', toDate);
+    if (userIds) params = params.set('userIds', userIds);
 
     return this.http.get<any>(`${environment.apiBaseUrl}admin/task_reassign/report`, { params });
   }
@@ -1511,7 +1509,9 @@ getTaskRatingSummary(
   //   return this.http.get<any>(`${environment.apiBaseUrl}admin/task_reassign/old-user-task-count`, { params });
   // }
 
-    getOldUserTaskCount(page: number, size: number, fromDate?: string, toDate?: string, search?: string, departmentIds?: number[]) {
+  getOldUserTaskCount(page: number, size: number, fromDate?: string, toDate?: string, search?: string, departmentIds?: number[], userIds: string = '') {
+    // NEW: Director / TL / Executive selection
+
     let params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString())
@@ -1533,6 +1533,8 @@ getTaskRatingSummary(
     if (departmentIds && departmentIds.length > 0) {
       params = params.set('departmentIds', departmentIds.join(','));
     }
+
+    if (userIds) params = params.set('userIds', userIds); // NEW
 
     return this.http.get<any>(`${environment.apiBaseUrl}admin/task_reassign/old-user-task-count`, { params });
   }
@@ -1596,15 +1598,11 @@ getTaskRatingSummary(
     return this.http.get<any[]>(`${environment.apiBaseUrl}admin/reopen-report/reopened-by-users`);
   }
 
-    getReopenCountByAssignedUser(page: number, size: number, search: string, fromDate: string, toDate: string, departmentIds: number[]) {
+  getReopenCountByAssignedUser(page: number, size: number, search: string, fromDate: string, toDate: string, departmentIds: number[]) {
     const userId = Number(sessionStorage.getItem('userId')) || 0;
     const loginLevel = this.getLoginType();
 
-    let params = new HttpParams()
-      .set('page', page.toString())
-      .set('size', size.toString())
-      .set('userId', userId.toString())
-      .set('loginLevel', loginLevel.toString());
+    let params = new HttpParams().set('page', page.toString()).set('size', size.toString()).set('userId', userId.toString()).set('loginLevel', loginLevel.toString());
 
     if (search?.trim()) {
       params = params.set('search', search.trim());
@@ -1657,8 +1655,6 @@ getTaskRatingSummary(
 
   //   return this.http.get<any>(`${environment.apiBaseUrl}admin/reopen-report/assigned-user-count`, { params });
   // }
-
-  
 
   getActiveRoles(): Observable<RoleResponse[]> {
     return this.http.get<RoleResponse[]>(`${environment.apiBaseUrl}admin/role/active`);
@@ -1863,14 +1859,7 @@ getTaskRatingSummary(
     return this.http.get<any>(`${environment.apiBaseUrl}admin/user-client-counts`, { params });
   }
 
-    getReopenReport(
-    page: number,
-    size: number,
-    search?: string,
-    fromDate?: string,
-    toDate?: string,
-    reopenById?: number | null,
-  ) {
+  getReopenReport(page: number, size: number, search?: string, fromDate?: string, toDate?: string, reopenById?: number | null) {
     let params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString())
@@ -1935,59 +1924,54 @@ getTaskRatingSummary(
 
   //new
   getUserDeleteInfo(userId: number) {
-  return this.http.get<any>(`${environment.apiBaseUrl}admin/getInfo/${userId}`);
-}
-
-
-
-deleteUserWithReassign(userId: number, deletedBy: number, newUserId: number | null) {
-  let params = new HttpParams().set('deletedBy', deletedBy);
-  if (newUserId) {
-    params = params.set('newUserId', newUserId);
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/getInfo/${userId}`);
   }
-  return this.http.post<any>(`${environment.apiBaseUrl}admin/${userId}`, null, { params });
-}
 
-changesCategoryIdgetUserFilterDataForReassign(
-  userId: number,
-  loginType: string,
-  clientId: number,
-  categoryId: number,
-  systemFlag: number,
-  startDate: string | null,
-  endDate: string | null,
-  userType: number | undefined,
-  assignedTo: number,
-): Observable<any> {
-  return this.http.get<any>(`${environment.apiBaseUrl}admin/task/reassignUserFilterData`, {
-    params: {
-      userId: userId.toString(),
-      loginType: loginType.toString(),
-      clientId: clientId ?? '',
-      categoryId: categoryId ?? '',
-      systemFlag: (systemFlag ?? 0).toString(),
-      startDate: startDate?.toString() || '',
-      endDate: endDate?.toString() || '',
-      userType: userType ?? '',
-      assignedTo: assignedTo.toString(),
-    },
-  });
-}
+  deleteUserWithReassign(userId: number, deletedBy: number, newUserId: number | null) {
+    let params = new HttpParams().set('deletedBy', deletedBy);
+    if (newUserId) {
+      params = params.set('newUserId', newUserId);
+    }
+    return this.http.post<any>(`${environment.apiBaseUrl}admin/${userId}`, null, { params });
+  }
 
-getRecurringClientsForIndex(userId: number, isAdmin: string): Observable<any> {
-  return this.http.get<any>(`${environment.apiBaseUrl}admin/getRecurringClientsForIndex`, {
-    params: {
-      userId: userId.toString(),
-      isAdmin: isAdmin ?? 'N',
-    },
-  });
-}
+  changesCategoryIdgetUserFilterDataForReassign(
+    userId: number,
+    loginType: string,
+    clientId: number,
+    categoryId: number,
+    systemFlag: number,
+    startDate: string | null,
+    endDate: string | null,
+    userType: number | undefined,
+    assignedTo: number,
+  ): Observable<any> {
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/task/reassignUserFilterData`, {
+      params: {
+        userId: userId.toString(),
+        loginType: loginType.toString(),
+        clientId: clientId ?? '',
+        categoryId: categoryId ?? '',
+        systemFlag: (systemFlag ?? 0).toString(),
+        startDate: startDate?.toString() || '',
+        endDate: endDate?.toString() || '',
+        userType: userType ?? '',
+        assignedTo: assignedTo.toString(),
+      },
+    });
+  }
 
-getExecutive(clientId: number, serviceId: number): Observable<ExecutiveResponse> {
-  const body: ExecutiveRequest = { clientId, serviceId };
-  return this.http.post<ExecutiveResponse>(
-    `${environment.apiBaseUrl}admin/task/executive`,
-    body
-  );
-}
+  getRecurringClientsForIndex(userId: number, isAdmin: string): Observable<any> {
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/getRecurringClientsForIndex`, {
+      params: {
+        userId: userId.toString(),
+        isAdmin: isAdmin ?? 'N',
+      },
+    });
+  }
+
+  getExecutive(clientId: number, serviceId: number): Observable<ExecutiveResponse> {
+    const body: ExecutiveRequest = { clientId, serviceId };
+    return this.http.post<ExecutiveResponse>(`${environment.apiBaseUrl}admin/task/executive`, body);
+  }
 }

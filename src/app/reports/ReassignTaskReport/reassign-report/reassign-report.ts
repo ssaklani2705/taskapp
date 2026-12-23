@@ -29,6 +29,11 @@ interface ReassignRow {
   newUser: string;
   assignedBy: string;
 }
+interface NamedUser {
+  userId: number;
+  name: string;
+}
+
 @Component({
   selector: 'app-reassign-report',
   imports: [CommonModule, FormsModule, RouterModule, MatCardModule, MatIconModule, MatDividerModule, MatDatepickerModule, MatNativeDateModule, MatFormFieldModule, MatInputModule],
@@ -91,6 +96,28 @@ export class ReassignReport implements OnInit {
   showTaskCategoryDropdown = false;
   categorySearchText = '';
 
+  // ===================== DIRECTOR / TL / EXECUTIVE =====================
+
+  loginTypenew = 4;
+  selDirector = -1;
+  selTl = -1;
+  selExec = -1;
+
+  private dids: number[] = [];
+  private tlids: number[] = [];
+  private eids: number[] = [];
+  private teamIds: number[] = [];
+
+  private usersById = new Map<number, NamedUser>();
+  private childrenOf = new Map<number, number[]>();
+
+  directorUsers: NamedUser[] = [];
+  tlUsers: NamedUser[] = [];
+  execUsers: NamedUser[] = [];
+
+  openDropdown: 'director' | 'tl' | 'exec' | null = null;
+  dropdownSearch = '';
+
   constructor(
     private dataprovider: DataProviderService,
     private datePipe: DatePipe,
@@ -106,6 +133,7 @@ export class ReassignReport implements OnInit {
 
     if (isPlatformBrowser(this.platformId)) {
       // this.userId = Number(sessionStorage.getItem('userId')) || 0;
+      this.loadHierarchyFromSession();
 
       const storedModules = sessionStorage.getItem('selectedModuleDetail');
       if (storedModules) {
@@ -135,9 +163,12 @@ export class ReassignReport implements OnInit {
       this.selectedUserId = s.userId ?? 0;
       this.fromDate = s.fromDate ? new Date(s.fromDate) : null;
       this.toDate = s.toDate ? new Date(s.toDate) : null;
+      this.selDirector = Number(s.directorId ?? -1);
+      this.selTl = Number(s.tlId ?? -1);
+      this.selExec = Number(s.execId ?? -1);
     }
     this.loadTaskCategories();
-    this.getReassignReport();
+    this.loadTeamTree(); // loads the report once the tree is ready
     this.loadActiveUsers();
     this.loadActiveClients();
   }
@@ -153,6 +184,9 @@ export class ReassignReport implements OnInit {
       userId: this.selectedUserId,
       fromDate: this.fromDate,
       toDate: this.toDate,
+      directorId: this.selDirector,
+      tlId: this.selTl,
+      execId: this.selExec,
     });
   }
 
@@ -171,6 +205,7 @@ export class ReassignReport implements OnInit {
         this.selectedClientId || 0,
         this.selectedUserId || 0,
         this.selectedDepartmentIds.join(','),
+        this.buildScopeIds(),
       )
       .subscribe({
         next: (response) => {
@@ -453,6 +488,13 @@ export class ReassignReport implements OnInit {
 
     this.financeType = -1;
 
+    // Director / TL / Executive
+    this.selDirector = -1;
+    this.selTl = -1;
+    this.selExec = -1;
+    this.closeHierarchyDropdown();
+    this.refreshDropdowns();
+
     // paging
     this.currentPage = 1;
     this.page = 0;
@@ -494,7 +536,18 @@ export class ReassignReport implements OnInit {
     const to = this.toDate ? (this.datePipe.transform(this.toDate, 'yyyy-MM-dd') ?? '') : '';
 
     this.dataprovider
-      .getTaskReassignReport(0, totalRecords, this.search, from, to, Number(this.selectedTaskCategory) || 0, this.selectedClientId || 0, this.selectedUserId || 0, this.selectedDepartmentIds.join(','))
+      .getTaskReassignReport(
+        0,
+        totalRecords,
+        this.search,
+        from,
+        to,
+        Number(this.selectedTaskCategory) || 0,
+        this.selectedClientId || 0,
+        this.selectedUserId || 0,
+        this.selectedDepartmentIds.join(','),
+        this.buildScopeIds(),
+      )
       .subscribe({
         next: (response: any) => {
           this.isExporting = false;
@@ -618,6 +671,9 @@ export class ReassignReport implements OnInit {
     if (!target.closest('.status-dropdown')) {
       this.showDepartmentDropdown = false;
     }
+    if (!target.closest('.hierarchy-dropdown')) {
+      this.closeHierarchyDropdown();
+    }
   }
   departments: { departmentId: number; name: string }[] = [];
   selectedDepartmentIds: number[] = [];
@@ -730,5 +786,231 @@ export class ReassignReport implements OnInit {
 
       return 0;
     });
+  }
+
+  // ===================== DIRECTOR / TL / EXECUTIVE METHODS =====================
+
+  get showDirector(): boolean {
+    return this.loginTypenew === 1;
+  }
+
+  get showTl(): boolean {
+    return this.loginTypenew === 1 || this.loginTypenew === 2;
+  }
+
+  get showExec(): boolean {
+    return this.loginTypenew === 1 || this.loginTypenew === 2 || this.loginTypenew === 3;
+  }
+
+  private loadHierarchyFromSession(): void {
+    let sub: any = {};
+
+    try {
+      sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
+    } catch (error) {
+      console.error('Invalid subordinates:', error);
+    }
+
+    this.loginTypenew = Number(sub.loginType ?? 4);
+
+    if (sessionStorage.getItem('isAdmin') === 'Y') {
+      this.loginTypenew = 1;
+    }
+
+    if (this.loginTypenew < 1 || this.loginTypenew > 4) {
+      this.loginTypenew = 4;
+    }
+
+    this.dids = (sub.dids || []).map(Number);
+    this.tlids = (sub.tlids || []).map(Number);
+    this.eids = (sub.eids || []).map(Number);
+    this.teamIds = [...new Set([...this.dids, ...this.tlids, ...this.eids])];
+  }
+
+  private loadTeamTree(): void {
+    if (!this.teamIds.length) {
+      this.refreshDropdowns();
+      this.getReassignReport();
+      return;
+    }
+
+    this.dataprovider.getReimbursementTeamTree(this.teamIds).subscribe({
+      next: (res: any) => {
+        const rows: any[] = Array.isArray(res?.data) ? res.data : [];
+
+        this.usersById.clear();
+        this.childrenOf.clear();
+
+        rows.forEach((u: any) => {
+          if (u?.userId == null) {
+            return;
+          }
+
+          const id = Number(u.userId);
+
+          this.usersById.set(id, {
+            userId: id,
+            name: (u.name || '').trim() || `User ${id}`,
+          });
+
+          if (u.reportingId != null) {
+            const parent = Number(u.reportingId);
+            const children = this.childrenOf.get(parent) || [];
+
+            children.push(id);
+            this.childrenOf.set(parent, children);
+          }
+        });
+
+        this.refreshDropdowns();
+        this.getReassignReport();
+      },
+      error: (error: any) => {
+        console.error('Failed to load reassign report team tree:', error);
+        this.refreshDropdowns();
+        this.getReassignReport();
+      },
+    });
+  }
+
+  private descendants(rootId: number): Set<number> {
+    const result = new Set<number>();
+    let currentLevel = [rootId];
+
+    while (currentLevel.length > 0) {
+      const nextLevel: number[] = [];
+
+      for (const id of currentLevel) {
+        for (const childId of this.childrenOf.get(id) || []) {
+          if (!result.has(childId)) {
+            result.add(childId);
+            nextLevel.push(childId);
+          }
+        }
+      }
+
+      currentLevel = nextLevel;
+    }
+
+    return result;
+  }
+
+  private toUsers(ids: number[]): NamedUser[] {
+    return ids
+      .map((id) => this.usersById.get(Number(id)))
+      .filter((u): u is NamedUser => !!u)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  private refreshDropdowns(): void {
+    this.directorUsers = this.toUsers(this.dids);
+
+    if (this.loginTypenew === 1) {
+      let tlIds = this.tlids;
+
+      if (this.selDirector > 0) {
+        const underDirector = this.descendants(this.selDirector);
+        tlIds = this.tlids.filter((id) => underDirector.has(id));
+      }
+
+      this.tlUsers = this.toUsers(tlIds);
+    } else if (this.loginTypenew === 2) {
+      this.tlUsers = this.toUsers(this.tlids);
+    } else {
+      this.tlUsers = [];
+    }
+
+    let executiveIds = this.eids;
+
+    if (this.selTl > 0) {
+      const underTl = this.descendants(this.selTl);
+      executiveIds = this.eids.filter((id) => underTl.has(id));
+    } else if (this.loginTypenew === 1 && this.selDirector > 0) {
+      const underDirector = this.descendants(this.selDirector);
+      executiveIds = this.eids.filter((id) => underDirector.has(id));
+    }
+
+    this.execUsers = this.showExec ? this.toUsers(executiveIds) : [];
+  }
+
+  selectDirector(userId: number): void {
+    this.closeHierarchyDropdown();
+
+    if (userId !== this.selDirector) {
+      this.selDirector = userId;
+      this.selTl = -1;
+      this.selExec = -1;
+
+      this.refreshDropdowns();
+      this.onSearch();
+    }
+  }
+
+  selectTl(userId: number): void {
+    this.closeHierarchyDropdown();
+
+    if (userId !== this.selTl) {
+      this.selTl = userId;
+      this.selExec = -1;
+
+      this.refreshDropdowns();
+      this.onSearch();
+    }
+  }
+
+  selectExec(userId: number): void {
+    this.closeHierarchyDropdown();
+
+    if (userId !== this.selExec) {
+      this.selExec = userId;
+      this.onSearch();
+    }
+  }
+
+  // Selected Director / TL / Executive as "1,2,3"; empty string = no selection
+  private buildScopeIds(): string {
+    if (this.showExec && this.selExec > 0) {
+      return String(this.selExec);
+    }
+
+    const rootId = this.showTl && this.selTl > 0 ? this.selTl : this.showDirector && this.selDirector > 0 ? this.selDirector : 0;
+
+    return rootId ? [...new Set([rootId, ...this.descendants(rootId)])].join(',') : '';
+  }
+
+  @HostListener('document:keydown.escape')
+  closeHierarchyDropdown(): void {
+    this.openDropdown = null;
+    this.dropdownSearch = '';
+  }
+
+  filterHierarchyUsers(users: NamedUser[]): NamedUser[] {
+    if (!this.dropdownSearch?.trim()) {
+      return users;
+    }
+
+    const search = this.dropdownSearch.trim().toLowerCase();
+
+    return users.filter((u) => u.name?.toLowerCase().includes(search));
+  }
+
+  toggleHierarchyDropdown(type: 'director' | 'tl' | 'exec'): void {
+    if (this.openDropdown === type) {
+      this.openDropdown = null;
+      this.dropdownSearch = '';
+    } else {
+      this.openDropdown = type;
+      this.dropdownSearch = '';
+    }
+  }
+
+  selectedHierarchyName(users: NamedUser[], selectedId: number, defaultLabel: string): string {
+    if (selectedId === -1) {
+      return defaultLabel;
+    }
+
+    const selectedUser = users.find((u) => Number(u.userId) === Number(selectedId));
+
+    return selectedUser?.name ?? defaultLabel;
   }
 }

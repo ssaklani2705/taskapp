@@ -36,6 +36,11 @@ interface Department {
   name: string;
 }
 
+interface NamedUser {
+  userId: number;
+  name: string;
+}
+
 @Component({
   selector: 'app-reassign-summary-report',
   imports: [CommonModule, FormsModule, RouterModule, MatCardModule, MatIconModule, MatDividerModule, MatDatepickerModule, MatNativeDateModule, MatFormFieldModule, MatInputModule],
@@ -99,6 +104,28 @@ export class ReassignSummaryReport implements OnInit {
   exportExcel = 'N';
   moduleName = '';
 
+  // ===================== DIRECTOR / TL / EXECUTIVE =====================
+
+  loginTypenew = 4;
+  selDirector = -1;
+  selTl = -1;
+  selExec = -1;
+
+  private dids: number[] = [];
+  private tlids: number[] = [];
+  private eids: number[] = [];
+  private teamIds: number[] = [];
+
+  private usersById = new Map<number, NamedUser>();
+  private childrenOf = new Map<number, number[]>();
+
+  directorUsers: NamedUser[] = [];
+  tlUsers: NamedUser[] = [];
+  execUsers: NamedUser[] = [];
+
+  openDropdown: 'director' | 'tl' | 'exec' | null = null;
+  dropdownSearch = '';
+
   constructor(
     private dataprovider: DataProviderService,
     private datePipe: DatePipe,
@@ -111,6 +138,8 @@ export class ReassignSummaryReport implements OnInit {
     const s = this.sessionService.getItem(this.filterKey);
 
     if (isPlatformBrowser(this.platformId)) {
+      this.loadHierarchyFromSession();
+
       const storedModules = sessionStorage.getItem('selectedModuleDetail');
       if (storedModules) {
         try {
@@ -139,9 +168,12 @@ export class ReassignSummaryReport implements OnInit {
       this.selectedDepartmentIds = s.departmentIds ?? [];
       this.fromDate = s.fromDate ? new Date(s.fromDate) : null;
       this.toDate = s.toDate ? new Date(s.toDate) : null;
+      this.selDirector = Number(s.directorId ?? -1);
+      this.selTl = Number(s.tlId ?? -1);
+      this.selExec = Number(s.execId ?? -1);
     }
 
-    this.getReassignSummaryReport();
+    this.loadTeamTree(); // loads the report once the tree is ready
     this.loadActiveUsers();
     this.loadDepartments();
   }
@@ -151,7 +183,7 @@ export class ReassignSummaryReport implements OnInit {
 
     const formattedToDate = this.toDate ? (this.datePipe.transform(this.toDate, 'yyyy-MM-dd') ?? undefined) : undefined;
 
-    this.dataprovider.getOldUserTaskCount(this.page, this.size, formattedFromDate, formattedToDate, this.searchQuery.trim(), this.selectedDepartmentIds).subscribe({
+    this.dataprovider.getOldUserTaskCount(this.page, this.size, formattedFromDate, formattedToDate, this.searchQuery.trim(), this.selectedDepartmentIds, this.buildScopeIds()).subscribe({
       next: (response) => {
         this.apiResponse = response;
         this.rows = response?.content ?? [];
@@ -313,6 +345,9 @@ export class ReassignSummaryReport implements OnInit {
       departmentIds: this.selectedDepartmentIds,
       fromDate: this.fromDate,
       toDate: this.toDate,
+      directorId: this.selDirector,
+      tlId: this.selTl,
+      execId: this.selExec,
     });
   }
 
@@ -407,6 +442,12 @@ export class ReassignSummaryReport implements OnInit {
     this.userSearchText = '';
     this.showUserDropdown = false;
 
+    this.selDirector = -1;
+    this.selTl = -1;
+    this.selExec = -1;
+    this.closeHierarchyDropdown();
+    this.refreshDropdowns();
+
     this.saveFilterState();
     this.getReassignSummaryReport();
   }
@@ -457,8 +498,9 @@ export class ReassignSummaryReport implements OnInit {
 
     const username = this.searchQuery.trim();
     const departmentIds = [...this.selectedDepartmentIds];
+    const userIds = this.buildScopeIds();
 
-    this.dataprovider.getOldUserTaskCount(0, this.size, fromDate, toDate, username, departmentIds).subscribe({
+    this.dataprovider.getOldUserTaskCount(0, this.size, fromDate, toDate, username, departmentIds, userIds).subscribe({
       next: (response: any) => {
         const firstPageData: ReassignRow[] = response?.content ?? [];
         const totalPages = response?.totalPages ?? 1;
@@ -471,7 +513,7 @@ export class ReassignSummaryReport implements OnInit {
         const requests: Observable<any>[] = [];
 
         for (let pageIndex = 1; pageIndex < totalPages; pageIndex++) {
-          requests.push(this.dataprovider.getOldUserTaskCount(pageIndex, this.size, fromDate, toDate, username, departmentIds));
+          requests.push(this.dataprovider.getOldUserTaskCount(pageIndex, this.size, fromDate, toDate, username, departmentIds, userIds));
         }
 
         forkJoin(requests).subscribe({
@@ -551,6 +593,9 @@ export class ReassignSummaryReport implements OnInit {
     if (!target.closest('.department-dropdown')) {
       this.showDepartmentDropdown = false;
     }
+    if (!target.closest('.hierarchy-dropdown')) {
+      this.closeHierarchyDropdown();
+    }
   }
 
   sortColumn: string = '';
@@ -610,5 +655,231 @@ export class ReassignSummaryReport implements OnInit {
 
       return 0;
     });
+  }
+
+  // ===================== DIRECTOR / TL / EXECUTIVE METHODS =====================
+
+  get showDirector(): boolean {
+    return this.loginTypenew === 1;
+  }
+
+  get showTl(): boolean {
+    return this.loginTypenew === 1 || this.loginTypenew === 2;
+  }
+
+  get showExec(): boolean {
+    return this.loginTypenew === 1 || this.loginTypenew === 2 || this.loginTypenew === 3;
+  }
+
+  private loadHierarchyFromSession(): void {
+    let sub: any = {};
+
+    try {
+      sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
+    } catch (error) {
+      console.error('Invalid subordinates:', error);
+    }
+
+    this.loginTypenew = Number(sub.loginType ?? 4);
+
+    if (sessionStorage.getItem('isAdmin') === 'Y') {
+      this.loginTypenew = 1;
+    }
+
+    if (this.loginTypenew < 1 || this.loginTypenew > 4) {
+      this.loginTypenew = 4;
+    }
+
+    this.dids = (sub.dids || []).map(Number);
+    this.tlids = (sub.tlids || []).map(Number);
+    this.eids = (sub.eids || []).map(Number);
+    this.teamIds = [...new Set([...this.dids, ...this.tlids, ...this.eids])];
+  }
+
+  private loadTeamTree(): void {
+    if (!this.teamIds.length) {
+      this.refreshDropdowns();
+      this.getReassignSummaryReport();
+      return;
+    }
+
+    this.dataprovider.getReimbursementTeamTree(this.teamIds).subscribe({
+      next: (res: any) => {
+        const rows: any[] = Array.isArray(res?.data) ? res.data : [];
+
+        this.usersById.clear();
+        this.childrenOf.clear();
+
+        rows.forEach((u: any) => {
+          if (u?.userId == null) {
+            return;
+          }
+
+          const id = Number(u.userId);
+
+          this.usersById.set(id, {
+            userId: id,
+            name: (u.name || '').trim() || `User ${id}`,
+          });
+
+          if (u.reportingId != null) {
+            const parent = Number(u.reportingId);
+            const children = this.childrenOf.get(parent) || [];
+
+            children.push(id);
+            this.childrenOf.set(parent, children);
+          }
+        });
+
+        this.refreshDropdowns();
+        this.getReassignSummaryReport();
+      },
+      error: (error: any) => {
+        console.error('Failed to load reassign summary team tree:', error);
+        this.refreshDropdowns();
+        this.getReassignSummaryReport();
+      },
+    });
+  }
+
+  private descendants(rootId: number): Set<number> {
+    const result = new Set<number>();
+    let currentLevel = [rootId];
+
+    while (currentLevel.length > 0) {
+      const nextLevel: number[] = [];
+
+      for (const id of currentLevel) {
+        for (const childId of this.childrenOf.get(id) || []) {
+          if (!result.has(childId)) {
+            result.add(childId);
+            nextLevel.push(childId);
+          }
+        }
+      }
+
+      currentLevel = nextLevel;
+    }
+
+    return result;
+  }
+
+  private toUsers(ids: number[]): NamedUser[] {
+    return ids
+      .map((id) => this.usersById.get(Number(id)))
+      .filter((u): u is NamedUser => !!u)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  private refreshDropdowns(): void {
+    this.directorUsers = this.toUsers(this.dids);
+
+    if (this.loginTypenew === 1) {
+      let tlIds = this.tlids;
+
+      if (this.selDirector > 0) {
+        const underDirector = this.descendants(this.selDirector);
+        tlIds = this.tlids.filter((id) => underDirector.has(id));
+      }
+
+      this.tlUsers = this.toUsers(tlIds);
+    } else if (this.loginTypenew === 2) {
+      this.tlUsers = this.toUsers(this.tlids);
+    } else {
+      this.tlUsers = [];
+    }
+
+    let executiveIds = this.eids;
+
+    if (this.selTl > 0) {
+      const underTl = this.descendants(this.selTl);
+      executiveIds = this.eids.filter((id) => underTl.has(id));
+    } else if (this.loginTypenew === 1 && this.selDirector > 0) {
+      const underDirector = this.descendants(this.selDirector);
+      executiveIds = this.eids.filter((id) => underDirector.has(id));
+    }
+
+    this.execUsers = this.showExec ? this.toUsers(executiveIds) : [];
+  }
+
+  selectDirector(userId: number): void {
+    this.closeHierarchyDropdown();
+
+    if (userId !== this.selDirector) {
+      this.selDirector = userId;
+      this.selTl = -1;
+      this.selExec = -1;
+
+      this.refreshDropdowns();
+      this.onSearch();
+    }
+  }
+
+  selectTl(userId: number): void {
+    this.closeHierarchyDropdown();
+
+    if (userId !== this.selTl) {
+      this.selTl = userId;
+      this.selExec = -1;
+
+      this.refreshDropdowns();
+      this.onSearch();
+    }
+  }
+
+  selectExec(userId: number): void {
+    this.closeHierarchyDropdown();
+
+    if (userId !== this.selExec) {
+      this.selExec = userId;
+      this.onSearch();
+    }
+  }
+
+  // Selected Director / TL / Executive as "1,2,3"; empty string = no selection
+  private buildScopeIds(): string {
+    if (this.showExec && this.selExec > 0) {
+      return String(this.selExec);
+    }
+
+    const rootId = this.showTl && this.selTl > 0 ? this.selTl : this.showDirector && this.selDirector > 0 ? this.selDirector : 0;
+
+    return rootId ? [...new Set([rootId, ...this.descendants(rootId)])].join(',') : '';
+  }
+
+  @HostListener('document:keydown.escape')
+  closeHierarchyDropdown(): void {
+    this.openDropdown = null;
+    this.dropdownSearch = '';
+  }
+
+  filterHierarchyUsers(users: NamedUser[]): NamedUser[] {
+    if (!this.dropdownSearch?.trim()) {
+      return users;
+    }
+
+    const search = this.dropdownSearch.trim().toLowerCase();
+
+    return users.filter((u) => u.name?.toLowerCase().includes(search));
+  }
+
+  toggleHierarchyDropdown(type: 'director' | 'tl' | 'exec'): void {
+    if (this.openDropdown === type) {
+      this.openDropdown = null;
+      this.dropdownSearch = '';
+    } else {
+      this.openDropdown = type;
+      this.dropdownSearch = '';
+    }
+  }
+
+  selectedHierarchyName(users: NamedUser[], selectedId: number, defaultLabel: string): string {
+    if (selectedId === -1) {
+      return defaultLabel;
+    }
+
+    const selectedUser = users.find((u) => Number(u.userId) === Number(selectedId));
+
+    return selectedUser?.name ?? defaultLabel;
   }
 }
