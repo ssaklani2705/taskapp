@@ -37,7 +37,8 @@ export interface ClientOutstanding {
   clientId: number;
   societyName: string;
   outstanding: number;
-   noOfMembers: number;
+  noOfMembers: number;
+  clientCode: string;
 }
 
 interface ApiTask {
@@ -528,9 +529,9 @@ export class EmployeeDashboard implements OnInit {
     const search = this.clientSearchText?.trim().toLowerCase();
 
     if (!this.clientSearchText.trim() && this.selectedClientId) {
-  this.clearClientFilter();
-  return;
-}
+      this.clearClientFilter();
+      return;
+    }
 
     if (!search || search.length < 3) {
       this.filteredClients = [];
@@ -539,8 +540,14 @@ export class EmployeeDashboard implements OnInit {
       return;
     }
 
-    this.filteredClients = this.clients.filter((client: any) => client.clientName && client.clientName.toLowerCase().includes(search));
-
+    // this.filteredClients = this.clients.filter((client: any) => client.clientName && client.clientName.toLowerCase().includes(search));
+    this.filteredClients = this.clients.filter((client: any) =>
+      [client.clientName, client.clientCode].some((value) =>
+        String(value ?? '')
+          .toLowerCase()
+          .includes(search),
+      ),
+    );
     this.showClientDropdown = true;
   }
 
@@ -731,13 +738,16 @@ export class EmployeeDashboard implements OnInit {
 
     const byId = new Map<number, any>(this.clients.map((c) => [Number(c.clientId), c]));
 
-    for (const item of [...(summary.outstandingList || []), ...(summary.elections || [])]) {
-      if (!byId.has(Number(item.clientId))) {
-        byId.set(Number(item.clientId), {
-          clientId: item.clientId,
-          clientName: (item.societyName || '').trim(),
-        });
-      }
+    for (const item of [...(summary.outstandingList || []), ...(summary.elections || [])] as any[]) {
+      const id = Number(item.clientId);
+      const existing = byId.get(id);
+
+      byId.set(id, {
+        ...existing,
+        clientId: existing?.clientId ?? item.clientId,
+        clientName: existing?.clientName || (item.societyName || '').trim(),
+        clientCode: existing?.clientCode || existing?.code || item.clientCode || '',
+      });
     }
 
     this.clients = [...byId.values()];
@@ -748,24 +758,21 @@ export class EmployeeDashboard implements OnInit {
   }
 
   displaySummary(): ClientSummary | null {
-  const summary = this.clientSummary();
-  const clientId = Number(this.selectedClientId);
+    const summary = this.clientSummary();
+    const clientId = Number(this.selectedClientId);
 
+    // no client selected: show overall totals
+    if (!summary || !clientId) {
+      return summary;
+    }
 
-  // no client selected: show overall totals
-  if (!summary || !clientId) {
-    return summary;
+    const client = summary.outstandingList.find((x) => x.clientId === clientId);
+
+    return {
+      ...summary,
+      totalMembers: client?.noOfMembers ?? 0,
+      totalOutstanding: client?.outstanding ?? 0,
+      outstandingList: client ? [client] : [],
+    };
   }
-
-
-  const client = summary.outstandingList.find((x) => x.clientId === clientId);
-
-
-  return {
-    ...summary,
-    totalMembers: client?.noOfMembers ?? 0,
-    totalOutstanding: client?.outstanding ?? 0,
-    outstandingList: client ? [client] : [],
-  };
-}
 }

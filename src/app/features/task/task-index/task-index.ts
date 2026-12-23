@@ -55,6 +55,8 @@ interface Task {
 export interface Client {
   clientId: number;
   name: string;
+  code?: string;
+  clientCode?: string;
 }
 
 export interface TaskCategory {
@@ -1153,28 +1155,22 @@ export class TaskIndex implements OnInit {
   }
 
   isTaskAssignedToUser(task: any): boolean {
-  if (Number(task.status) === 3) {
-    return false;
+    if (Number(task.status) === 3) {
+      return false;
+    }
+
+    const userId = Number(this.userId);
+
+    const isAdmin = this.isAdmin === 'Y';
+    const isAssignedTo = Number(task.assignedTo) === userId;
+    const isOwner = Number(task.addedBy) === userId;
+    const isBuddy = Number(task.buddyId) === userId;
+
+    // Reporting person of the assigned user
+    const isReportingPerson = this.teamIds.includes(Number(task.assignedTo));
+
+    return isAdmin || isAssignedTo || isOwner || isBuddy || isReportingPerson;
   }
-
-  const userId = Number(this.userId);
-
-  const isAdmin = this.isAdmin === 'Y';
-  const isAssignedTo = Number(task.assignedTo) === userId;
-  const isOwner = Number(task.addedBy) === userId;
-  const isBuddy = Number(task.buddyId) === userId;
-
-  // Reporting person of the assigned user
-  const isReportingPerson = this.teamIds.includes(Number(task.assignedTo));
-
-  return (
-    isAdmin ||
-    isAssignedTo ||
-    isOwner ||
-    isBuddy ||
-    isReportingPerson
-  );
-}
 
   // isTaskAssignedToUser(task: any): boolean {
   //   if (Number(task.status) === 3) {
@@ -2106,7 +2102,13 @@ export class TaskIndex implements OnInit {
       return;
     }
 
-    this.filteredClients = this.clients.filter((client: any) => client.name && client.name.toLowerCase().includes(search));
+    this.filteredClients = this.clients.filter((client) =>
+      [client.name, client.code, client.clientCode].some((value) =>
+        String(value ?? '')
+          .toLowerCase()
+          .includes(search),
+      ),
+    );
     this.showClientDropdown = true;
   }
 
@@ -2338,16 +2340,16 @@ export class TaskIndex implements OnInit {
     // );
 
     const usersRequest = this.dataprovider.changesCategoryIdgetUserFilterDataForReassign(
-  this.userId,
-  this.loginType,
-  task.clientId,
-  task.taskCategoryId,
-  Number(task.systemFlag ?? 0),
-  startDate,
-  endDate,
-  task.userType,
-  Number(task.assignedTo || 0), // current assignee
-);
+      this.userId,
+      this.loginType,
+      task.clientId,
+      task.taskCategoryId,
+      Number(task.systemFlag ?? 0),
+      startDate,
+      endDate,
+      task.userType,
+      Number(task.assignedTo || 0), // current assignee
+    );
 
     // used only for holiday / date-range validation, same API as the assign modal
     const workloadRequest = this.dataprovider.getAssigneeWorkload(task.taskCategoryId, workloadStart, workloadEnd);
@@ -2479,14 +2481,12 @@ export class TaskIndex implements OnInit {
   //   return Number(task.buddyId) !== Number(this.userId);
   // }
   canAssignUser(task: any): boolean {
-        const userId = Number(this.userId);
+    const userId = Number(this.userId);
 
+    const isSameAssignorAndBuddy = Number(task.addedBy) === userId && Number(task.buddyId) === userId;
 
-        const isSameAssignorAndBuddy = Number(task.addedBy) === userId && Number(task.buddyId) === userId;
-
-
-        return isSameAssignorAndBuddy || Number(task.buddyId) !== userId;
-      }
+    return isSameAssignorAndBuddy || Number(task.buddyId) !== userId;
+  }
 
   // 2 = Assignee Closure, 4 = Assignee Re-Closure, 5 = Assignor Closure
   private readonly buddyLockedStatuses = [2, 4, 5];
@@ -2546,37 +2546,25 @@ export class TaskIndex implements OnInit {
   //   return Number(task.assignedTo) === Number(this.userId) && Number(task.userType) !== 2;
   // }
 
-// Re-assign: Admin, Assigned By, Assigned To, Reporting Person
-canReassignTask(task: any): boolean {
+  // Re-assign: Admin, Assigned By, Assigned To, Reporting Person
+  canReassignTask(task: any): boolean {
+    const userId = Number(this.userId);
 
-  const userId = Number(this.userId);
+    const isAssigned = Number(task.assignedTo) > 0 && !!task.assignedToName && task.assignedToName !== '0';
 
-  const isAssigned =
-    Number(task.assignedTo) > 0 &&
-    !!task.assignedToName &&
-    task.assignedToName !== '0';
+    const isOpen = Number(task.status) === 1 && [1, 3].includes(Number(task.taskStatus));
 
-  const isOpen =
-    Number(task.status) === 1 &&
-    [1, 3].includes(Number(task.taskStatus));
+    // Keep existing task restrictions
+    if (!isAssigned || !isOpen || Number(task.taskCategoryId) === 1) {
+      return false;
+    }
 
-  // Keep existing task restrictions
-  if (!isAssigned || !isOpen || Number(task.taskCategoryId) === 1) {
-    return false;
+    const isAssignedBy = Number(task.addedBy) === userId;
+    const isAssignedTo = Number(task.assignedTo) === userId;
+    const isReportingPerson = this.teamIds.includes(Number(task.assignedTo));
+
+    return this.isAdmin === 'Y' || isAssignedBy || isAssignedTo || isReportingPerson;
   }
-
-  const isAssignedBy = Number(task.addedBy) === userId;
-  const isAssignedTo = Number(task.assignedTo) === userId;
-  const isReportingPerson = this.teamIds.includes(Number(task.assignedTo));
-
-  return (
-    this.isAdmin === 'Y' ||
-    isAssignedBy ||
-    isAssignedTo ||
-    isReportingPerson
-  );
-}
-
 
   // Add / Change buddy: Admin, Assigned By, Reporting Person
   // canBuddyUser(task: any): boolean {
@@ -2587,28 +2575,19 @@ canReassignTask(task: any): boolean {
   //   return this.isAdminAssignorOrReporting(task);
   // }
 
-// Add / Change Buddy:
-// Admin, Assigned By, Assigned To, Reporting Person
-canBuddyUser(task: any): boolean {
-  if (
-    Number(task.status) !== 1 ||
-    this.buddyLockedStatuses.includes(Number(task.taskStatus))
-  ) {
-    return false;
+  // Add / Change Buddy:
+  // Admin, Assigned By, Assigned To, Reporting Person
+  canBuddyUser(task: any): boolean {
+    if (Number(task.status) !== 1 || this.buddyLockedStatuses.includes(Number(task.taskStatus))) {
+      return false;
+    }
+
+    const userId = Number(this.userId);
+
+    const isAssignedBy = Number(task.addedBy) === userId;
+    const isAssignedTo = Number(task.assignedTo) === userId;
+    const isReportingPerson = this.teamIds.includes(Number(task.assignedTo));
+
+    return this.isAdmin === 'Y' || isAssignedBy || isAssignedTo || isReportingPerson;
   }
-
-  const userId = Number(this.userId);
-
-  const isAssignedBy = Number(task.addedBy) === userId;
-  const isAssignedTo = Number(task.assignedTo) === userId;
-  const isReportingPerson = this.teamIds.includes(Number(task.assignedTo));
-
-  return (
-    this.isAdmin === 'Y' ||
-    isAssignedBy ||
-    isAssignedTo ||
-    isReportingPerson
-  );
-}
-
 }

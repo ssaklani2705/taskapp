@@ -15,7 +15,7 @@
               <input
                 type="text"
                 class="form-control pe-5"
-                placeholder="Search Client..."
+                placeholder="Search by name or code..."
                 [(ngModel)]="clientSearchText"
                 (input)="filterClients()"
                 (focus)="showClientDropdown = true"
@@ -26,6 +26,7 @@
               <div class="list-group position-absolute w-100 shadow mt-1 client-dropdown-list" *ngIf="showClientDropdown && clientSearchText.trim().length >= 3">
                 <button type="button" class="list-group-item list-group-item-action" *ngFor="let client of filteredClients" (click)="selectClient(client)">
                   {{ client.name }}
+                  <small class="text-muted" *ngIf="client.code || client.clientCode">({{ client.code || client.clientCode }})</small>
                 </button>
                 <div class="list-group-item text-muted" *ngIf="filteredClients.length === 0">No Client Found</div>
               </div>

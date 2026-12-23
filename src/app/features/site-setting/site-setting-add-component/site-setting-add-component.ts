@@ -9,6 +9,8 @@ import { DataProviderService, ServiceWithCategories, SiteSettingSelection } from
 interface Client {
   clientId: number;
   name: string;
+  code?: string;
+  clientCode?: string;
 }
 @Component({
   selector: 'app-site-setting-add-component',
@@ -70,13 +72,25 @@ export class SiteSettingAddComponent implements OnInit {
   filterClients(): void {
     const search = this.clientSearchText.toLowerCase().trim();
 
+    // text erased by hand: clear the selected client and its form too
+    if (!search && this.selectedClientId) {
+      this.clearClientSearch();
+      return;
+    }
+
     if (search.length < 3) {
       this.showClientDropdown = false;
       this.filteredClients = [];
       return;
     }
 
-    this.filteredClients = this.clients.filter((c) => c.name && c.name.toLowerCase().includes(search));
+    this.filteredClients = this.clients.filter((c) =>
+      [c.name, c.code, c.clientCode].some((value) =>
+        String(value ?? '')
+          .toLowerCase()
+          .includes(search),
+      ),
+    );
     this.showClientDropdown = true;
   }
 

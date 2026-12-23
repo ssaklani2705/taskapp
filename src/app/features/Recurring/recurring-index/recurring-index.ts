@@ -138,9 +138,9 @@ export class RecurringIndex {
     this.loadTaskCategories();
     this.restoreFilterState();
     if (isPlatformBrowser(this.platformId)) {
-        this.serviceId = Number(sessionStorage.getItem('serviceId') || 0);
-        const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
-        this.viewAll = this.isAdmin === 'Y' || Number(sub.loginType) === 1; // 1 = CGM & Admin
+      this.serviceId = Number(sessionStorage.getItem('serviceId') || 0);
+      const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
+      this.viewAll = this.isAdmin === 'Y' || Number(sub.loginType) === 1; // 1 = CGM & Admin
     }
     // alert( this.serviceId )
     this.getRecurringDetails();
@@ -204,7 +204,7 @@ export class RecurringIndex {
         this.userId,
         this.viewAll ? 'Y' : 'N',
         this.loginType,
-        this.serviceId ||0,
+        this.serviceId || 0,
       )
       .subscribe({
         next: (response: any) => {
@@ -755,14 +755,25 @@ export class RecurringIndex {
   filterClients(): void {
     const search = this.clientSearchText?.trim().toLowerCase();
 
+    // text erased by hand: remove the applied client filter too
+    if (!search && this.selectedClientId) {
+      this.clearClientFilter();
+      return;
+    }
+
     if (!search || search.length < 3) {
       this.filteredClients = [];
       this.showClientDropdown = false;
       return;
     }
 
-    this.filteredClients = this.clients.filter((client: any) => client.name && client.name.toLowerCase().includes(search));
-
+    this.filteredClients = this.clients.filter((client: any) =>
+      [client.name, client.code, client.clientCode].some((value) =>
+        String(value ?? '')
+          .toLowerCase()
+          .includes(search),
+      ),
+    );
     this.showClientDropdown = true;
   }
 

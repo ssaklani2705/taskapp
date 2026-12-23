@@ -10,7 +10,7 @@
         </a>
       </h4>
       @if (addPer === 'Y' && loginTypenew !== 1) {
-      <button type="button" class="add-button" (click)="addTask()"><span class="plus-icon">+</span> Add New</button>
+        <button type="button" class="add-button" (click)="addTask()"><span class="plus-icon">+</span> Add New</button>
       }
     </div>
 
@@ -19,8 +19,7 @@
       <div class="row g-2 align-items-center" *ngIf="isPanelVisible">
         <div class="col-12 col-md-6 col-xl-3">
           <div class="input-group">
-            <input type="text" class="form-control" [(ngModel)]="searchQuery" placeholder="Search by Title"
-              (keyup.enter)="onSearch()" />
+            <input type="text" class="form-control" [(ngModel)]="searchQuery" placeholder="Search by Title" (keyup.enter)="onSearch()" />
             <button type="button" class="btn btn-primary" (click)="onSearch()" title="Search">
               <i class="fa fa-search"></i>
             </button>
@@ -29,8 +28,7 @@
 
         <div class="col-12 col-md-6 col-xl-3">
           <div class="input-group">
-            <input type="text" inputmode="numeric" class="form-control" [(ngModel)]="taskIdQuery"
-              placeholder="Search by Task Id" (input)="onTaskIdInput($event)" (keyup.enter)="onSearch()" />
+            <input type="text" inputmode="numeric" class="form-control" [(ngModel)]="taskIdQuery" placeholder="Search by Task Id" (input)="onTaskIdInput($event)" (keyup.enter)="onSearch()" />
             <button type="button" class="btn btn-primary" (click)="onSearch()" title="Search">
               <i class="fa fa-search"></i>
             </button>
@@ -40,27 +38,23 @@
         <!-- CLIENT -->
         <div class="col-12 col-md-6 col-xl-2">
           @if (loginType === 'manager') {
-          <select class="form-select" [(ngModel)]="selectedClient" (change)="onSearch()">
-            <option value="">--All Clients--</option>
-            <option *ngFor="let client of clients" [value]="client.clientId">{{ client.name }}</option>
-          </select>
+            <select class="form-select" [(ngModel)]="selectedClient" (change)="onSearch()">
+              <option value="">--All Clients--</option>
+              <option *ngFor="let client of clients" [value]="client.clientId">{{ client.name }}</option>
+            </select>
           } @else {
-          <div class="position-relative client-dropdown-container">
-            <input type="text" class="form-control pe-5" placeholder="Search Client..." [(ngModel)]="clientSearchText"
-              (input)="filterClients()" (focus)="showClientDropdown = true" />
-            <button *ngIf="clientSearchText" type="button"
-              class="btn-close position-absolute top-50 end-0 translate-middle-y me-2" aria-label="Clear"
-              (click)="clearClientSearch()"></button>
+            <div class="position-relative client-dropdown-container">
+              <input type="text" class="form-control pe-5" placeholder="Search Client Or Code..." [(ngModel)]="clientSearchText" (input)="filterClients()" (focus)="showClientDropdown = true" />
+              <button *ngIf="clientSearchText" type="button" class="btn-close position-absolute top-50 end-0 translate-middle-y me-2" aria-label="Clear" (click)="clearClientSearch()"></button>
 
-            <div class="list-group position-absolute w-100 shadow mt-1 client-dropdown-list"
-              *ngIf="showClientDropdown && clientSearchText.trim().length >= 3">
-              <button type="button" class="list-group-item list-group-item-action"
-                *ngFor="let client of filteredClients" (click)="selectClient(client)">
-                {{ client.name }}
-              </button>
-              <div class="list-group-item text-muted" *ngIf="filteredClients.length === 0">No Client Found</div>
+              <div class="list-group position-absolute w-100 shadow mt-1 client-dropdown-list" *ngIf="showClientDropdown && clientSearchText.trim().length >= 3">
+                <button type="button" class="list-group-item list-group-item-action" *ngFor="let client of filteredClients" (click)="selectClient(client)">
+                  {{ client.name }}
+                  <small *ngIf="client.code || client.clientCode">({{ client.code || client.clientCode }})</small>
+                </button>
+                <div class="list-group-item text-muted" *ngIf="filteredClients.length === 0">No Client Found</div>
+              </div>
             </div>
-          </div>
           }
         </div>
 
@@ -72,24 +66,24 @@
 
           <div class="card shadow position-absolute mt-1 cat-panel" *ngIf="showTaskCategoryDropdown">
             <div class="card-body p-2">
-              <input id="taskCategorySearchInput" type="text" class="form-control form-control-sm mb-2"
-                placeholder="Search category..." [(ngModel)]="categorySearchText" autocomplete="off" />
+              <input id="taskCategorySearchInput" type="text" class="form-control form-control-sm mb-2" placeholder="Search category..." [(ngModel)]="categorySearchText" autocomplete="off" />
 
               <div class="list-group list-group-flush cat-list">
-                <button type="button" class="list-group-item list-group-item-action"
-                  [class.active]="!selectedTaskCategory" (click)="clearTaskCategory()">--All Task Categories--</button>
+                <button type="button" class="list-group-item list-group-item-action" [class.active]="!selectedTaskCategory" (click)="clearTaskCategory()">--All Task Categories--</button>
 
                 <ng-container *ngFor="let group of filteredGroupedCategories">
-                  <button type="button" class="list-group-item list-group-item-action ps-4"
+                  <button
+                    type="button"
+                    class="list-group-item list-group-item-action ps-4"
                     *ngFor="let category of group.items"
                     [class.active]="selectedTaskCategory === '' + category.taskcategoryId"
-                    (click)="selectTaskCategory(category)">
+                    (click)="selectTaskCategory(category)"
+                  >
                     {{ category.name }}
                   </button>
                 </ng-container>
 
-                <div class="list-group-item text-center text-muted" *ngIf="filteredGroupedCategories.length === 0">No
-                  category found</div>
+                <div class="list-group-item text-center text-muted" *ngIf="filteredGroupedCategories.length === 0">No category found</div>
               </div>
             </div>
           </div>
@@ -97,111 +91,99 @@
 
         <!-- ASSIGNED TO -->
         @if (showAddedBy) {
-        <div class="col-6 col-md-4 col-xl-2 position-relative team-dropdown">
-          <button type="button" class="form-select text-start text-truncate" title="Assigned To"
-            (click)="toggleDropdown('addedBy')">
-            {{ selectedName(addedByUsers, selAddedBy, '--All Assigned To--') }}
-          </button>
+          <div class="col-6 col-md-4 col-xl-2 position-relative team-dropdown">
+            <button type="button" class="form-select text-start text-truncate" title="Assigned To" (click)="toggleDropdown('addedBy')">
+              {{ selectedName(addedByUsers, selAddedBy, '--All Assigned To--') }}
+            </button>
 
-          @if (openDropdown === 'addedBy') {
-          <div class="card shadow position-absolute w-100 mt-1 team-panel">
-            <div class="card-body p-2">
-              <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..."
-                [(ngModel)]="dropdownSearch" autocomplete="off" />
+            @if (openDropdown === 'addedBy') {
+              <div class="card shadow position-absolute w-100 mt-1 team-panel">
+                <div class="card-body p-2">
+                  <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..." [(ngModel)]="dropdownSearch" autocomplete="off" />
 
-              <div class="list-group list-group-flush team-list">
-                <button type="button" class="list-group-item list-group-item-action" [class.active]="selAddedBy === -1"
-                  (click)="selectAddedBy(-1)">--All Assigned To--</button>
+                  <div class="list-group list-group-flush team-list">
+                    <button type="button" class="list-group-item list-group-item-action" [class.active]="selAddedBy === -1" (click)="selectAddedBy(-1)">--All Assigned To--</button>
 
-                @for (u of filterUsers(addedByUsers); track u.userId) {
-                <button type="button" class="list-group-item list-group-item-action"
-                  [class.active]="selAddedBy === u.userId" (click)="selectAddedBy(u.userId)">{{ u.name }}</button>
-                } @empty {
-                <div class="list-group-item text-muted">No results found</div>
-                }
+                    @for (u of filterUsers(addedByUsers); track u.userId) {
+                      <button type="button" class="list-group-item list-group-item-action" [class.active]="selAddedBy === u.userId" (click)="selectAddedBy(u.userId)">{{ u.name }}</button>
+                    } @empty {
+                      <div class="list-group-item text-muted">No results found</div>
+                    }
+                  </div>
+                </div>
               </div>
-            </div>
+            }
           </div>
-          }
-        </div>
         }
 
         <!-- TL -->
         @if (showTl) {
-        <div class="col-6 col-md-4 col-xl-2 position-relative team-dropdown">
-          <button type="button" class="form-select text-start text-truncate" title="TL" [disabled]="childDisabled"
-            (click)="toggleDropdown('tl')">
-            {{ selectedName(tlUsers, selTl, '--All TL--') }}
-          </button>
+          <div class="col-6 col-md-4 col-xl-2 position-relative team-dropdown">
+            <button type="button" class="form-select text-start text-truncate" title="TL" [disabled]="childDisabled" (click)="toggleDropdown('tl')">
+              {{ selectedName(tlUsers, selTl, '--All TL--') }}
+            </button>
 
-          @if (openDropdown === 'tl' && !childDisabled) {
-          <div class="card shadow position-absolute w-100 mt-1 team-panel">
-            <div class="card-body p-2">
-              <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..."
-                [(ngModel)]="dropdownSearch" autocomplete="off" />
+            @if (openDropdown === 'tl' && !childDisabled) {
+              <div class="card shadow position-absolute w-100 mt-1 team-panel">
+                <div class="card-body p-2">
+                  <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..." [(ngModel)]="dropdownSearch" autocomplete="off" />
 
-              <div class="list-group list-group-flush team-list">
-                <button type="button" class="list-group-item list-group-item-action" [class.active]="selTl === -1"
-                  (click)="selectTl(-1)">--All TL--</button>
+                  <div class="list-group list-group-flush team-list">
+                    <button type="button" class="list-group-item list-group-item-action" [class.active]="selTl === -1" (click)="selectTl(-1)">--All TL--</button>
 
-                @for (u of filterUsers(tlUsers); track u.userId) {
-                <button type="button" class="list-group-item list-group-item-action" [class.active]="selTl === u.userId"
-                  (click)="selectTl(u.userId)">{{ u.name }}</button>
-                } @empty {
-                <div class="list-group-item text-muted">No results found</div>
-                }
+                    @for (u of filterUsers(tlUsers); track u.userId) {
+                      <button type="button" class="list-group-item list-group-item-action" [class.active]="selTl === u.userId" (click)="selectTl(u.userId)">{{ u.name }}</button>
+                    } @empty {
+                      <div class="list-group-item text-muted">No results found</div>
+                    }
+                  </div>
+                </div>
               </div>
-            </div>
+            }
           </div>
-          }
-        </div>
         }
 
         <!-- EXECUTIVES (checkbox multi-select with search) -->
         @if (showExec) {
-        <div class="col-6 col-md-4 col-xl-2 position-relative team-dropdown">
-          <button type="button" class="form-select text-start text-truncate" title="Executives"
-            [disabled]="childDisabled" (click)="toggleDropdown('exec')">
-            {{ execLabel }}
-          </button>
+          <div class="col-6 col-md-4 col-xl-2 position-relative team-dropdown">
+            <button type="button" class="form-select text-start text-truncate" title="Executives" [disabled]="childDisabled" (click)="toggleDropdown('exec')">
+              {{ execLabel }}
+            </button>
 
-          @if (openDropdown === 'exec' && !childDisabled) {
-          <div class="card shadow position-absolute w-100 mt-1 team-panel">
-            <div class="card-body p-2">
-              <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..."
-                [(ngModel)]="dropdownSearch" autocomplete="off" />
+            @if (openDropdown === 'exec' && !childDisabled) {
+              <div class="card shadow position-absolute w-100 mt-1 team-panel">
+                <div class="card-body p-2">
+                  <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..." [(ngModel)]="dropdownSearch" autocomplete="off" />
 
-              <div class="list-group list-group-flush team-list">
-                <label class="list-group-item d-flex align-items-center gap-2 fw-semibold" role="button">
-                  <input type="checkbox" class="form-check-input mt-0" [checked]="isAllExecFilteredChecked()"
-                    (change)="toggleAllExecFiltered($any($event.target).checked)" />
-                  Select all
-                </label>
+                  <div class="list-group list-group-flush team-list">
+                    <label class="list-group-item d-flex align-items-center gap-2 fw-semibold" role="button">
+                      <input type="checkbox" class="form-check-input mt-0" [checked]="isAllExecFilteredChecked()" (change)="toggleAllExecFiltered($any($event.target).checked)" />
+                      Select all
+                    </label>
 
-                @for (u of filterUsers(execUsers); track u.userId) {
-                <label class="list-group-item list-group-item-action d-flex align-items-center gap-2" role="button">
-                  <input type="checkbox" class="form-check-input mt-0" [checked]="isExecChecked(u.userId)"
-                    (change)="toggleExecDraft(u.userId)" />
-                  {{ u.name }}
-                </label>
-                } @empty {
-                <div class="list-group-item text-muted">No results found</div>
-                }
+                    @for (u of filterUsers(execUsers); track u.userId) {
+                      <label class="list-group-item list-group-item-action d-flex align-items-center gap-2" role="button">
+                        <input type="checkbox" class="form-check-input mt-0" [checked]="isExecChecked(u.userId)" (change)="toggleExecDraft(u.userId)" />
+                        {{ u.name }}
+                      </label>
+                    } @empty {
+                      <div class="list-group-item text-muted">No results found</div>
+                    }
+                  </div>
+                </div>
               </div>
-            </div>
+            }
           </div>
-          }
-        </div>
         }
 
         <!-- ASSIGNED TO (Executive login) -->
         @if (showAssignedTo) {
-        <div class="col-6 col-md-4 col-xl-2">
-          <select class="form-select" [(ngModel)]="selectedAssignedTo" (change)="onSearch()">
-            <option value="">--All Assigned To--</option>
-            <option *ngFor="let user of assignedToOptions" [value]="user.userId">{{ user.firstName }}</option>
-          </select>
-        </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <select class="form-select" [(ngModel)]="selectedAssignedTo" (change)="onSearch()">
+              <option value="">--All Assigned To--</option>
+              <option *ngFor="let user of assignedToOptions" [value]="user.userId">{{ user.firstName }}</option>
+            </select>
+          </div>
         }
 
         <div class="col-6 col-md-4 col-xl-2">
@@ -222,8 +204,7 @@
         </div>
 
         <div class="col-6 col-md-4 col-xl-2">
-          <select class="form-select" [ngModel]="selectedAssignmentFilter"
-            (ngModelChange)="onAssignmentFilterChange($event)">
+          <select class="form-select" [ngModel]="selectedAssignmentFilter" (ngModelChange)="onAssignmentFilterChange($event)">
             <option [ngValue]="-1">--Task Assignment--</option>
             <option *ngFor="let filter of assignStatusList" [ngValue]="filter.id">
               {{ filter.name }}
@@ -233,15 +214,13 @@
 
         <!-- TASK STATUS (multi) -->
         <div class="col-6 col-md-4 col-xl-2 status-dropdown position-relative" #statusDropdown>
-          <button type="button" class="form-select text-start text-truncate"
-            (click)="showStatusDropdown = !showStatusDropdown">
+          <button type="button" class="form-select text-start text-truncate" (click)="showStatusDropdown = !showStatusDropdown">
             {{ getSelectedTaskStatusLabel() }}
           </button>
 
           <div class="status-menu" *ngIf="showStatusDropdown" (click)="$event.stopPropagation()">
             <label class="status-option" *ngFor="let status of taskStatusOptions">
-              <input type="checkbox" [value]="status.id" [checked]="isTaskStatusChecked(status.id)"
-                (click)="$event.preventDefault(); toggleTaskStatus(status.id)" />
+              <input type="checkbox" [value]="status.id" [checked]="isTaskStatusChecked(status.id)" (click)="$event.preventDefault(); toggleTaskStatus(status.id)" />
               <span>{{ status.label }}</span>
             </label>
           </div>
@@ -249,8 +228,7 @@
 
         <!-- FINANCE -->
         <div class="col-6 col-md-4 col-xl-2">
-          <select class="form-select finance-select" [(ngModel)]="financeType"
-            (ngModelChange)="onFinanceChange($event)">
+          <select class="form-select finance-select" [(ngModel)]="financeType" (ngModelChange)="onFinanceChange($event)">
             <option [ngValue]="-1">--Select Finance--</option>
             <option [ngValue]="1">Finance Year</option>
             <option [ngValue]="2">Quarter-1</option>
@@ -264,9 +242,19 @@
         <div class="col-6 col-md-5 col-xl-2">
           <div class="status-wrapper date-filter-wrapper">
             <div class="date-filter-input">
-              <input id="fromDate" matInput [matDatepicker]="fromPicker" [(ngModel)]="fromDate" name="fromDate"
-                placeholder="From Date" class="date-input" autocomplete="off" readonly [max]="toDate"
-                (click)="fromPicker.open()" />
+              <input
+                id="fromDate"
+                matInput
+                [matDatepicker]="fromPicker"
+                [(ngModel)]="fromDate"
+                name="fromDate"
+                placeholder="From Date"
+                class="date-input"
+                autocomplete="off"
+                readonly
+                [max]="toDate"
+                (click)="fromPicker.open()"
+              />
 
               <button type="button" class="search-button" (click)="fromPicker.open()" title="Select date">
                 <mat-icon>calendar_today</mat-icon>
@@ -280,9 +268,19 @@
         <div class="col-6 col-md-5 col-xl-2">
           <div class="status-wrapper date-filter-wrapper">
             <div class="date-filter-input">
-              <input id="toDate" matInput [matDatepicker]="toPicker" [(ngModel)]="toDate" name="toDate"
-                placeholder="To Date" class="date-input" autocomplete="off" readonly [min]="fromDate"
-                (click)="toPicker.open()" />
+              <input
+                id="toDate"
+                matInput
+                [matDatepicker]="toPicker"
+                [(ngModel)]="toDate"
+                name="toDate"
+                placeholder="To Date"
+                class="date-input"
+                autocomplete="off"
+                readonly
+                [min]="fromDate"
+                (click)="toPicker.open()"
+              />
 
               <button type="button" class="search-button" (click)="toPicker.open()" title="Select date">
                 <mat-icon>calendar_today</mat-icon>
@@ -300,11 +298,9 @@
           <button type="button" class="btn btn-clear" (click)="clearFilters()" title="Clear Filters">Clear</button>
 
           @if (exportExcelPer === 'Y') {
-          <button type="button" class="btn btn-export-excel" (click)="exportToExcel()">Export to Excel <i
-              class="fas fa-file-excel ms-1" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-export-excel" (click)="exportToExcel()">Export to Excel <i class="fas fa-file-excel ms-1" aria-hidden="true"></i></button>
           }
         </div>
-
       </div>
 
       <!-- TOP: SUMMARY + PAGINATION -->
@@ -320,13 +316,11 @@
             <div class="top-scroll-inner"></div>
           </div>
 
-          <div class="table-responsive table-scroll" #tableWrapper
-            (scroll)="topScroll.scrollLeft = tableWrapper.scrollLeft">
+          <div class="table-responsive table-scroll" #tableWrapper (scroll)="topScroll.scrollLeft = tableWrapper.scrollLeft">
             <table class="table table-bordered table-hover align-middle mb-0 user-table">
               <thead class="table-light">
                 <tr>
-                  <th *ngFor="let col of columns" [class.sortable-column]="col.sortable"
-                    (click)="col.sortable && sortData(col.key)">
+                  <th *ngFor="let col of columns" [class.sortable-column]="col.sortable" (click)="col.sortable && sortData(col.key)">
                     <div class="d-flex align-items-center justify-content-between gap-1">
                       <span>{{ col.label }}</span>
                       <span *ngIf="col.sortable" class="sort-icons d-flex flex-column small lh-1">
@@ -347,8 +341,13 @@
                   <td data-label="Title">
                     <div class="title-cell d-flex align-items-start gap-2">
                       <span class="title-text fw-semibold">{{ task.title || '-' }}</span>
-                      <button type="button" class="btn btn-sm btn-primary rounded-circle description-icon-button"
-                        *ngIf="task.description" (click)="openDescriptionModal(task)" aria-label="View Description">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-primary rounded-circle description-icon-button"
+                        *ngIf="task.description"
+                        (click)="openDescriptionModal(task)"
+                        aria-label="View Description"
+                      >
                         <i class="fa fa-file-text"></i>
                       </button>
                     </div>
@@ -358,20 +357,16 @@
 
                   <!-- START DATE -->
                   <td data-label="Start Date">
-                    <div class="border rounded bg-body-tertiary px-2 py-1 small d-inline-block text-nowrap"
-                      *ngIf="task.date; else noDate">
-                      <div class="fw-bold"><i class="fa fa-calendar me-1 text-muted"></i>{{ task.date | date:
-                        'dd-MM-yyyy' }}</div>
+                    <div class="border rounded bg-body-tertiary px-2 py-1 small d-inline-block text-nowrap" *ngIf="task.date; else noDate">
+                      <div class="fw-bold"><i class="fa fa-calendar me-1 text-muted"></i>{{ task.date | date: 'dd-MM-yyyy' }}</div>
                       <div class="text-muted"><i class="fa fa-clock-o me-1"></i>{{ task.date | date: 'HH:mm' }}</div>
                     </div>
                     <ng-template #noDate>-</ng-template>
                   </td>
 
                   <td data-label="Due Date">
-                    <div class="rounded px-2 py-1 small d-inline-block text-nowrap border"
-                      *ngIf="task.dueDateTime; else noDueDate" [ngClass]="getDueDateClass(task.dueDateTime)">
-                      <div class="fw-bold"><i class="fa fa-calendar me-1"></i>{{ task.dueDateTime | date: 'dd-MM-yyyy'
-                        }}</div>
+                    <div class="rounded px-2 py-1 small d-inline-block text-nowrap border" *ngIf="task.dueDateTime; else noDueDate" [ngClass]="getDueDateClass(task.dueDateTime)">
+                      <div class="fw-bold"><i class="fa fa-calendar me-1"></i>{{ task.dueDateTime | date: 'dd-MM-yyyy' }}</div>
                       <div><i class="fa fa-clock-o me-1"></i>{{ task.dueDateTime | date: 'HH:mm' }}</div>
                     </div>
                     <ng-template #noDueDate>-</ng-template>
@@ -384,10 +379,9 @@
                   <td data-label="Buddy">
                     <div>{{ task.buddyName || '-' }}</div>
                     @if (canBuddyUser(task)) {
-                    <span class="badge text-bg-primary-subtle text-primary reassign-text" role="button"
-                      (click)="openBuddyModal(task)">
-                      <i class="fas fa-user-plus me-1"></i>{{ task.buddyId ? 'Change' : 'Add' }}
-                    </span>
+                      <span class="badge text-bg-primary-subtle text-primary reassign-text" role="button" (click)="openBuddyModal(task)">
+                        <i class="fas fa-user-plus me-1"></i>{{ task.buddyId ? 'Change' : 'Add' }}
+                      </span>
                     }
                   </td>
 
@@ -405,37 +399,36 @@
                     </span>
                   </td>
 
-
-
                   <!-- ASSIGNED TO (frozen) -->
                   <td data-label="Assigned To">
                     @if (task.assignedToName && task.assignedToName !== '0') {
-                    {{ task.assignedToName }}
-                    @if (canReassignTask(task)) {
-                    <span class="badge text-bg-primary-subtle text-primary reassign-text" role="button"
-                      (click)="openAssignUserModal(task)"> <i class="fas fa-user-tie me-1"></i>Re-assign </span>
-                    }
+                      {{ task.assignedToName }}
+                      @if (canReassignTask(task)) {
+                        <span class="badge text-bg-primary-subtle text-primary reassign-text" role="button" (click)="openAssignUserModal(task)"> <i class="fas fa-user-tie me-1"></i>Re-assign </span>
+                      }
                     } @else if (task.status === 1 && canAssignUser(task)) {
-                    <span class="unassigned-user" role="button" (click)="openAssignUserModal(task)"> <i
-                        class="fas fa-user-tie me-1"></i>Assign User </span>
+                      <span class="unassigned-user" role="button" (click)="openAssignUserModal(task)"> <i class="fas fa-user-tie me-1"></i>Assign User </span>
                     } @else {
-                    Not Assigned
+                      Not Assigned
                     }
                   </td>
                   <!-- TASK STATUS (frozen) -->
                   <td data-label="Task Status">
                     <ng-container *ngIf="task.assignedToName && task.assignedToName !== '0'; else noStatus">
                       @if (canAssignUser(task)) {
-                      <button type="button" class="btn btn-sm change-manager-button"
-                        (click)="openChangeManagerModal(task)" [ngClass]="common.getTaskStatusClassNew(task.taskStatus)"
-                        [disabled]="canDisableChangeManager(task)">
-                        {{ common.getTaskStatusLabel(task.taskStatus) }}
-                      </button>
+                        <button
+                          type="button"
+                          class="btn btn-sm change-manager-button"
+                          (click)="openChangeManagerModal(task)"
+                          [ngClass]="common.getTaskStatusClassNew(task.taskStatus)"
+                          [disabled]="canDisableChangeManager(task)"
+                        >
+                          {{ common.getTaskStatusLabel(task.taskStatus) }}
+                        </button>
                       } @else {
-                      <button type="button" class="btn btn-sm change-manager-button"
-                        [ngClass]="common.getTaskStatusClassNew(task.taskStatus)" disabled>
-                        {{ common.getTaskStatusLabel(task.taskStatus) }}
-                      </button>
+                        <button type="button" class="btn btn-sm change-manager-button" [ngClass]="common.getTaskStatusClassNew(task.taskStatus)" disabled>
+                          {{ common.getTaskStatusLabel(task.taskStatus) }}
+                        </button>
                       }
                     </ng-container>
                     <ng-template #noStatus>-</ng-template>
@@ -445,16 +438,14 @@
                   <td data-label="Action">
                     <div class="d-flex gap-1">
                       @if (viewPer === 'Y') {
-                      <a role="button" class="btn btn-sm btn-outline-primary" (click)="viewTask(task.taskId)"
-                        title="View">
-                        <i class="fa fa-eye"></i>
-                      </a>
+                        <a role="button" class="btn btn-sm btn-outline-primary" (click)="viewTask(task.taskId)" title="View">
+                          <i class="fa fa-eye"></i>
+                        </a>
                       }
                       @if (isTaskAssignedToUser(task)) {
-                      <a role="button" class="btn btn-sm btn-outline-secondary note-btn" (click)="openTaskNotes(task)"
-                        title="Notes">
-                        <i class="fa fa-sticky-note"></i>
-                      </a>
+                        <a role="button" class="btn btn-sm btn-outline-secondary note-btn" (click)="openTaskNotes(task)" title="Notes">
+                          <i class="fa fa-sticky-note"></i>
+                        </a>
                       }
                     </div>
                   </td>
@@ -508,8 +499,7 @@
     <ng-container *ngIf="showTaskNotesModal">
       <div class="modal-backdrop fade show"></div>
       <div class="modal fade show d-block" tabindex="-1" (click)="closeTaskNotesModal()">
-        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"
-          (click)="$event.stopPropagation()">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" (click)="$event.stopPropagation()">
           <div class="modal-content">
             <div class="modal-header">
               <div class="d-flex align-items-center gap-3">
@@ -527,40 +517,32 @@
                 <strong>Previous Notes</strong>
                 <div *ngIf="isAddingNote">
                   <div class="form-check" *ngIf="addPer === 'Y' || editPer === 'Y'">
-                    <input class="form-check-input" type="checkbox" id="sendMail" [checked]="sendMail"
-                      (change)="sendMail = $any($event.target).checked" />
+                    <input class="form-check-input" type="checkbox" id="sendMail" [checked]="sendMail" (change)="sendMail = $any($event.target).checked" />
                     <label class="form-check-label" for="sendMail">Send Email</label>
                   </div>
                 </div>
-                <button type="button" class="btn btn-sm btn-dark" *ngIf="!isAddingNote" (click)="startAddingNote()"><i
-                    class="fa fa-plus me-1"></i>Add Note</button>
+                <button type="button" class="btn btn-sm btn-dark" *ngIf="!isAddingNote" (click)="startAddingNote()"><i class="fa fa-plus me-1"></i>Add Note</button>
               </div>
 
               <div class="border rounded bg-light p-3 mb-3" *ngIf="isAddingNote">
                 <label class="form-label fw-semibold">Notes <span class="text-danger">*</span></label>
-                <textarea class="form-control" [(ngModel)]="taskNote" placeholder="Enter your note..." rows="5"
-                  maxlength="2000"></textarea>
+                <textarea class="form-control" [(ngModel)]="taskNote" placeholder="Enter your note..." rows="5" maxlength="2000"></textarea>
                 <div class="d-flex flex-wrap justify-content-between align-items-center mt-2">
                   <small class="text-muted">{{ taskNote.length || 0 }} / 2000</small>
                   <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="cancelAddingNote()"
-                      [disabled]="isSavingTaskNote">Cancel</button>
-                    <button type="button" class="btn btn-sm btn-dark" (click)="saveTaskNote()"
-                      [disabled]="isSavingTaskNote || !taskNote.trim()">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="cancelAddingNote()" [disabled]="isSavingTaskNote">Cancel</button>
+                    <button type="button" class="btn btn-sm btn-dark" (click)="saveTaskNote()" [disabled]="isSavingTaskNote || !taskNote.trim()">
                       <i class="fa fa-paper-plane me-1"></i>{{ isSavingTaskNote ? 'Submitting...' : 'Submit' }}
                     </button>
                   </div>
                 </div>
               </div>
 
-              <div class="alert alert-light text-center border" *ngIf="!taskNotes || taskNotes.length === 0">No notes
-                added yet.</div>
+              <div class="alert alert-light text-center border" *ngIf="!taskNotes || taskNotes.length === 0">No notes added yet.</div>
 
               <div class="py-3 border-top" *ngFor="let note of taskNotes">
                 <div class="d-flex align-items-center gap-2">
-                  <div
-                    class="note-avatar rounded-circle text-white d-flex align-items-center justify-content-center fw-semibold"
-                    [style.background-color]="getCreatorColor(note.creatorName)">
+                  <div class="note-avatar rounded-circle text-white d-flex align-items-center justify-content-center fw-semibold" [style.background-color]="getCreatorColor(note.creatorName)">
                     {{ getCreatorInitial(note.creatorName) }}
                   </div>
                   <div>
@@ -573,8 +555,7 @@
             </div>
 
             <div class="modal-footer">
-              <button type="button" class="btn btn-outline-secondary" (click)="closeTaskNotesModal()"
-                [disabled]="isSavingTaskNote">Close</button>
+              <button type="button" class="btn btn-outline-secondary" (click)="closeTaskNotesModal()" [disabled]="isSavingTaskNote">Close</button>
             </div>
           </div>
         </div>
@@ -588,8 +569,7 @@
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" (click)="$event.stopPropagation()">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title d-flex align-items-center gap-2"><mat-icon
-                  class="text-primary">manage_accounts</mat-icon>Update Status</h5>
+              <h5 class="modal-title d-flex align-items-center gap-2"><mat-icon class="text-primary">manage_accounts</mat-icon>Update Status</h5>
               <button type="button" class="btn-close" aria-label="Close" (click)="closeChangeManagerModal()"></button>
             </div>
 
@@ -600,13 +580,11 @@
                 <label class="form-label fw-semibold">Status <span class="text-danger">*</span></label>
                 <div>
                   <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" id="stClose" name="taskStatus" [value]="5"
-                      [(ngModel)]="selectedTaskStatusId" [disabled]="isChangingManager" />
+                    <input class="form-check-input" type="radio" id="stClose" name="taskStatus" [value]="5" [(ngModel)]="selectedTaskStatusId" [disabled]="isChangingManager" />
                     <label class="form-check-label" for="stClose">Assignor Closure</label>
                   </div>
                   <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" id="stReopen" name="taskStatus" [value]="3"
-                      [(ngModel)]="selectedTaskStatusId" [disabled]="isChangingManager" />
+                    <input class="form-check-input" type="radio" id="stReopen" name="taskStatus" [value]="3" [(ngModel)]="selectedTaskStatusId" [disabled]="isChangingManager" />
                     <label class="form-check-label" for="stReopen">Re-Open</label>
                   </div>
                 </div>
@@ -615,26 +593,32 @@
               <!-- RATING (unchanged logic) -->
               <div class="mb-3" *ngIf="isAssignorClosureSelected">
                 <label class="form-label fw-semibold">Rating <span class="text-danger">*</span></label>
-                <div class="rating-box" [class.has-error]="ratingValidationError"
-                  [class.is-disabled]="isChangingManager">
+                <div class="rating-box" [class.has-error]="ratingValidationError" [class.is-disabled]="isChangingManager">
                   <div class="star-rating" (mouseleave)="hoverRating = 0">
                     <div class="star" *ngFor="let star of stars">
-                      <mat-icon class="star-icon" [class.filled]="displayRating >= star - 0.5">{{ getStarIcon(star)
-                        }}</mat-icon>
-                      <button type="button" class="star-hit star-hit-half" [disabled]="isChangingManager"
-                        [attr.aria-label]="star - 0.5 + ' stars'" (mouseenter)="hoverRating = star - 0.5"
-                        (click)="setRating(star - 0.5)"></button>
-                      <button type="button" class="star-hit star-hit-full" [disabled]="isChangingManager"
-                        [attr.aria-label]="star + ' stars'" (mouseenter)="hoverRating = star"
-                        (click)="setRating(star)"></button>
+                      <mat-icon class="star-icon" [class.filled]="displayRating >= star - 0.5">{{ getStarIcon(star) }}</mat-icon>
+                      <button
+                        type="button"
+                        class="star-hit star-hit-half"
+                        [disabled]="isChangingManager"
+                        [attr.aria-label]="star - 0.5 + ' stars'"
+                        (mouseenter)="hoverRating = star - 0.5"
+                        (click)="setRating(star - 0.5)"
+                      ></button>
+                      <button
+                        type="button"
+                        class="star-hit star-hit-full"
+                        [disabled]="isChangingManager"
+                        [attr.aria-label]="star + ' stars'"
+                        (mouseenter)="hoverRating = star"
+                        (click)="setRating(star)"
+                      ></button>
                     </div>
                   </div>
                   <div class="rating-meta">
-                    <span class="rating-score">{{ displayRating ? displayRating.toFixed(1) : '0.0' }}<small> /
-                        5</small></span>
+                    <span class="rating-score">{{ displayRating ? displayRating.toFixed(1) : '0.0' }}<small> / 5</small></span>
                     <span class="rating-text" [class.active]="displayRating > 0">{{ getRatingText() }}</span>
-                    <button type="button" class="rating-clear" *ngIf="selectedRating > 0" [disabled]="isChangingManager"
-                      (click)="clearRating()">Clear</button>
+                    <button type="button" class="rating-clear" *ngIf="selectedRating > 0" [disabled]="isChangingManager" (click)="clearRating()">Clear</button>
                   </div>
                 </div>
                 <div class="text-danger small mt-1" *ngIf="ratingValidationError">Please give a rating</div>
@@ -642,45 +626,39 @@
 
               <div class="mb-3">
                 <label class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
-                <textarea class="form-control" rows="3" [(ngModel)]="taskDescription" [disabled]="isChangingManager"
-                  placeholder="Enter description"></textarea>
+                <textarea class="form-control" rows="3" [(ngModel)]="taskDescription" [disabled]="isChangingManager" placeholder="Enter description"></textarea>
                 <div class="text-danger small mt-1" *ngIf="descriptionValidationError">Please enter a description</div>
               </div>
 
               <!-- FILE 1 -->
               <div class="mb-3" *ngIf="selectedTaskStatusIdForCondition == 1 || selectedTaskStatusIdForCondition == 3">
-                <label class="form-label fw-semibold">Upload File - 1
+                <label class="form-label fw-semibold"
+                  >Upload File - 1
                   <small class="text-danger fw-normal">[.pdf, .xls, .xlsx, .doc, .docx · up to 10 MB]</small>
                 </label>
-                <input type="file" #normalFileInput class="form-control" accept=".pdf,.xls,.xlsx,.doc,.docx"
-                  [disabled]="isChangingManager" (change)="onFileTwoSelected($event)" />
-                <div class="d-flex align-items-center justify-content-between border rounded px-2 py-1 mt-2"
-                  *ngIf="fileTwoName">
+                <input type="file" #normalFileInput class="form-control" accept=".pdf,.xls,.xlsx,.doc,.docx" [disabled]="isChangingManager" (change)="onFileTwoSelected($event)" />
+                <div class="d-flex align-items-center justify-content-between border rounded px-2 py-1 mt-2" *ngIf="fileTwoName">
                   <span class="small text-truncate"><i class="fa fa-file me-1 text-primary"></i>{{ fileTwoName }}</span>
-                  <button type="button" class="btn-close btn-sm" (click)="removeNormalFile(normalFileInput)"
-                    [disabled]="isChangingManager" title="Remove file"></button>
+                  <button type="button" class="btn-close btn-sm" (click)="removeNormalFile(normalFileInput)" [disabled]="isChangingManager" title="Remove file"></button>
                 </div>
               </div>
 
               <!-- FILE 2 -->
               <div class="mb-1" *ngIf="selectedTaskStatusIdForCondition == 1 || selectedTaskStatusIdForCondition == 3">
-                <label class="form-label fw-semibold">Upload File - 2
+                <label class="form-label fw-semibold"
+                  >Upload File - 2
                   <small class="text-danger fw-normal">[.pdf, .xls, .xlsx, .doc, .docx, .zip · up to 10 MB]</small>
                 </label>
-                <input type="file" #zipFileInput class="form-control" accept=".pdf,.xls,.xlsx,.doc,.docx,.zip"
-                  [disabled]="isChangingManager" (change)="onFileOneSelected($event)" />
-                <div class="d-flex align-items-center justify-content-between border rounded px-2 py-1 mt-2"
-                  *ngIf="fileOneName">
+                <input type="file" #zipFileInput class="form-control" accept=".pdf,.xls,.xlsx,.doc,.docx,.zip" [disabled]="isChangingManager" (change)="onFileOneSelected($event)" />
+                <div class="d-flex align-items-center justify-content-between border rounded px-2 py-1 mt-2" *ngIf="fileOneName">
                   <span class="small text-truncate"><i class="fa fa-file me-1 text-primary"></i>{{ fileOneName }}</span>
-                  <button type="button" class="btn-close btn-sm" (click)="removeZipFile(zipFileInput)"
-                    [disabled]="isChangingManager" title="Remove file"></button>
+                  <button type="button" class="btn-close btn-sm" (click)="removeZipFile(zipFileInput)" [disabled]="isChangingManager" title="Remove file"></button>
                 </div>
               </div>
             </div>
 
             <div class="modal-footer">
-              <button type="button" class="btn btn-outline-secondary" (click)="closeChangeManagerModal()"
-                [disabled]="isChangingManager">Cancel</button>
+              <button type="button" class="btn btn-outline-secondary" (click)="closeChangeManagerModal()" [disabled]="isChangingManager">Cancel</button>
               <button type="button" class="btn btn-dark" (click)="changeManager()" [disabled]="isChangingManager">
                 <i class="fa" [ngClass]="isChangingManager ? 'fa-hourglass-half' : 'fa-save'"></i>
                 {{ isChangingManager ? 'Updating...' : 'Submit' }}
@@ -721,13 +699,11 @@
     <ng-container *ngIf="showAssignUserModal">
       <div class="modal-backdrop fade show"></div>
       <div class="modal fade show d-block" tabindex="-1" (click)="closeAssignUserModal()">
-        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"
-          (click)="$event.stopPropagation()">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" (click)="$event.stopPropagation()">
           <div class="modal-content">
             <div class="modal-header">
               <div>
-                <h5 class="modal-title mb-0">{{ selectedAssignTask?.taskStatus === 1 ? 'Re-assign User' : 'Assign User'
-                  }}</h5>
+                <h5 class="modal-title mb-0">{{ selectedAssignTask?.taskStatus === 1 ? 'Re-assign User' : 'Assign User' }}</h5>
                 <small class="text-muted">{{ selectedAssignTask?.title || 'Task' }}</small>
               </div>
               <button type="button" class="btn-close" aria-label="Close" (click)="closeAssignUserModal()"></button>
@@ -739,76 +715,89 @@
                   <label class="form-label fw-semibold">Start Date &amp; Time <span class="text-danger">*</span></label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-calendar"></i></span>
-                    <input class="form-control assign-date-input" [owlDateTime]="startDatePicker"
-                      [(ngModel)]="selectedAssignTask.date" name="startDate" required readonly
-                      placeholder="DD-MM-YYYY HH:mm" autocomplete="off" [min]="today" />
+                    <input
+                      class="form-control assign-date-input"
+                      [owlDateTime]="startDatePicker"
+                      [(ngModel)]="selectedAssignTask.date"
+                      name="startDate"
+                      required
+                      readonly
+                      placeholder="DD-MM-YYYY HH:mm"
+                      autocomplete="off"
+                      [min]="today"
+                    />
                     <owl-date-time #startDatePicker pickerType="both"></owl-date-time>
                   </div>
-                  <div class="text-danger small mt-1" *ngIf="!selectedAssignTask?.date">Start Date &amp; Time is
-                    required.</div>
+                  <div class="text-danger small mt-1" *ngIf="!selectedAssignTask?.date">Start Date &amp; Time is required.</div>
                 </div>
 
                 <div class="col-md-6">
                   <label class="form-label fw-semibold">End Date &amp; Time <span class="text-danger">*</span></label>
                   <div class="input-group">
-                    <span class="input-group-text" role="button" [owlDateTimeTrigger]="endDatePicker"><i
-                        class="fa fa-calendar"></i></span>
-                    <input class="form-control" [owlDateTime]="endDatePicker" [(ngModel)]="selectedAssignTask.endDate"
-                      (ngModelChange)="onAssignEndDateChange($event)" name="endDate" required
-                      placeholder="DD-MM-YYYY HH:mm" autocomplete="off" [min]="selectedAssignTask?.date || today" />
+                    <span class="input-group-text" role="button" [owlDateTimeTrigger]="endDatePicker"><i class="fa fa-calendar"></i></span>
+                    <input
+                      class="form-control"
+                      [owlDateTime]="endDatePicker"
+                      [(ngModel)]="selectedAssignTask.endDate"
+                      (ngModelChange)="onAssignEndDateChange($event)"
+                      name="endDate"
+                      required
+                      placeholder="DD-MM-YYYY HH:mm"
+                      autocomplete="off"
+                      [min]="selectedAssignTask?.date || today"
+                    />
                     <owl-date-time #endDatePicker pickerType="both"></owl-date-time>
                   </div>
-                  <div class="text-danger small mt-1" *ngIf="!selectedAssignTask?.endDate">End Date &amp; Time is
-                    required.</div>
+                  <div class="text-danger small mt-1" *ngIf="!selectedAssignTask?.endDate">End Date &amp; Time is required.</div>
                   <div class="text-danger small mt-1" *ngIf="holidayError">{{ holidayError }}</div>
                 </div>
               </div>
 
               <div class="mb-3">
-                <label class="form-label fw-semibold">Assigned To <span class="text-danger">*</span>
+                <label class="form-label fw-semibold"
+                  >Assigned To <span class="text-danger">*</span>
                   <!-- <small class="text-danger fw-normal">[👤✓ :Indicates the system-recommended employee.]</small> -->
                 </label>
-                <select class="form-select" [(ngModel)]="selectedAssignTask.assignedTo"
-                  (ngModelChange)="onAssignModalUserChange($event)" name="assignedToModal"
-                  [disabled]="users.length === 0">
+                <select class="form-select" [(ngModel)]="selectedAssignTask.assignedTo" (ngModelChange)="onAssignModalUserChange($event)" name="assignedToModal" [disabled]="users.length === 0">
                   <option [ngValue]="0">Select User</option>
-                  <option *ngFor="let user of users" [ngValue]="user.userId">{{ user.firstName }} {{ user.hasWorkload ?
-                    '👤✓ ' : '' }}</option>
+                  <option *ngFor="let user of users" [ngValue]="user.userId">{{ user.firstName }} {{ user.hasWorkload ? '👤✓ ' : '' }}</option>
                 </select>
-                <div class="text-danger small mt-1" *ngIf="!isLoadingAssignUsers && users.length === 0">No other user
-                  found for this category.</div>
-                <div class="text-danger small mt-1" *ngIf="recommendationNote && !isLoadingAssignUsers">{{
-                  recommendationNote }}</div>
+                <div class="text-danger small mt-1" *ngIf="!isLoadingAssignUsers && users.length === 0">No other user found for this category.</div>
+                <div class="text-danger small mt-1" *ngIf="recommendationNote && !isLoadingAssignUsers">{{ recommendationNote }}</div>
               </div>
 
               <div class="mb-3">
                 <label class="form-label fw-semibold">Buddy</label>
-                <select class="form-select" [(ngModel)]="selectedAssignTask.buddyId" name="buddyModal"
-                  [disabled]="!selectedAssignTask?.assignedTo || buddyUsers.length === 0">
+                <select class="form-select" [(ngModel)]="selectedAssignTask.buddyId" name="buddyModal" [disabled]="!selectedAssignTask?.assignedTo || buddyUsers.length === 0">
                   <option [ngValue]="null">Select Buddy</option>
                   <option *ngFor="let user of buddyUsers" [ngValue]="user.userId">{{ user.firstName }}</option>
                 </select>
               </div>
 
               <div>
-                <label class="form-label fw-semibold">Remarks
+                <label class="form-label fw-semibold"
+                  >Remarks
                   <span class="text-danger" *ngIf="selectedAssignTask?.taskStatus === 1">*</span>
                 </label>
-                <textarea class="form-control" [(ngModel)]="assignRemarks" name="assignRemarksModal" rows="4"
-                  maxlength="2000" placeholder="Enter remarks"></textarea>
+                <textarea class="form-control" [(ngModel)]="assignRemarks" name="assignRemarksModal" rows="4" maxlength="2000" placeholder="Enter remarks"></textarea>
               </div>
             </div>
 
             <div class="modal-footer">
               <button type="button" class="btn btn-outline-secondary" (click)="closeAssignUserModal()">Close</button>
 
-              <button type="button" class="btn btn-dark" (click)="assignUser()" [disabled]="
+              <button
+                type="button"
+                class="btn btn-dark"
+                (click)="assignUser()"
+                [disabled]="
                   !selectedAssignTask?.assignedTo ||
                   !selectedAssignTask?.date ||
                   !selectedAssignTask?.endDate ||
                   ((selectedAssignTask?.taskStatus === 1 || selectedAssignTask?.taskStatus === 3) && !assignRemarks.trim()) ||
                   holidayError
-                ">
+                "
+              >
                 <i class="fa fa-save me-1"></i>{{ selectedAssignTask?.taskStatus === 1 ? 'Re-assign' : 'Assign' }}
               </button>
             </div>
@@ -821,8 +810,7 @@
     <ng-container *ngIf="showBuddyModal">
       <div class="modal-backdrop fade show"></div>
       <div class="modal fade show d-block" tabindex="-1" (click)="closeBuddyModal()">
-        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"
-          (click)="$event.stopPropagation()">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" (click)="$event.stopPropagation()">
           <div class="modal-content">
             <div class="modal-header">
               <div>
@@ -838,9 +826,17 @@
                   <label class="form-label fw-semibold">Start Date &amp; Time <span class="text-danger">*</span></label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-calendar"></i></span>
-                    <input class="form-control assign-date-input" [owlDateTime]="buddyStartPicker"
-                      [(ngModel)]="buddyStartDate" name="buddyStartDate" required readonly
-                      placeholder="DD-MM-YYYY HH:mm" autocomplete="off" [min]="today" />
+                    <input
+                      class="form-control assign-date-input"
+                      [owlDateTime]="buddyStartPicker"
+                      [(ngModel)]="buddyStartDate"
+                      name="buddyStartDate"
+                      required
+                      readonly
+                      placeholder="DD-MM-YYYY HH:mm"
+                      autocomplete="off"
+                      [min]="today"
+                    />
                     <owl-date-time #buddyStartPicker pickerType="both"></owl-date-time>
                   </div>
                   <div class="text-danger small mt-1" *ngIf="!buddyStartDate">Start Date &amp; Time is required.</div>
@@ -850,9 +846,16 @@
                   <label class="form-label fw-semibold">End Date &amp; Time <span class="text-danger">*</span></label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-calendar"></i></span>
-                    <input class="form-control assign-date-input" [owlDateTime]="buddyEndPicker"
-                      [(ngModel)]="buddyEndDate" name="buddyEndDate" required readonly placeholder="DD-MM-YYYY HH:mm"
-                      autocomplete="off" />
+                    <input
+                      class="form-control assign-date-input"
+                      [owlDateTime]="buddyEndPicker"
+                      [(ngModel)]="buddyEndDate"
+                      name="buddyEndDate"
+                      required
+                      readonly
+                      placeholder="DD-MM-YYYY HH:mm"
+                      autocomplete="off"
+                    />
                     <owl-date-time #buddyEndPicker pickerType="both"></owl-date-time>
                   </div>
                   <div class="text-danger small mt-1" *ngIf="!buddyEndDate">End Date &amp; Time is required.</div>
@@ -862,31 +865,36 @@
 
               <div class="mb-3">
                 <label class="form-label fw-semibold">Buddy <span class="text-danger">*</span></label>
-                <select class="form-select" [(ngModel)]="selectedBuddyId" name="buddyOnlyModal"
-                  [disabled]="isLoadingBuddyUsers || buddyOptions.length === 0">
+                <select class="form-select" [(ngModel)]="selectedBuddyId" name="buddyOnlyModal" [disabled]="isLoadingBuddyUsers || buddyOptions.length === 0">
                   <option [ngValue]="null">Select Buddy</option>
                   <option *ngFor="let user of buddyOptions" [ngValue]="user.userId">{{ user.firstName }}</option>
                 </select>
-                <div class="text-danger small mt-1"
-                  *ngIf="!isLoadingBuddyUsers && buddyOptions.length === 0 && !buddyHolidayError">No other user
-                  available as buddy.</div>
+                <div class="text-danger small mt-1" *ngIf="!isLoadingBuddyUsers && buddyOptions.length === 0 && !buddyHolidayError">No other user available as buddy.</div>
               </div>
 
               <div>
-                <label class="form-label fw-semibold">Remarks <span class="text-danger"
-                    *ngIf="selectedBuddyTask?.buddyId">*</span></label>
-                <textarea class="form-control" [(ngModel)]="buddyRemarks" name="buddyRemarksModal" rows="4"
-                  maxlength="2000" placeholder="Enter remarks"></textarea>
+                <label class="form-label fw-semibold">Remarks <span class="text-danger" *ngIf="selectedBuddyTask?.buddyId">*</span></label>
+                <textarea class="form-control" [(ngModel)]="buddyRemarks" name="buddyRemarksModal" rows="4" maxlength="2000" placeholder="Enter remarks"></textarea>
               </div>
             </div>
 
             <div class="modal-footer">
-              <button type="button" class="btn btn-outline-secondary" (click)="closeBuddyModal()"
-                [disabled]="isSavingBuddy">Close</button>
-              <button type="button" class="btn btn-dark" (click)="saveBuddy()"
-                [disabled]="!selectedBuddyId || !buddyStartDate || !buddyEndDate || buddyHolidayError || isSavingBuddy || (selectedBuddyTask?.buddyId && !buddyRemarks.trim())">
-                <i class="fa fa-save me-1"></i>{{ isSavingBuddy ? 'Saving...' : selectedBuddyTask?.buddyId ? 'Change
-                Buddy' : 'Add Buddy' }}
+              <button type="button" class="btn btn-outline-secondary" (click)="closeBuddyModal()" [disabled]="isSavingBuddy">Close</button>
+              <button
+                type="button"
+                class="btn btn-dark"
+                (click)="saveBuddy()"
+                [disabled]="!selectedBuddyId || !buddyStartDate || !buddyEndDate || buddyHolidayError || isSavingBuddy || (selectedBuddyTask?.buddyId && !buddyRemarks.trim())"
+              >
+                <i class="fa fa-save me-1"></i
+                >{{
+                  isSavingBuddy
+                    ? 'Saving...'
+                    : selectedBuddyTask?.buddyId
+                      ? 'Change
+                Buddy'
+                      : 'Add Buddy'
+                }}
               </button>
             </div>
           </div>
