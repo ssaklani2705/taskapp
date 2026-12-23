@@ -1323,26 +1323,51 @@ getTaskCategoryDetails(page: any, size: any, statusIndex: any, search: any, serv
   //   return this.http.get<any>(`${environment.apiBaseUrl}admin/task/rating-summary`, { params });
   // }
 
-  getTaskRatingSummary(fromDate?: string | null, toDate?: string | null, username?: string | null, departmentIds: number[] = [], page: number = 0, size: number = 10): Observable<any> {
-    let params = new HttpParams()
-      .set('page', page.toString())
-      .set('size', size.toString())
-      .set('userId', (Number(sessionStorage.getItem('userId')) || 0).toString())
-      .set('loginLevel', this.getLoginType().toString());
-    if (fromDate) {
-      params = params.set('fromDate', fromDate);
-    }
-    if (toDate) {
-      params = params.set('toDate', toDate);
-    }
-    if (username?.trim()) {
-      params = params.set('username', username.trim());
-    }
-    departmentIds.forEach((id) => {
-      params = params.append('departmentIds', id.toString());
-    });
-    return this.http.get<any>(`${environment.apiBaseUrl}admin/task/rating-summary`, { params });
+getTaskRatingSummary(
+  fromDate?: string | null,
+  toDate?: string | null,
+  username?: string | null,
+  departmentIds: number[] = [],
+  page: number = 0,
+  size: number = 10,
+  addedByIds: number[] | null = null,
+  includeTeam: boolean = false
+): Observable<any> {
+
+  let params = new HttpParams()
+    .set('page', page.toString())
+    .set('size', size.toString())
+    .set('userId', (Number(sessionStorage.getItem('userId')) || 0).toString())
+    .set('loginLevel', this.getLoginType().toString())
+    .set('includeTeam', includeTeam.toString());
+
+  if (fromDate) {
+    params = params.set('fromDate', fromDate);
   }
+
+  if (toDate) {
+    params = params.set('toDate', toDate);
+  }
+
+  if (username?.trim()) {
+    params = params.set('username', username.trim());
+  }
+
+  departmentIds.forEach((id) => {
+    params = params.append('departmentIds', id.toString());
+  });
+
+  if (addedByIds !== null) {
+    addedByIds.forEach((id) => {
+      params = params.append('addedByIds', id.toString());
+    });
+  }
+
+  return this.http.get<any>(
+    `${environment.apiBaseUrl}admin/task/rating-summary`,
+    { params }
+  );
+}
 
   getRatingReportDepartments(username?: string | null): Observable<any[]> {
     let params = new HttpParams();

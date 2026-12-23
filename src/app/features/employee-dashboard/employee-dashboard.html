@@ -56,7 +56,7 @@
           <div class="stat-arrow"><mat-icon>chevron_right</mat-icon></div>
         </mat-card>
 
-        <mat-card class="stat-card summary-election" [class.clickable]="summary.elections.length > 0" (click)="openElectionModal()">
+        <mat-card class="stat-card summary-election" [class.clickable]="summary.elections.length > 0" (click)="openElectionModal()" [class.card-muted]="selectedClientId > 0">
           <div class="stat-icon"><mat-icon>how_to_vote</mat-icon></div>
           <div class="stat-content">
             <div class="stat-label">Election Pending: {{ summary.electionMonth }}</div>

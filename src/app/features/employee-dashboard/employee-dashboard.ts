@@ -746,4 +746,26 @@ export class EmployeeDashboard implements OnInit {
       this.filterClients();
     }
   }
+
+  displaySummary(): ClientSummary | null {
+  const summary = this.clientSummary();
+  const clientId = Number(this.selectedClientId);
+
+
+  // no client selected: show overall totals
+  if (!summary || !clientId) {
+    return summary;
+  }
+
+
+  const client = summary.outstandingList.find((x) => x.clientId === clientId);
+
+
+  return {
+    ...summary,
+    totalMembers: client?.noOfMembers ?? 0,
+    totalOutstanding: client?.outstanding ?? 0,
+    outstandingList: client ? [client] : [],
+  };
+}
 }

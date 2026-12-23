@@ -559,3 +559,44 @@ input[type='file'].form-control {
     border-color: transparent;
   }
 }
+
+
+/* DELETE the old .task-category-dropdown .cat-panel and .cat-list.assignee-scroll blocks,
+   then add this at the end of the file (after .category-dropdown-item { padding-left: 12px; }). */
+
+
+.category-dropdown-item.assignee-item {
+  flex-shrink: 0;
+  width: 100%;
+  border: 0;
+  text-align: left;
+
+
+  // team lead rows
+  &.lead-item {
+    background: var(--table-header);
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+
+  // hover and selected come after lead-item so they also apply to leads
+  &:hover,
+  &:focus-visible {
+    background: #eef4f9;
+    color: var(--navy);
+  }
+
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-blue);
+    outline-offset: -2px;
+  }
+
+
+  &.active {
+    background: #dbe9f4;
+    color: var(--navy);
+    font-weight: 600;
+  }
+}
