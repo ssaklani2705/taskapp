@@ -241,10 +241,10 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
       this.selDirector = Number(filterState.directorId ?? -1);
       this.selTl = Number(filterState.tlId ?? -1);
       this.selExec = Number(filterState.execId ?? -1);
+      this.financeType = Number(filterState.financeType ?? -1);
     }
 
-    this.loadTeamTree();
-    this.getRatingDetails();
+    this.loadTeamTree(); // loads the report once the tree is ready
     this.loadDepartments();
   }
 
@@ -289,6 +289,7 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
   private loadTeamTree(): void {
     if (!this.teamIds.length) {
       this.refreshDropdowns();
+      this.getRatingDetails();
       return;
     }
 
@@ -321,10 +322,12 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
         });
 
         this.refreshDropdowns();
+        this.getRatingDetails();
       },
       error: (error: any) => {
         console.error('Failed to load rating report team tree:', error);
         this.refreshDropdowns();
+        this.getRatingDetails();
       },
     });
   }
@@ -459,61 +462,25 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
     ids: number[] | null;
     includeTeam: boolean;
   } {
-    const me = this.userId ?? 0;
+    let ids: number[] | null = null;
 
-    // Executive selected
     if (this.showExec && this.selExec > 0) {
-      return {
-        ids: [this.selExec],
-        includeTeam: false,
-      };
+      // Executive selected: only that executive
+      ids = [this.selExec];
+    } else if (this.showTl && this.selTl > 0) {
+      // TL selected: TL and everyone under that TL
+      ids = this.withTeam(this.selTl);
+    } else if (this.showDirector && this.selDirector > 0) {
+      // Director selected: Director and everyone under that Director
+      ids = this.withTeam(this.selDirector);
     }
 
-    // TL selected: TL and executives reporting to that TL
-    if (this.showTl && this.selTl > 0) {
-      return {
-        ids: [this.selTl],
-        includeTeam: true,
-      };
-    }
+    // null = no dropdown selected; the backend applies role-based access
+    return { ids, includeTeam: false };
+  }
 
-    // Director selected: Director, TLs and executives under that Director
-    if (this.showDirector && this.selDirector > 0) {
-      return {
-        ids: [this.selDirector],
-        includeTeam: true,
-      };
-    }
-
-    // CGM/Admin: All users
-    if (this.loginTypenew === 1) {
-      return {
-        ids: null,
-        includeTeam: false,
-      };
-    }
-
-    // Director: self + TLs + executives
-    if (this.loginTypenew === 2) {
-      return {
-        ids: [me, ...this.teamIds],
-        includeTeam: false,
-      };
-    }
-
-    // TL: self + executives
-    if (this.loginTypenew === 3) {
-      return {
-        ids: [me, ...this.eids],
-        includeTeam: false,
-      };
-    }
-
-    // Executive: only self
-    return {
-      ids: [me],
-      includeTeam: false,
-    };
+  private withTeam(rootId: number): number[] {
+    return [...new Set([rootId, ...this.descendants(rootId)])];
   }
 
   // ===================== LOAD RATING DETAILS =====================
@@ -665,6 +632,7 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
       directorId: this.selDirector,
       tlId: this.selTl,
       execId: this.selExec,
+      financeType: this.financeType,
       page: this.page,
       size: this.size,
     };
