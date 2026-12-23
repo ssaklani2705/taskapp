@@ -1153,15 +1153,39 @@ export class TaskIndex implements OnInit {
   }
 
   isTaskAssignedToUser(task: any): boolean {
-    if (Number(task.status) === 3) {
-      return false;
-    }
-
-    const isAdmin = this.isAdmin === 'Y';
-    const isAssignedOrOwner = Number(task.assignedTo) === Number(this.userId) || Number(task.addedBy) === Number(this.userId);
-
-    return isAdmin || isAssignedOrOwner;
+  if (Number(task.status) === 3) {
+    return false;
   }
+
+  const userId = Number(this.userId);
+
+  const isAdmin = this.isAdmin === 'Y';
+  const isAssignedTo = Number(task.assignedTo) === userId;
+  const isOwner = Number(task.addedBy) === userId;
+  const isBuddy = Number(task.buddyId) === userId;
+
+  // Reporting person of the assigned user
+  const isReportingPerson = this.teamIds.includes(Number(task.assignedTo));
+
+  return (
+    isAdmin ||
+    isAssignedTo ||
+    isOwner ||
+    isBuddy ||
+    isReportingPerson
+  );
+}
+
+  // isTaskAssignedToUser(task: any): boolean {
+  //   if (Number(task.status) === 3) {
+  //     return false;
+  //   }
+
+  //   const isAdmin = this.isAdmin === 'Y';
+  //   const isAssignedOrOwner = Number(task.assignedTo) === Number(this.userId) || Number(task.addedBy) === Number(this.userId) || Number(task.buddyId) === Number(this.userId);
+
+  //   return isAdmin || isAssignedOrOwner;
+  // }
 
   // ===================== TASK NOTES =====================
   showTaskNotesModal = false;

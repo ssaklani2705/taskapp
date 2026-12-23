@@ -4,7 +4,7 @@
     <div class="page-header d-flex align-items-center justify-content-between">
       <div class="page-title d-flex align-items-center">
         <mat-icon>star_rate</mat-icon>
-        <span>Rating Report1</span>
+        <span>Rating Report</span>
 
         <button type="button" class="collapse-btn" (click)="togglePanel()" [attr.aria-expanded]="isPanelVisible" title="Toggle Search Panel">
           @if (isPanelVisible) {
@@ -21,48 +21,168 @@
     <!-- SEARCH SECTION -->
     <div class="search-section" *ngIf="isPanelVisible">
       <div class="row g-3 align-items-end">
-        <!-- USER NAME -->
-        <div class="col-12 col-md-6 col-xl-3">
-          <div class="search-field">
-            <label class="form-label">User Name</label>
+    
 
-            <div class="input-group search-input-wrapper">
-              <input type="text" class="form-control" [(ngModel)]="searchQuery" placeholder="Search By User Name" (keyup.enter)="onSearch()" />
+        <!-- DIRECTOR -->
+@if (showDirector) {
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="search-field hierarchy-dropdown" (click)="$event.stopPropagation()">
+      <label class="form-label">Director</label>
 
-              <button type="button" class="btn search-button" (click)="onSearch()" title="Search">
-                <mat-icon>search</mat-icon>
-              </button>
+      <button
+        type="button"
+        class="form-control text-start"
+        (click)="toggleHierarchyDropdown('director')">
+        {{ selectedHierarchyName(directorUsers, selDirector, '--All Directors--') }}
+        <span class="float-end">▾</span>
+      </button>
+
+      @if (openDropdown === 'director') {
+        <div class="cat-panel">
+          <input
+            type="text"
+            class="cat-search"
+            placeholder="Search Director..."
+            [(ngModel)]="dropdownSearch"
+            autocomplete="off">
+
+          <div class="cat-list">
+            <div
+              class="cat-item cat-all"
+              [class.active]="selDirector === -1"
+              (click)="selectDirector(-1)">
+              --All Directors--
             </div>
+
+            @for (u of filterHierarchyUsers(directorUsers); track u.userId) {
+              <div
+                class="cat-item"
+                [class.active]="selDirector === u.userId"
+                (click)="selectDirector(u.userId)">
+                {{ u.name }}
+              </div>
+            } @empty {
+              <div class="cat-empty">No Directors found</div>
+            }
           </div>
         </div>
+      }
+    </div>
+  </div>
+}
 
-        <!-- DEPARTMENT -->
-        <div class="col-12 col-md-6 col-xl-3 department-filter">
-          <div class="search-field">
-            <label class="form-label">Department</label>
+<!-- TL -->
+@if (showTl) {
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="search-field hierarchy-dropdown" (click)="$event.stopPropagation()">
+      <label class="form-label">TL</label>
 
-            <div class="department-dropdown">
-              <button type="button" class="department-select" (click)="showDepartmentDropdown = !showDepartmentDropdown" [attr.aria-expanded]="showDepartmentDropdown">
-                <span>
-                  {{ selectedDepartmentIds.length === 0 ? '-- Select Department --' : selectedDepartmentIds.length + ' Department(s) Selected' }}
-                </span>
+      <button
+        type="button"
+        class="form-control text-start"
+        (click)="toggleHierarchyDropdown('tl')">
+        {{ selectedHierarchyName(tlUsers, selTl, '--All TLs--') }}
+        <span class="float-end">▾</span>
+      </button>
 
-                <mat-icon>
-                  {{ showDepartmentDropdown ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}
-                </mat-icon>
-              </button>
+      @if (openDropdown === 'tl') {
+        <div class="cat-panel">
+          <input
+            type="text"
+            class="cat-search"
+            placeholder="Search TL..."
+            [(ngModel)]="dropdownSearch"
+            autocomplete="off">
 
-              <div class="department-options" *ngIf="showDepartmentDropdown">
-                <label class="department-option" *ngFor="let department of departments">
-                  <input type="checkbox" [checked]="selectedDepartmentIds.includes(+department.departmentId)" (change)="onDepartmentChange(+department.departmentId, $any($event.target).checked)" />
+          <div class="cat-list">
+            <div
+              class="cat-item cat-all"
+              [class.active]="selTl === -1"
+              (click)="selectTl(-1)">
+              --All TLs--
+            </div>
 
-                  <span>{{ department.name }}</span>
-                </label>
-
-                <div class="no-departments" *ngIf="!departments || departments.length === 0">No departments available.</div>
-
-                <button type="button" class="clear-departments" *ngIf="selectedDepartmentIds.length > 0" (click)="clearDepartments()">Clear departments</button>
+            @for (u of filterHierarchyUsers(tlUsers); track u.userId) {
+              <div
+                class="cat-item"
+                [class.active]="selTl === u.userId"
+                (click)="selectTl(u.userId)">
+                {{ u.name }}
               </div>
+            } @empty {
+              <div class="cat-empty">No TLs found</div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- EXECUTIVES -->
+@if (showExec) {
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="search-field hierarchy-dropdown" (click)="$event.stopPropagation()">
+      <label class="form-label">Executives</label>
+
+      <button
+        type="button"
+        class="form-control text-start"
+        (click)="toggleHierarchyDropdown('exec')">
+        {{ selectedHierarchyName(execUsers, selExec, '--All Executives--') }}
+        <span class="float-end">▾</span>
+      </button>
+
+      @if (openDropdown === 'exec') {
+        <div class="cat-panel">
+          <input
+            type="text"
+            class="cat-search"
+            placeholder="Search Executive..."
+            [(ngModel)]="dropdownSearch"
+            autocomplete="off">
+
+          <div class="cat-list">
+            <div
+              class="cat-item cat-all"
+              [class.active]="selExec === -1"
+              (click)="selectExec(-1)">
+              --All Executives--
+            </div>
+
+            @for (u of filterHierarchyUsers(execUsers); track u.userId) {
+              <div
+                class="cat-item"
+                [class.active]="selExec === u.userId"
+                (click)="selectExec(u.userId)">
+                {{ u.name }}
+              </div>
+            } @empty {
+              <div class="cat-empty">No Executives found</div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
+    
+
+        
+        <!-- FINANCE -->
+        <div class="col-12 col-md-6 col-xl-3">
+          <div class="search-field">
+            <label class="form-label">Finance</label>
+
+            <div class="search-input-wrapper finance-input-wrapper">
+              <select class="form-control finance-select" [(ngModel)]="financeType" (ngModelChange)="onFinanceChange($event)">
+                <option [ngValue]="-1">--Select--</option>
+                <option [ngValue]="1">Finance Year</option>
+                <option [ngValue]="2">Quarter-1</option>
+                <option [ngValue]="3">Quarter-2</option>
+                <option [ngValue]="4">Quarter-3</option>
+                <option [ngValue]="5">Quarter-4</option>
+              </select>
             </div>
           </div>
         </div>
@@ -102,23 +222,6 @@
           </div>
         </div>
 
-        <!-- FINANCE -->
-        <div class="col-12 col-md-6 col-xl-3">
-          <div class="search-field">
-            <label class="form-label">Finance</label>
-
-            <div class="search-input-wrapper finance-input-wrapper">
-              <select class="form-control finance-select" [(ngModel)]="financeType" (ngModelChange)="onFinanceChange($event)">
-                <option [ngValue]="-1">--Select--</option>
-                <option [ngValue]="1">Finance Year</option>
-                <option [ngValue]="2">Quarter-1</option>
-                <option [ngValue]="3">Quarter-2</option>
-                <option [ngValue]="4">Quarter-3</option>
-                <option [ngValue]="5">Quarter-4</option>
-              </select>
-            </div>
-          </div>
-        </div>
 
         <!-- ACTION BUTTONS -->
         <div class="col-12 col-md-6 col-xl-4">

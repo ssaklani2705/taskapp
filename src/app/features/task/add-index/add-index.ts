@@ -1087,9 +1087,65 @@ this.executiveName = '';
   }
 
   // Same list as Assigned To, minus the selected assignee
+  // get buddyUsers(): any[] {
+  //   return (this.users || []).filter((u: any) => Number(u.userId) !== Number(this.task.assignedTo));
+  // }
+
   get buddyUsers(): any[] {
-    return (this.users || []).filter((u: any) => Number(u.userId) !== Number(this.task.assignedTo));
+  const list = this.users || [];
+  const selectedId = Number(this.task.assignedTo);
+
+  if (!selectedId) {
+    return [];
   }
+
+  const selectedIndex = list.findIndex(
+    (u: any) => Number(u.userId) === selectedId
+  );
+
+  if (selectedIndex === -1) {
+    return [];
+  }
+
+  const selectedLevel = Number(this.userLevels[selectedId] ?? 0);
+
+  // If an executive is selected, find their immediate TL.
+  // If a TL is selected, use that TL as the group root.
+  let rootIndex = selectedIndex;
+
+  if (selectedLevel > 1) {
+    for (let i = selectedIndex - 1; i >= 0; i--) {
+      const level = Number(this.userLevels[list[i].userId] ?? 0);
+
+      if (level === selectedLevel - 1) {
+        rootIndex = i;
+        break;
+      }
+    }
+  }
+
+  const rootLevel = Number(
+    this.userLevels[list[rootIndex].userId] ?? 0
+  );
+
+  // Include the TL and their executives only.
+  const group: any[] = [];
+
+  for (let i = rootIndex; i < list.length; i++) {
+    const level = Number(this.userLevels[list[i].userId] ?? 0);
+
+    if (i > rootIndex && level <= rootLevel) {
+      break;
+    }
+
+    group.push(list[i]);
+  }
+
+  // Buddy cannot be the same person as Assigned To.
+  return group.filter(
+    (u: any) => Number(u.userId) !== selectedId
+  );
+}
 
   onAssignedToChange(userId: any): void {
     this.task.assignedTo = userId;
