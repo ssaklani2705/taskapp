@@ -2611,4 +2611,21 @@ canBuddyUser(task: any): boolean {
   );
 }
 
+
+// Status button: a buddy stays blocked, except for final closure by Admin / reporting person
+canOpenStatus(task: any): boolean {
+  if (this.canAssignUser(task)) {
+    return true;
+  }
+
+  // 2 = Assignee Closure, 4 = Assignee Re-Closure (waiting for final close)
+  const awaitingFinalClose = [2, 4].includes(Number(task.taskStatus));
+
+  const isReportingPerson =
+    this.teamIds.includes(Number(task.assignedTo)) ||
+    Number(task.managerId) === Number(this.userId);
+
+  return awaitingFinalClose && (this.isAdmin === 'Y' || isReportingPerson);
+}
+
 }
