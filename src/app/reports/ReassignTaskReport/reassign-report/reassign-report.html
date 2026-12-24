@@ -163,7 +163,7 @@
         </div>
 
         <!-- USER NAME -->
-        <div class="col-12 col-md-6 col-xl-3">
+        <!--div class="col-12 col-md-6 col-xl-3">
           <div class="client-dropdown-container">
             <label class="field-label">User Name</label>
 
@@ -187,7 +187,7 @@
               <div class="client-dropdown-item no-client-found" *ngIf="filteredUsers.length === 0">No User Found</div>
             </div>
           </div>
-        </div>
+        </div-->
 
         <!-- TASK CATEGORY -->
         <div class="col-12 col-md-6 col-xl-3">
@@ -224,6 +224,23 @@
         </div>
 
         <!-- FROM DATE -->
+
+        <!-- FINANCE -->
+        <div class="col-12 col-md-6 col-xl-3">
+          <div class="status-wrapper">
+            <label class="field-label">Finance</label>
+
+            <select class="status-select finance-select" [(ngModel)]="financeType" (ngModelChange)="onFinanceChange($event)">
+              <option [ngValue]="-1">--Select--</option>
+              <option [ngValue]="1">Finance Year</option>
+              <option [ngValue]="2">Quarter-1</option>
+              <option [ngValue]="3">Quarter-2</option>
+              <option [ngValue]="4">Quarter-3</option>
+              <option [ngValue]="5">Quarter-4</option>
+            </select>
+          </div>
+        </div>
+
         <div class="col-12 col-md-6 col-xl-3">
           <div class="status-wrapper date-filter-wrapper">
             <label class="field-label-date">From Date</label>
@@ -283,24 +300,8 @@
           </div>
         </div>
 
-        <!-- FINANCE -->
-        <div class="col-12 col-md-6 col-xl-3">
-          <div class="status-wrapper">
-            <label class="field-label">Finance</label>
-
-            <select class="status-select finance-select" [(ngModel)]="financeType" (ngModelChange)="onFinanceChange($event)">
-              <option [ngValue]="-1">--Select--</option>
-              <option [ngValue]="1">Finance Year</option>
-              <option [ngValue]="2">Quarter-1</option>
-              <option [ngValue]="3">Quarter-2</option>
-              <option [ngValue]="4">Quarter-3</option>
-              <option [ngValue]="5">Quarter-4</option>
-            </select>
-          </div>
-        </div>
-
         <!-- DEPARTMENT -->
-        <div class="col-12 col-md-6 col-xl-3">
+        <!--div class="col-12 col-md-6 col-xl-3">
           <div class="status-dropdown">
             <label class="field-label">Department</label>
 
@@ -317,7 +318,7 @@
               <div *ngIf="departments.length === 0" class="no-departments">No departments found</div>
             </div>
           </div>
-        </div>
+        </div-->
 
         <!-- ACTION BUTTONS -->
         <div class="col-12">

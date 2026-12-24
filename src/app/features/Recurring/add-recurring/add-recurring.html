@@ -52,20 +52,26 @@
                   <select class="user-input user-select" formControlName="clientId">
                     <option [ngValue]="null">Select Client</option>
                     <option *ngFor="let client of clients" [ngValue]="client.clientId">
-                      {{ client.name }}
+                      {{ client.name }} <ng-container *ngIf="client.code">({{ client.code }})</ng-container>
                     </option>
                   </select>
                 } @else {
                   <div class="client-dropdown-container">
                     <div class="client-search-wrapper">
-                      <input type="text" class="user-input" placeholder="Search Client..." [(ngModel)]="clientSearchText" [ngModelOptions]="{ standalone: true }" (input)="filterClients()" />
-
+                      <input
+                        type="text"
+                        class="user-input"
+                        placeholder="Search Client name or code..."
+                        [(ngModel)]="clientSearchText"
+                        [ngModelOptions]="{ standalone: true }"
+                        (input)="filterClients()"
+                      />
                       <button *ngIf="clientSearchText" type="button" class="clear-client-btn" (click)="clearClientSelection()">×</button>
                     </div>
 
                     <div class="client-dropdown-list" *ngIf="showClientDropdown && clientSearchText.trim().length >= 3">
                       <div class="client-dropdown-item" *ngFor="let client of filteredClients" (click)="selectClient(client)">
-                        {{ client.name }}
+                        {{ client.name }} <span *ngIf="client.code">({{ client.code }})</span>
                       </div>
 
                       <div class="client-dropdown-item no-client-found" *ngIf="filteredClients.length === 0">No Client Found</div>
