@@ -21,7 +21,6 @@ import Swal from 'sweetalert2';
 import { MY_DATE_TIME_FORMATS } from '../../features/task/task-index/task-index';
 // NOTE: both must be exported from reimbursement-summary.ts
 
-
 export interface ReOpenRecord {
   taskId: number;
   title: string | null;
@@ -250,42 +249,33 @@ export class ReopenReport implements OnInit {
   //     });
   // }
 
-    getReOpenReport(): void {
+  getReOpenReport(): void {
     this.isLoading = true;
 
     const formattedFromDate = this.fromDate ? this.formatDateForApi(this.fromDate, false) : undefined;
     const formattedToDate = this.toDate ? this.formatDateForApi(this.toDate, true) : undefined;
 
-    this.dataprovider
-      .getReopenReport(
-        this.page,
-        this.size,
-        this.search?.trim() || '',
-        formattedFromDate,
-        formattedToDate,
-        this.selectedReopenBy,
-      )
-      .subscribe({
-        next: (response: any) => {
-          this.isLoading = false;
+    this.dataprovider.getReopenReport(this.page, this.size, this.search?.trim() || '', formattedFromDate, formattedToDate, this.selectedReopenBy).subscribe({
+      next: (response: any) => {
+        this.isLoading = false;
 
-          if (response.success) {
-            this.rows = response.data || [];
-            this.totalItems = response.totalItems ?? 0;
-            this.currentPage = this.page + 1;
-            this.recordsPerPage = this.size;
-          } else {
-            this.rows = [];
-            this.totalItems = 0;
-          }
-        },
-        error: (error) => {
-          this.isLoading = false;
-          console.error('Error fetching reopen report:', error);
+        if (response.success) {
+          this.rows = response.data || [];
+          this.totalItems = response.totalItems ?? 0;
+          this.currentPage = this.page + 1;
+          this.recordsPerPage = this.size;
+        } else {
           this.rows = [];
           this.totalItems = 0;
-        },
-      });
+        }
+      },
+      error: (error) => {
+        this.isLoading = false;
+        console.error('Error fetching reopen report:', error);
+        this.rows = [];
+        this.totalItems = 0;
+      },
+    });
   }
 
   onFinanceChange(type: number): void {
@@ -420,13 +410,19 @@ export class ReopenReport implements OnInit {
     this.getReOpenReport();
   }
 
+  // The only document:click listener: closes all four dropdowns
   @HostListener('document:click', ['$event'])
-  closeReopenByDropdown(event: MouseEvent): void {
+  onDocumentClick(event: MouseEvent): void {
     const target = event.target as HTMLElement;
 
-    if (!target.closest('.reopen-by-dropdown')) {
+    // Keep a list open only when the click is on its own button or panel
+    if (!target.closest('.reopen-by-dropdown .cat-trigger, .reopen-by-dropdown .cat-panel')) {
       this.showReopenByDropdown = false;
       this.reopenBySearchText = '';
+    }
+
+    if (!target.closest('.hier-dropdown .cat-trigger, .hier-dropdown .cat-panel')) {
+      this.closeDropdowns();
     }
   }
 
@@ -520,10 +516,10 @@ export class ReopenReport implements OnInit {
     this.execUsers = this.toUsers(execIds);
   }
 
-  toggleDropdown(name: 'addedBy' | 'tl' | 'exec'): void {
-    this.openDropdown = this.openDropdown === name ? null : name;
-    this.dropdownSearch = '';
-  }
+  // toggleDropdown(name: 'addedBy' | 'tl' | 'exec'): void {
+  //   this.openDropdown = this.openDropdown === name ? null : name;
+  //   this.dropdownSearch = '';
+  // }
 
   filterUsers(users: NamedUser[]): NamedUser[] {
     const q = this.dropdownSearch.trim().toLowerCase();
@@ -571,7 +567,6 @@ export class ReopenReport implements OnInit {
     this.getReOpenReport();
   }
 
-  @HostListener('document:click')
   @HostListener('document:keydown.escape')
   closeDropdowns(): void {
     this.openDropdown = null;
@@ -819,7 +814,7 @@ export class ReopenReport implements OnInit {
   //     });
   // }
 
-    exportToCSV(): void {
+  exportToCSV(): void {
     if (this.totalRecords === 0) {
       Swal.fire('No Data', 'No records available for export.', 'info');
       return;
@@ -897,5 +892,12 @@ export class ReopenReport implements OnInit {
 
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+  }
+
+  toggleDropdown(name: 'addedBy' | 'tl' | 'exec'): void {
+    this.openDropdown = this.openDropdown === name ? null : name;
+    this.dropdownSearch = '';
+    this.showReopenByDropdown = false;
+    this.reopenBySearchText = '';
   }
 }

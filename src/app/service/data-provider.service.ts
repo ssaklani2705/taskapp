@@ -1598,7 +1598,7 @@ export class DataProviderService {
     return this.http.get<any[]>(`${environment.apiBaseUrl}admin/reopen-report/reopened-by-users`);
   }
 
-  getReopenCountByAssignedUser(page: number, size: number, search: string, fromDate: string, toDate: string, departmentIds: number[]) {
+  getReopenCountByAssignedUser(page: number, size: number, search: string, fromDate: string, toDate: string, departmentIds: number[], userIds: number[] | null = null) {
     const userId = Number(sessionStorage.getItem('userId')) || 0;
     const loginLevel = this.getLoginType();
 
@@ -1618,6 +1618,10 @@ export class DataProviderService {
 
     if (departmentIds?.length) {
       params = params.set('departmentIds', departmentIds.join(','));
+    }
+
+    if (userIds?.length) {
+      params = params.set('userIds', userIds.join(','));
     }
 
     return this.http.get<any>(`${environment.apiBaseUrl}admin/reopen-report/assigned-user-count`, { params });

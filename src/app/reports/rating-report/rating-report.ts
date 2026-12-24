@@ -51,13 +51,7 @@ export const MY_DATE_FORMATS = {
 @Component({
   selector: 'app-rating-report',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatIconModule,
-    MatDividerModule,
-    MatDatepickerModule,
-  ],
+  imports: [CommonModule, FormsModule, MatIconModule, MatDividerModule, MatDatepickerModule],
   providers: [
     {
       provide: DateAdapter,
@@ -131,7 +125,7 @@ export class RatingReport implements OnInit {
 
   // openDropdown: 'director' | 'tl' | 'exec' | null = null;
   // openDropdown: 'addedBy' | 'tl' | 'exec' | null = null;
-openDropdown: 'director' | 'tl' | 'exec' | null = null;
+  openDropdown: 'director' | 'tl' | 'exec' | null = null;
   dropdownSearch = '';
 
   isPanelVisible = true;
@@ -174,9 +168,7 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
       this.tlids = (sub.tlids || []).map(Number);
       this.eids = (sub.eids || []).map(Number);
 
-      this.teamIds = [
-        ...new Set([...this.dids, ...this.tlids, ...this.eids]),
-      ];
+      this.teamIds = [...new Set([...this.dids, ...this.tlids, ...this.eids])];
 
       if (this.isSystemAdmin) {
         this.loginTypenew = 1;
@@ -224,19 +216,11 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
       this.search = filterState.searchText ?? '';
       this.searchQuery = this.search;
 
-      this.fromDate = filterState.fromDate
-        ? moment(filterState.fromDate, 'YYYY-MM-DD', true)
-        : null;
+      this.fromDate = filterState.fromDate ? moment(filterState.fromDate, 'YYYY-MM-DD', true) : null;
 
-      this.toDate = filterState.toDate
-        ? moment(filterState.toDate, 'YYYY-MM-DD', true)
-        : null;
+      this.toDate = filterState.toDate ? moment(filterState.toDate, 'YYYY-MM-DD', true) : null;
 
-      this.selectedDepartmentIds = Array.isArray(filterState.departmentIds)
-        ? filterState.departmentIds
-            .map((id: unknown) => Number(id))
-            .filter((id: number) => Number.isInteger(id) && id > 0)
-        : [];
+      this.selectedDepartmentIds = Array.isArray(filterState.departmentIds) ? filterState.departmentIds.map((id: unknown) => Number(id)).filter((id: number) => Number.isInteger(id) && id > 0) : [];
 
       this.selDirector = Number(filterState.directorId ?? -1);
       this.selTl = Number(filterState.tlId ?? -1);
@@ -265,9 +249,7 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
   }
 
   get showExec(): boolean {
-    return this.loginTypenew === 1 ||
-      this.loginTypenew === 2 ||
-      this.loginTypenew === 3;
+    return this.loginTypenew === 1 || this.loginTypenew === 2 || this.loginTypenew === 3;
   }
 
   get childDisabled(): boolean {
@@ -402,16 +384,10 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
   filterUsers(users: NamedUser[]): NamedUser[] {
     const query = this.dropdownSearch.trim().toLowerCase();
 
-    return query
-      ? users.filter((u) => u.name.toLowerCase().includes(query))
-      : users;
+    return query ? users.filter((u) => u.name.toLowerCase().includes(query)) : users;
   }
 
-  selectedName(
-    users: NamedUser[],
-    id: number,
-    allLabel: string,
-  ): string {
+  selectedName(users: NamedUser[], id: number, allLabel: string): string {
     return users.find((u) => u.userId === id)?.name ?? allLabel;
   }
 
@@ -490,31 +466,20 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
     const toDate = this.formatDate(this.toDate);
     const scope = this.buildScope();
 
-    this.reportService
-      .getTaskRatingSummary(
-        fromDate,
-        toDate,
-        this.search,
-        this.selectedDepartmentIds,
-        this.page,
-        this.size,
-        scope.ids,
-        scope.includeTeam,
-      )
-      .subscribe({
-        next: (response: any) => {
-          this.apiResponse = response;
-          this.accessLogs = response?.content ?? [];
+    this.reportService.getTaskRatingSummary(fromDate, toDate, this.search, this.selectedDepartmentIds, this.page, this.size, scope.ids, scope.includeTeam).subscribe({
+      next: (response: any) => {
+        this.apiResponse = response;
+        this.accessLogs = response?.content ?? [];
 
-          this.currentPage = this.page + 1;
-          this.recordsPerPage = this.size;
-        },
-        error: (error: any) => {
-          console.error('Error fetching task rating summary:', error);
-          this.apiResponse = {};
-          this.accessLogs = [];
-        },
-      });
+        this.currentPage = this.page + 1;
+        this.recordsPerPage = this.size;
+      },
+      error: (error: any) => {
+        console.error('Error fetching task rating summary:', error);
+        this.apiResponse = {};
+        this.accessLogs = [];
+      },
+    });
   }
 
   onSearch(): void {
@@ -551,9 +516,7 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
 
   private getFromDateToDate(type: number): [Moment, Moment] {
     const now = moment();
-    const financialYearStart = now.month() >= 3
-      ? now.year()
-      : now.year() - 1;
+    const financialYearStart = now.month() >= 3 ? now.year() : now.year() - 1;
 
     let startDate: Moment;
     let endDate: Moment;
@@ -681,24 +644,15 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
   }
 
   get totalPages(): number {
-    return Math.max(
-      1,
-      this.apiResponse?.totalPages ??
-        Math.ceil(this.totalRecords / this.recordsPerPage),
-    );
+    return Math.max(1, this.apiResponse?.totalPages ?? Math.ceil(this.totalRecords / this.recordsPerPage));
   }
 
   get recordSummary(): string {
     const total = this.totalRecords;
 
-    const startRecord = total === 0
-      ? 0
-      : (this.currentPage - 1) * this.recordsPerPage + 1;
+    const startRecord = total === 0 ? 0 : (this.currentPage - 1) * this.recordsPerPage + 1;
 
-    const endRecord = Math.min(
-      this.currentPage * this.recordsPerPage,
-      total,
-    );
+    const endRecord = Math.min(this.currentPage * this.recordsPerPage, total);
 
     return `Page ${this.currentPage} of ${this.totalPages}, (${startRecord} - ${endRecord} of ${total} record${total !== 1 ? 's' : ''})`;
   }
@@ -720,68 +674,41 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
     const toDate = this.formatDate(this.toDate);
     const scope = this.buildScope();
 
-    this.reportService
-      .getTaskRatingSummary(
-        fromDate,
-        toDate,
-        this.search,
-        this.selectedDepartmentIds,
-        0,
-        this.size,
-        scope.ids,
-        scope.includeTeam,
-      )
-      .subscribe({
-        next: (response: any) => {
-          const totalPages = response?.totalPages ?? 0;
-          const firstPageData: UserAccessLog[] = response?.content ?? [];
+    this.reportService.getTaskRatingSummary(fromDate, toDate, this.search, this.selectedDepartmentIds, 0, this.size, scope.ids, scope.includeTeam).subscribe({
+      next: (response: any) => {
+        const totalPages = response?.totalPages ?? 0;
+        const firstPageData: UserAccessLog[] = response?.content ?? [];
 
-          if (totalPages <= 1) {
-            this.downloadExcel(firstPageData);
-            return;
-          }
+        if (totalPages <= 1) {
+          this.downloadExcel(firstPageData);
+          return;
+        }
 
-          const requests: Observable<any>[] = [];
+        const requests: Observable<any>[] = [];
 
-          for (let pageIndex = 1; pageIndex < totalPages; pageIndex++) {
-            requests.push(
-              this.reportService.getTaskRatingSummary(
-                fromDate,
-                toDate,
-                this.search,
-                this.selectedDepartmentIds,
-                pageIndex,
-                this.size,
-                scope.ids,
-                scope.includeTeam,
-              ),
-            );
-          }
+        for (let pageIndex = 1; pageIndex < totalPages; pageIndex++) {
+          requests.push(this.reportService.getTaskRatingSummary(fromDate, toDate, this.search, this.selectedDepartmentIds, pageIndex, this.size, scope.ids, scope.includeTeam));
+        }
 
-          forkJoin(requests).subscribe({
-            next: (responses: any[]) => {
-              const allRows = [
-                ...firstPageData,
-                ...responses.flatMap((pageResponse) =>
-                  pageResponse?.content ?? [],
-                ),
-              ];
+        forkJoin(requests).subscribe({
+          next: (responses: any[]) => {
+            const allRows = [...firstPageData, ...responses.flatMap((pageResponse) => pageResponse?.content ?? [])];
 
-              this.downloadExcel(allRows);
-            },
-            error: (error: any) => {
-              console.error('Error exporting rating report:', error);
-              alert('Unable to export the rating report. Please try again.');
-              this.exportingExcel = false;
-            },
-          });
-        },
-        error: (error: any) => {
-          console.error('Error fetching rating report for export:', error);
-          alert('Unable to export the rating report. Please try again.');
-          this.exportingExcel = false;
-        },
-      });
+            this.downloadExcel(allRows);
+          },
+          error: (error: any) => {
+            console.error('Error exporting rating report:', error);
+            alert('Unable to export the rating report. Please try again.');
+            this.exportingExcel = false;
+          },
+        });
+      },
+      error: (error: any) => {
+        console.error('Error fetching rating report for export:', error);
+        alert('Unable to export the rating report. Please try again.');
+        this.exportingExcel = false;
+      },
+    });
   }
 
   private downloadExcel(data: UserAccessLog[]): void {
@@ -807,21 +734,11 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
         }
       });
 
-      worksheet['!cols'] = [
-        { wch: 10 },
-        { wch: 30 },
-        { wch: 15 },
-        { wch: 15 },
-        { wch: 18 },
-      ];
+      worksheet['!cols'] = [{ wch: 10 }, { wch: 30 }, { wch: 15 }, { wch: 15 }, { wch: 18 }];
 
       const workbook = XLSX.utils.book_new();
 
-      XLSX.utils.book_append_sheet(
-        workbook,
-        worksheet,
-        'Rating Report',
-      );
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Rating Report');
 
       const filename = `Rating_Report_${moment().format('YYYYMMDD_HHmmss')}.xlsx`;
 
@@ -843,14 +760,10 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
 
     if (checked) {
       if (!this.selectedDepartmentIds.includes(departmentId)) {
-        this.selectedDepartmentIds = [
-          ...this.selectedDepartmentIds,
-          departmentId,
-        ];
+        this.selectedDepartmentIds = [...this.selectedDepartmentIds, departmentId];
       }
     } else {
-      this.selectedDepartmentIds =
-        this.selectedDepartmentIds.filter((id) => id !== departmentId);
+      this.selectedDepartmentIds = this.selectedDepartmentIds.filter((id) => id !== departmentId);
     }
 
     this.currentPage = 1;
@@ -877,21 +790,12 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
             departmentId: Number(item.departmentId),
             name: item.name,
           }))
-          .filter(
-            (department: Department) =>
-              Number.isInteger(department.departmentId) &&
-              department.departmentId > 0,
-          )
-          .sort((a: Department, b: Department) =>
-            a.name.localeCompare(b.name),
-          );
+          .filter((department: Department) => Number.isInteger(department.departmentId) && department.departmentId > 0)
+          .sort((a: Department, b: Department) => a.name.localeCompare(b.name));
 
-        const availableIds = new Set(
-          this.departments.map((department) => department.departmentId),
-        );
+        const availableIds = new Set(this.departments.map((department) => department.departmentId));
 
-        this.selectedDepartmentIds =
-          this.selectedDepartmentIds.filter((id) => availableIds.has(id));
+        this.selectedDepartmentIds = this.selectedDepartmentIds.filter((id) => availableIds.has(id));
 
         this.saveFilterState();
       },
@@ -919,8 +823,7 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
     }
 
     if (this.sortColumn === column) {
-      this.sortDirection =
-        this.sortDirection === 'asc' ? 'desc' : 'asc';
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
     } else {
       this.sortColumn = column;
       this.sortDirection = 'asc';
@@ -954,40 +857,45 @@ openDropdown: 'director' | 'tl' | 'exec' | null = null;
   }
 
   filterHierarchyUsers(users: NamedUser[]): NamedUser[] {
-  if (!this.dropdownSearch?.trim()) {
-    return users;
+    if (!this.dropdownSearch?.trim()) {
+      return users;
+    }
+
+    const search = this.dropdownSearch.trim().toLowerCase();
+
+    return users.filter((u) => u.name?.toLowerCase().includes(search));
   }
 
-  const search = this.dropdownSearch.trim().toLowerCase();
-
-  return users.filter(u =>
-    u.name?.toLowerCase().includes(search)
-  );
-}
-
-toggleHierarchyDropdown(type: 'director' | 'tl' | 'exec'): void {
-  if (this.openDropdown === type) {
-    this.openDropdown = null;
-    this.dropdownSearch = '';
-  } else {
-    this.openDropdown = type;
-    this.dropdownSearch = '';
-  }
-}
-
-selectedHierarchyName(
-  users: NamedUser[],
-  selectedId: number,
-  defaultLabel: string
-): string {
-  if (selectedId === -1) {
-    return defaultLabel;
+  toggleHierarchyDropdown(type: 'director' | 'tl' | 'exec'): void {
+    if (this.openDropdown === type) {
+      this.openDropdown = null;
+      this.dropdownSearch = '';
+    } else {
+      this.openDropdown = type;
+      this.dropdownSearch = '';
+    }
   }
 
-  const selectedUser = users.find(
-    u => Number(u.userId) === Number(selectedId)
-  );
+  selectedHierarchyName(users: NamedUser[], selectedId: number, defaultLabel: string): string {
+    if (selectedId === -1) {
+      return defaultLabel;
+    }
 
-  return selectedUser?.name ?? defaultLabel;
-}
+    const selectedUser = users.find((u) => Number(u.userId) === Number(selectedId));
+
+    return selectedUser?.name ?? defaultLabel;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClickS(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+
+    if (!target.closest('.department-dropdown')) {
+      this.showDepartmentDropdown = false;
+    }
+
+    if (!target.closest('.hierarchy-dropdown')) {
+      this.closeDropdowns();
+    }
+  }
 }

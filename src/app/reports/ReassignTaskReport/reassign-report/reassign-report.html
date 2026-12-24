@@ -143,14 +143,19 @@
           <div class="client-dropdown-container">
             <label class="field-label">Client Name</label>
 
-            <input type="text" class="form-control client-search-input" placeholder="Search Client..." [(ngModel)]="clientSearchText" (input)="filterClients()" (focus)="showClientDropdown = true" />
+            <input
+              type="text"
+              class="form-control client-search-input"
+              placeholder="Search Client name or code..."
+              [(ngModel)]="clientSearchText"
+              (input)="filterClients()"
+              (focus)="showClientDropdown = true"
+            />
 
             <button *ngIf="clientSearchText" type="button" class="clear-search-btn" (click)="clearClientSearch()">×</button>
 
             <div class="client-dropdown-list" *ngIf="showClientDropdown && clientSearchText.trim().length >= 3">
-              <div class="client-dropdown-item" *ngFor="let client of filteredClients" (click)="selectClient(client)">
-                {{ client.name }}
-              </div>
+              <div class="client-dropdown-item" *ngFor="let client of filteredClients" (click)="selectClient(client)">{{ client.name }} ({{ client.code }})</div>
 
               <div class="client-dropdown-item no-client-found" *ngIf="filteredClients.length === 0">No Client Found</div>
             </div>

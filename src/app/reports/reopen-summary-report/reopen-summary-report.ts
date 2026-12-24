@@ -31,6 +31,11 @@ interface AssignedUser {
   firstName: string;
 }
 
+interface NamedUser {
+  userId: number;
+  name: string;
+}
+
 interface Department {
   departmentId: number;
   name: string;
@@ -103,6 +108,26 @@ export class ReopenSummaryReport implements OnInit {
   exportExcel = 'N';
   moduleName = '';
 
+  // Director / TL / Executive hierarchy
+  loginTypenew = 4;
+  private dids: number[] = [];
+  private tlids: number[] = [];
+  private eids: number[] = [];
+  private childrenOf = new Map<number, number[]>();
+  private usersById = new Map<number, NamedUser>();
+  private treeReady = false;
+
+  directorUsers: NamedUser[] = [];
+  tlUsers: NamedUser[] = [];
+  execUsers: NamedUser[] = [];
+
+  selDirector = -1;
+  selTl = -1;
+  selExec = -1;
+
+  openDropdown: 'director' | 'tl' | 'exec' | null = null;
+  dropdownSearch = '';
+
   constructor(
     private dataprovider: DataProviderService,
     private datePipe: DatePipe,
@@ -115,7 +140,18 @@ export class ReopenSummaryReport implements OnInit {
     const s = this.sessionService.getItem(this.filterKey);
 
     if (isPlatformBrowser(this.platformId)) {
-      // this.userId = Number(sessionStorage.getItem('userId')) || 0;
+      const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
+      this.dids = (sub.dids || []).map(Number);
+      this.tlids = (sub.tlids || []).map(Number);
+      this.eids = (sub.eids || []).map(Number);
+
+      this.loginTypenew = Number(sub.loginType ?? 4);
+      if (sessionStorage.getItem('isAdmin') === 'Y') {
+        this.loginTypenew = 1;
+      }
+      if (this.loginTypenew < 1 || this.loginTypenew > 4) {
+        this.loginTypenew = 4;
+      }
 
       const storedModules = sessionStorage.getItem('selectedModuleDetail');
       if (storedModules) {
@@ -145,19 +181,186 @@ export class ReopenSummaryReport implements OnInit {
       this.selectedDepartmentIds = s.departmentIds ?? [];
       this.fromDate = s.fromDate ? new Date(s.fromDate) : null;
       this.toDate = s.toDate ? new Date(s.toDate) : null;
+      this.selDirector = Number(s.directorId ?? -1);
+      this.selTl = Number(s.tlId ?? -1);
+      this.selExec = Number(s.execId ?? -1);
     }
 
-    this.getReopenCountByAssignedUser();
+    this.loadTeamTree(); // loads the report once the tree is ready
     this.loadActiveUsers();
     this.loadDepartments();
   }
 
+  // ===================== DIRECTOR / TL / EXECUTIVE =====================
+
+  get showDirector(): boolean {
+    return this.loginTypenew === 1;
+  }
+
+  get showTl(): boolean {
+    return this.loginTypenew <= 2;
+  }
+
+  get showExec(): boolean {
+    return this.loginTypenew <= 3;
+  }
+
+  private loadTeamTree(): void {
+    const teamIds = [...new Set([...this.dids, ...this.tlids, ...this.eids])];
+
+    const done = () => {
+      this.treeReady = true;
+      this.refreshDropdowns();
+      this.getReopenCountByAssignedUser();
+    };
+
+    if (!teamIds.length) {
+      done();
+      return;
+    }
+
+    this.dataprovider.getReimbursementTeamTree(teamIds).subscribe({
+      next: (res: any) => {
+        const rows: any[] = Array.isArray(res?.data) ? res.data : [];
+
+        this.usersById.clear();
+        this.childrenOf.clear();
+
+        rows.forEach((u: any) => {
+          if (u?.userId == null) {
+            return;
+          }
+
+          const id = Number(u.userId);
+          this.usersById.set(id, { userId: id, name: (u.name || '').trim() || `User ${id}` });
+
+          if (u.reportingId != null) {
+            const parent = Number(u.reportingId);
+            this.childrenOf.set(parent, [...(this.childrenOf.get(parent) || []), id]);
+          }
+        });
+
+        done();
+      },
+      error: (error: any) => {
+        console.error('Failed to load reopen report team tree:', error);
+        done();
+      },
+    });
+  }
+
+  private descendants(rootId: number): Set<number> {
+    const result = new Set<number>();
+    const queue = [rootId];
+
+    while (queue.length) {
+      for (const childId of this.childrenOf.get(queue.shift()!) || []) {
+        if (!result.has(childId)) {
+          result.add(childId);
+          queue.push(childId);
+        }
+      }
+    }
+
+    return result;
+  }
+
+  private toUsers(ids: number[]): NamedUser[] {
+    return ids
+      .map((id) => this.usersById.get(id))
+      .filter((u): u is NamedUser => !!u)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  private refreshDropdowns(): void {
+    this.directorUsers = this.toUsers(this.dids);
+
+    let tlIds = this.showTl ? this.tlids : [];
+    if (this.showDirector && this.selDirector > 0) {
+      const under = this.descendants(this.selDirector);
+      tlIds = tlIds.filter((id) => under.has(id));
+    }
+    this.tlUsers = this.toUsers(tlIds);
+
+    let execIds = this.showExec ? this.eids : [];
+    const parentId = this.selTl > 0 ? this.selTl : this.showDirector ? this.selDirector : -1;
+    if (parentId > 0) {
+      const under = this.descendants(parentId);
+      execIds = execIds.filter((id) => under.has(id));
+    }
+    this.execUsers = this.toUsers(execIds);
+  }
+
+  // Most specific selection wins. null = nothing selected (backend applies role access).
+  private selectedUserIds(): number[] | null {
+    if (this.showExec && this.selExec > 0) {
+      return [this.selExec];
+    }
+
+    const rootId = this.showTl && this.selTl > 0 ? this.selTl : this.showDirector ? this.selDirector : -1;
+
+    return rootId > 0 ? [...new Set([rootId, ...this.descendants(rootId)])] : null;
+  }
+
+  toggleHierarchyDropdown(type: 'director' | 'tl' | 'exec'): void {
+    this.openDropdown = this.openDropdown === type ? null : type;
+    this.dropdownSearch = '';
+    this.showDepartmentDropdown = false;
+    this.showUserDropdown = false;
+  }
+
+  filterHierarchyUsers(users: NamedUser[]): NamedUser[] {
+    const query = this.dropdownSearch.trim().toLowerCase();
+    return query ? users.filter((u) => u.name.toLowerCase().includes(query)) : users;
+  }
+
+  selectedHierarchyName(users: NamedUser[], selectedId: number, defaultLabel: string): string {
+    return users.find((u) => u.userId === selectedId)?.name ?? defaultLabel;
+  }
+
+  selectDirector(userId: number): void {
+    this.closeHierarchyDropdown();
+    if (userId === this.selDirector) return;
+
+    this.selDirector = userId;
+    this.selTl = -1;
+    this.selExec = -1;
+    this.refreshDropdowns();
+    this.onSearch();
+  }
+
+  selectTl(userId: number): void {
+    this.closeHierarchyDropdown();
+    if (userId === this.selTl) return;
+
+    this.selTl = userId;
+    this.selExec = -1;
+    this.refreshDropdowns();
+    this.onSearch();
+  }
+
+  selectExec(userId: number): void {
+    this.closeHierarchyDropdown();
+    if (userId === this.selExec) return;
+
+    this.selExec = userId;
+    this.onSearch();
+  }
+
+  @HostListener('document:keydown.escape')
+  closeHierarchyDropdown(): void {
+    this.openDropdown = null;
+    this.dropdownSearch = '';
+  }
+
   getReopenCountByAssignedUser(): void {
+    if (!this.treeReady) return;
+
     const formattedFromDate = this.fromDate ? this.datePipe.transform(this.fromDate, 'yyyy-MM-dd') || '' : '';
 
     const formattedToDate = this.toDate ? this.datePipe.transform(this.toDate, 'yyyy-MM-dd') || '' : '';
 
-    this.dataprovider.getReopenCountByAssignedUser(this.page, this.size, this.search, formattedFromDate, formattedToDate, this.selectedDepartmentIds).subscribe({
+    this.dataprovider.getReopenCountByAssignedUser(this.page, this.size, this.search, formattedFromDate, formattedToDate, this.selectedDepartmentIds, this.selectedUserIds()).subscribe({
       next: (response: any) => {
         this.rows = response.content || [];
         this.apiResponse = response;
@@ -320,6 +523,9 @@ export class ReopenSummaryReport implements OnInit {
       departmentIds: this.selectedDepartmentIds,
       fromDate: this.fromDate,
       toDate: this.toDate,
+      directorId: this.selDirector,
+      tlId: this.selTl,
+      execId: this.selExec,
     });
   }
 
@@ -412,6 +618,12 @@ export class ReopenSummaryReport implements OnInit {
     this.filteredUsers = [];
     this.userSearchText = '';
     this.showUserDropdown = false;
+
+    this.selDirector = -1;
+    this.selTl = -1;
+    this.selExec = -1;
+    this.closeHierarchyDropdown();
+    this.refreshDropdowns();
 
     this.saveFilterState();
     this.getReopenCountByAssignedUser();
@@ -525,9 +737,10 @@ export class ReopenSummaryReport implements OnInit {
 
     // Preserve all selected department IDs
     const departmentIds = [...this.selectedDepartmentIds];
+    const userIds = this.selectedUserIds();
 
     // Fetch first page using the applied filters
-    this.dataprovider.getReopenCountByAssignedUser(0, this.size, search, fromDate, toDate, departmentIds).subscribe({
+    this.dataprovider.getReopenCountByAssignedUser(0, this.size, search, fromDate, toDate, departmentIds, userIds).subscribe({
       next: (response: any) => {
         const firstPageData = response?.content ?? [];
         const totalPages = response?.totalPages ?? 1;
@@ -540,7 +753,7 @@ export class ReopenSummaryReport implements OnInit {
         const requests: Observable<any>[] = [];
 
         for (let pageIndex = 1; pageIndex < totalPages; pageIndex++) {
-          requests.push(this.dataprovider.getReopenCountByAssignedUser(pageIndex, this.size, search, fromDate, toDate, departmentIds));
+          requests.push(this.dataprovider.getReopenCountByAssignedUser(pageIndex, this.size, search, fromDate, toDate, departmentIds, userIds));
         }
 
         forkJoin(requests).subscribe({
@@ -615,6 +828,10 @@ export class ReopenSummaryReport implements OnInit {
     if (!target.closest('.department-dropdown')) {
       this.showDepartmentDropdown = false;
     }
+
+    if (!target.closest('.hierarchy-dropdown')) {
+      this.closeHierarchyDropdown();
+    }
   }
 
   sortColumn: string = '';
@@ -674,5 +891,23 @@ export class ReopenSummaryReport implements OnInit {
 
       return 0;
     });
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClickS(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+
+    if (!target.closest('.department-dropdown')) {
+      this.showDepartmentDropdown = false;
+    }
+
+    if (!target.closest('.hierarchy-dropdown')) {
+      this.closeHierarchyDropdown();
+    }
+
+    // User Name list: this one was never closed on outside click
+    if (!target.closest('.client-dropdown-container')) {
+      this.showUserDropdown = false;
+    }
   }
 }

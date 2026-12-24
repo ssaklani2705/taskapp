@@ -48,6 +48,102 @@
           </div>
         </div>
 
+        <!-- DIRECTOR -->
+        @if (showDirector) {
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="search-field hierarchy-dropdown" (click)="$event.stopPropagation()">
+              <label class="field-label">Director</label>
+
+              <button type="button" class="form-control text-start" (click)="toggleHierarchyDropdown('director')">
+                {{ selectedHierarchyName(directorUsers, selDirector, '--All Directors--') }}
+                <span class="float-end">▾</span>
+              </button>
+
+              @if (openDropdown === 'director') {
+                <div class="cat-panel">
+                  <input type="text" class="cat-search" placeholder="Search Director..." [(ngModel)]="dropdownSearch" autocomplete="off" />
+
+                  <div class="cat-list">
+                    <div class="cat-item cat-all" [class.active]="selDirector === -1" (click)="selectDirector(-1)">--All Directors--</div>
+
+                    @for (u of filterHierarchyUsers(directorUsers); track u.userId) {
+                      <div class="cat-item" [class.active]="selDirector === u.userId" (click)="selectDirector(u.userId)">
+                        {{ u.name }}
+                      </div>
+                    } @empty {
+                      <div class="cat-empty">No Directors found</div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- TL -->
+        @if (showTl) {
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="search-field hierarchy-dropdown" (click)="$event.stopPropagation()">
+              <label class="field-label">TL</label>
+
+              <button type="button" class="form-control text-start" (click)="toggleHierarchyDropdown('tl')">
+                {{ selectedHierarchyName(tlUsers, selTl, '--All TLs--') }}
+                <span class="float-end">▾</span>
+              </button>
+
+              @if (openDropdown === 'tl') {
+                <div class="cat-panel">
+                  <input type="text" class="cat-search" placeholder="Search TL..." [(ngModel)]="dropdownSearch" autocomplete="off" />
+
+                  <div class="cat-list">
+                    <div class="cat-item cat-all" [class.active]="selTl === -1" (click)="selectTl(-1)">--All TLs--</div>
+
+                    @for (u of filterHierarchyUsers(tlUsers); track u.userId) {
+                      <div class="cat-item" [class.active]="selTl === u.userId" (click)="selectTl(u.userId)">
+                        {{ u.name }}
+                      </div>
+                    } @empty {
+                      <div class="cat-empty">No TLs found</div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- EXECUTIVES -->
+        @if (showExec) {
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="search-field hierarchy-dropdown" (click)="$event.stopPropagation()">
+              <label class="field-label">Executives</label>
+
+              <button type="button" class="form-control text-start" (click)="toggleHierarchyDropdown('exec')">
+                {{ selectedHierarchyName(execUsers, selExec, '--All Executives--') }}
+                <span class="float-end">▾</span>
+              </button>
+
+              @if (openDropdown === 'exec') {
+                <div class="cat-panel">
+                  <input type="text" class="cat-search" placeholder="Search Executive..." [(ngModel)]="dropdownSearch" autocomplete="off" />
+
+                  <div class="cat-list">
+                    <div class="cat-item cat-all" [class.active]="selExec === -1" (click)="selectExec(-1)">--All Executives--</div>
+
+                    @for (u of filterHierarchyUsers(execUsers); track u.userId) {
+                      <div class="cat-item" [class.active]="selExec === u.userId" (click)="selectExec(u.userId)">
+                        {{ u.name }}
+                      </div>
+                    } @empty {
+                      <div class="cat-empty">No Executives found</div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
         <!-- FINANCE -->
         <div class="col-12 col-md-6 col-xl-3">
           <label class="field-label">Finance</label>

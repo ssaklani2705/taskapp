@@ -67,7 +67,7 @@
         <!-- ADDED BY (new) -->
         @if (showAddedBy) {
           <div class="col-12 col-md-6 col-xl-4">
-            <div class="status-wrapper task-category-dropdown" (click)="$event.stopPropagation()">
+            <div class="status-wrapper task-category-dropdown hier-dropdown">
               <label class="field-label">Added By</label>
               <button type="button" class="status-select cat-trigger" (click)="toggleDropdown('addedBy')">
                 <span class="cat-trigger-text">{{ selectedName(addedByUsers, selAddedBy, 'All') }}</span>
@@ -95,7 +95,7 @@
         <!-- TL (new) -->
         @if (showTl) {
           <div class="col-12 col-md-6 col-xl-4">
-            <div class="status-wrapper task-category-dropdown" (click)="$event.stopPropagation()">
+            <div class="status-wrapper task-category-dropdown hier-dropdown">
               <label class="field-label">TL</label>
               <button type="button" class="status-select cat-trigger" [disabled]="childDisabled" (click)="toggleDropdown('tl')">
                 <span class="cat-trigger-text">{{ selectedName(tlUsers, selTl, 'All TL') }}</span>
@@ -122,7 +122,7 @@
         <!-- EXECUTIVES (new) -->
         @if (showExec) {
           <div class="col-12 col-md-6 col-xl-4">
-            <div class="status-wrapper task-category-dropdown" (click)="$event.stopPropagation()">
+            <div class="status-wrapper task-category-dropdown hier-dropdown">
               <label class="field-label">Executives</label>
               <button type="button" class="status-select cat-trigger" [disabled]="childDisabled" (click)="toggleDropdown('exec')">
                 <span class="cat-trigger-text">{{ selectedName(execUsers, selExec, 'All Executives') }}</span>

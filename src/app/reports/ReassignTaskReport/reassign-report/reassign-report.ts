@@ -411,7 +411,13 @@ export class ReassignReport implements OnInit {
       return;
     }
 
-    this.filteredClients = this.clients.filter((client: any) => client.name && client.name.toLowerCase().includes(search));
+    this.filteredClients = this.clients.filter(
+      (client: any) =>
+        (client.name ?? '').toLowerCase().includes(search) ||
+        String(client.code ?? '')
+          .toLowerCase()
+          .includes(search),
+    );
 
     this.showClientDropdown = true;
 

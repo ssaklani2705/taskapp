@@ -860,3 +860,53 @@ mat-divider {
   font-size: 21px;
   pointer-events: none;
 }
+/* Add to the end of reopen-summary-report.scss */
+.hierarchy-dropdown {
+  position: relative;
+
+  .cat-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    margin-top: 4px;
+    padding: 8px;
+    background: #fff;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  .cat-search {
+    width: 100%;
+    padding: 6px 10px;
+    margin-bottom: 6px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+  }
+
+  .cat-list {
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  .cat-item {
+    padding: 6px 10px;
+    cursor: pointer;
+    border-radius: 4px;
+
+    &:hover {
+      background: #f1f3f5;
+    }
+    &.active {
+      background: #e7f1ff;
+      font-weight: 600;
+    }
+  }
+
+  .cat-empty {
+    padding: 6px 10px;
+    color: #6c757d;
+  }
+}
