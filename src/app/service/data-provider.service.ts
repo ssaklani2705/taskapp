@@ -546,17 +546,39 @@ export class DataProviderService {
     });
   }
 
-  getTaskFilterDataForIndex(isAdmin: string, userId: number, loginType: string, isHod: any): Observable<any> {
-    return this.http.get<any>(`${environment.apiBaseUrl}admin/task/getTaskFilterDataForIndex`, {
-      params: {
-        isAdmin: isAdmin.toString(),
-        userId: userId.toString(),
-        loginType: loginType.toString(),
-        isHod: isHod.toString(),
-        // clientId: clientId ?? ''
-      },
-    });
+  getTaskFilterDataForIndex(
+  isAdmin: string,
+  userId: number,
+  loginType: string,
+  isHod: any,
+  teamIds: number[] = [],
+  loginLevel: number = 0,
+): Observable<any> {
+  let params = new HttpParams()
+    .set('isAdmin', isAdmin || '')
+    .set('userId', String(userId || 0))
+    .set('loginType', loginType || '')
+    .set('isHod', isHod || '')
+    .set('loginLevel', String(loginLevel));
+
+  if (teamIds.length > 0) {
+    params = params.set('teamIds', teamIds.join(','));
   }
+
+  return this.http.get<any>(`${environment.apiBaseUrl}admin/task/getTaskFilterDataForIndex`, { params });
+}
+
+  // getTaskFilterDataForIndex(isAdmin: string, userId: number, loginType: string, isHod: any): Observable<any> {
+  //   return this.http.get<any>(`${environment.apiBaseUrl}admin/task/getTaskFilterDataForIndex`, {
+  //     params: {
+  //       isAdmin: isAdmin.toString(),
+  //       userId: userId.toString(),
+  //       loginType: loginType.toString(),
+  //       isHod: isHod.toString(),
+  //       // clientId: clientId ?? ''
+  //     },
+  //   });
+  // }
 
   changesClientIdgetTaskFilterData(isAdmin: string, userId: number, loginType: string, clientId: number, isHod: string, userType?: number | null): Observable<any> {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/task/getTaskFilterDataOnChange`, {

@@ -17,7 +17,7 @@
     <!-- SEARCH PANEL -->
     <div class="card-body border-bottom">
       <div class="row g-2 align-items-center" *ngIf="isPanelVisible">
-        <div class="col-12 col-md-6 col-xl-3">
+        <div class="col-12 col-md-6 col-xl-2">
           <div class="input-group">
             <input type="text" class="form-control" [(ngModel)]="searchQuery" placeholder="Search by Title" (keyup.enter)="onSearch()" />
             <button type="button" class="btn btn-primary" (click)="onSearch()" title="Search">
@@ -26,7 +26,7 @@
           </div>
         </div>
 
-        <div class="col-12 col-md-6 col-xl-3">
+        <div class="col-12 col-md-6 col-xl-2">
           <div class="input-group">
             <input type="text" inputmode="numeric" class="form-control" [(ngModel)]="taskIdQuery" placeholder="Search by Task Id" (input)="onTaskIdInput($event)" (keyup.enter)="onSearch()" />
             <button type="button" class="btn btn-primary" (click)="onSearch()" title="Search">

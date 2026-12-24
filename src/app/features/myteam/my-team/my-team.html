@@ -408,7 +408,8 @@
           </div>
 
           <div class="modal-body">
-            <label for="excelFile" class="form-label fw-semibold"> Select Excel File <span class="required">*</span> </label>
+            <!-- <label for="excelFile" class="form-label fw-semibold"> Select Excel File <span class="required">*</span> </label> -->
+            <label for="excelFile" class="form-label fw-semibold"> Select Excel File <small class="fw-normal">(.xlsx, Max. 10 MB)</small><span class="required">*</span> </label>
 
             <input #excelFileInput type="file" id="excelFile" class="form-control excel-file-input" accept=".xls,.xlsx" (change)="onFileSelected($event)" [disabled]="isUploading" />
 
