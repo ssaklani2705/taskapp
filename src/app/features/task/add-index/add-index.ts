@@ -1091,61 +1091,61 @@ this.executiveName = '';
   //   return (this.users || []).filter((u: any) => Number(u.userId) !== Number(this.task.assignedTo));
   // }
 
-  get buddyUsers(): any[] {
-  const list = this.users || [];
-  const selectedId = Number(this.task.assignedTo);
+//   get buddyUsers(): any[] {
+//   const list = this.users || [];
+//   const selectedId = Number(this.task.assignedTo);
 
-  if (!selectedId) {
-    return [];
-  }
+//   if (!selectedId) {
+//     return [];
+//   }
 
-  const selectedIndex = list.findIndex(
-    (u: any) => Number(u.userId) === selectedId
-  );
+//   const selectedIndex = list.findIndex(
+//     (u: any) => Number(u.userId) === selectedId
+//   );
 
-  if (selectedIndex === -1) {
-    return [];
-  }
+//   if (selectedIndex === -1) {
+//     return [];
+//   }
 
-  const selectedLevel = Number(this.userLevels[selectedId] ?? 0);
+//   const selectedLevel = Number(this.userLevels[selectedId] ?? 0);
 
-  // If an executive is selected, find their immediate TL.
-  // If a TL is selected, use that TL as the group root.
-  let rootIndex = selectedIndex;
+//   // If an executive is selected, find their immediate TL.
+//   // If a TL is selected, use that TL as the group root.
+//   let rootIndex = selectedIndex;
 
-  if (selectedLevel > 1) {
-    for (let i = selectedIndex - 1; i >= 0; i--) {
-      const level = Number(this.userLevels[list[i].userId] ?? 0);
+//   if (selectedLevel > 1) {
+//     for (let i = selectedIndex - 1; i >= 0; i--) {
+//       const level = Number(this.userLevels[list[i].userId] ?? 0);
 
-      if (level === selectedLevel - 1) {
-        rootIndex = i;
-        break;
-      }
-    }
-  }
+//       if (level === selectedLevel - 1) {
+//         rootIndex = i;
+//         break;
+//       }
+//     }
+//   }
 
-  const rootLevel = Number(
-    this.userLevels[list[rootIndex].userId] ?? 0
-  );
+//   const rootLevel = Number(
+//     this.userLevels[list[rootIndex].userId] ?? 0
+//   );
 
-  // Include the TL and their executives only.
-  const group: any[] = [];
+//   // Include the TL and their executives only.
+//   const group: any[] = [];
 
-  for (let i = rootIndex; i < list.length; i++) {
-    const level = Number(this.userLevels[list[i].userId] ?? 0);
+//   for (let i = rootIndex; i < list.length; i++) {
+//     const level = Number(this.userLevels[list[i].userId] ?? 0);
 
-    if (i > rootIndex && level <= rootLevel) {
-      break;
-    }
+//     if (i > rootIndex && level <= rootLevel) {
+//       break;
+//     }
 
-    group.push(list[i]);
-  }
+//     group.push(list[i]);
+//   }
 
-  // Buddy cannot be the same person as Assigned To.
-  return group.filter(
-    (u: any) => Number(u.userId) !== selectedId
-  );
-}
+//   // Buddy cannot be the same person as Assigned To.
+//   return group.filter(
+//     (u: any) => Number(u.userId) !== selectedId
+//   );
+// }
 
   onAssignedToChange(userId: any): void {
     this.task.assignedTo = userId;
@@ -1271,5 +1271,38 @@ onDocumentClick(event: MouseEvent): void {
   if (!target.closest('.client-dropdown-container')) {
     this.showClientDropdown = false;
   }
+}
+
+//New changes
+get buddyUsers(): any[] {
+  const list = this.users || [];
+  const selectedId = Number(this.task.assignedTo);
+  const selectedIndex = list.findIndex((u: any) => Number(u.userId) === selectedId);
+
+  if (!selectedId || selectedIndex === -1) {
+    return [];
+  }
+
+  const levelOf = (i: number) => Number(this.userLevels[list[i].userId] ?? 0);
+  let rootIndex = selectedIndex;
+
+  // No one under the selected user (executive): start the group from their TL
+  if (!this.isTeamLead(selectedIndex)) {
+    for (let i = selectedIndex - 1; i >= 0; i--) {
+      if (levelOf(i) < levelOf(selectedIndex)) {
+        rootIndex = i;
+        break;
+      }
+    }
+  }
+
+  // Root (TL) and everyone under them
+  const group = [list[rootIndex]];
+  for (let i = rootIndex + 1; i < list.length && levelOf(i) > levelOf(rootIndex); i++) {
+    group.push(list[i]);
+  }
+
+  // Buddy cannot be the Assigned To user
+  return group.filter((u: any) => Number(u.userId) !== selectedId);
 }
 }
