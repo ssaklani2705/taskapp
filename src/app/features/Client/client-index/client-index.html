@@ -28,7 +28,7 @@
     <div class="search-section" *ngIf="isPanelVisible">
       <div class="row g-2 g-lg-3 align-items-center">
         <!-- Search -->
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 col-xl-6">
           <div class="input-group">
             <input type="text" class="form-control" [(ngModel)]="searchQuery" placeholder="Search Client Name / Code / Contact Name / Contact Email / City / Location" (keyup.enter)="onSearch()" />
             <button type="button" class="btn btn-theme search-btn" (click)="onSearch()" title="Search">
@@ -38,7 +38,7 @@
         </div>
 
         <!-- State -->
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 col-xl-2">
           <div class="task-category-dropdown" (click)="$event.stopPropagation()">
             <div class="form-select cat-trigger" [class.cat-placeholder]="stateId === 0" (click)="toggleStateDropdown()">
               <span class="cat-trigger-text">{{ selectedStateName || '--All States--' }}</span>
@@ -61,7 +61,7 @@
         </div>
 
         <!-- GST -->
-        <div class="col-12 col-sm-6 col-lg-3">
+        <div class="col-12 col-sm-6 col-lg-2">
           <select class="form-select" [(ngModel)]="selectedGstFlag" (change)="onGstChange()">
             <option value="">--All GST--</option>
             <option value="1">Yes</option>
@@ -70,7 +70,7 @@
         </div>
 
         <!-- TDS -->
-        <div class="col-12 col-sm-6 col-lg-3">
+        <div class="col-12 col-sm-6 col-lg-2">
           <select class="form-select" [(ngModel)]="selectedTaxFlag" (change)="onTaxChange()">
             <option value="">-- All TDS --</option>
             <option value="1">Yes</option>
@@ -132,7 +132,7 @@
         </div>
 
         <!-- From Date -->
-        <div class="col-12 col-sm-6 col-lg-3 col-xl-">
+        <div class="col-12 col-sm-6 col-lg-3 col-xl-2">
           <div class="status-wrapper date-filter-wrapper">
             <div class="date-filter-input">
               <input
@@ -440,7 +440,8 @@
           </div>
 
           <div class="modal-body">
-            <label for="excelFile" class="form-label fw-semibold"> Select Excel File <span class="required">*</span> </label>
+            <!-- <label for="excelFile" class="form-label fw-semibold"> Select Excel File <span class="required">*</span> </label> -->
+            <label for="excelFile" class="form-label fw-semibold"> Select Excel File <small class="fw-normal">(.xlsx, Max. 10 MB)</small><span class="required">*</span> </label>
 
             <input #excelFileInput type="file" id="excelFile" class="form-control excel-file-input" accept=".xls,.xlsx" (change)="onFileSelected($event)" [disabled]="isUploading" />
 
