@@ -95,10 +95,10 @@ export class AddIndexComponent implements OnInit {
     private cdr: ChangeDetectorRef,
   ) {}
 
-serviceId = 0;
-executiveId: number | null = null;
-executiveName = '';
-private userRequestSeq = 0;
+  serviceId = 0;
+  executiveId: number | null = null;
+  executiveName = '';
+  private userRequestSeq = 0;
   ngOnInit(): void {
     const savedFilter = sessionStorage.getItem(SESSION_KEYS.TASK_MASTER_FILTER);
 
@@ -169,48 +169,47 @@ private userRequestSeq = 0;
     }
   }
 
-private loadExecutive(clientId: number | null): void {
-  this.executiveId = null;
-  this.executiveName = '';
+  private loadExecutive(clientId: number | null): void {
+    this.executiveId = null;
+    this.executiveName = '';
 
-  // only External tasks (userType 2) with a client, and only services 2 / 3
-  if (!clientId || Number(this.task.userType) !== 2 || (this.serviceId !== 2 && this.serviceId !== 3)) {
-    return;
+    // only External tasks (userType 2) with a client, and only services 2 / 3
+    if (!clientId || Number(this.task.userType) !== 2 || (this.serviceId !== 2 && this.serviceId !== 3)) {
+      return;
+    }
+
+    this.dataprovider.getExecutive(Number(clientId), this.serviceId).subscribe({
+      next: (res) => {
+        // ignore a late response if the client changed meanwhile
+        if (Number(this.task.clientId) !== Number(clientId)) return;
+
+        this.executiveId = res.executiveId ?? null;
+        this.executiveName = res.executiveName ?? '';
+        // this.applyDefaultExecutive();
+        if (this.task.taskCategoryId) {
+          this.applyDefaultExecutive(); // list already loaded by the client change
+        } else {
+          this.onchangeloadUserDropdownData(); // no category yet: load with category 0
+        }
+      },
+      error: (err) => {
+        console.error('Failed to get executive', err);
+      },
+    });
   }
 
-  this.dataprovider.getExecutive(Number(clientId), this.serviceId).subscribe({
-    next: (res) => {
-      // ignore a late response if the client changed meanwhile
-      if (Number(this.task.clientId) !== Number(clientId)) return;
+  // Select the executive by default when it is valid.
+  // No category yet -> list is empty, so select it; otherwise it must be in the list.
+  private applyDefaultExecutive(): void {
+    if (!this.executiveId || this.task.assignedTo) return;
 
-      this.executiveId = res.executiveId ?? null;
-      this.executiveName = res.executiveName ?? '';
-      // this.applyDefaultExecutive();
-      if (this.task.taskCategoryId) {
-  this.applyDefaultExecutive();          // list already loaded by the client change
-} else {
-  this.onchangeloadUserDropdownData();   // no category yet: load with category 0
-}
-    },
-    error: (err) => {
-      console.error('Failed to get executive', err);
-    },
-  });
-}
-
-// Select the executive by default when it is valid.
-// No category yet -> list is empty, so select it; otherwise it must be in the list.
-private applyDefaultExecutive(): void {
-  if (!this.executiveId || this.task.assignedTo) return;
-
-  const inList = this.users.some((u: any) => Number(u.userId) === Number(this.executiveId));
-  if (inList || !this.task.taskCategoryId) {
-    this.task.assignedTo = this.executiveId;
+    const inList = this.users.some((u: any) => Number(u.userId) === Number(this.executiveId));
+    if (inList || !this.task.taskCategoryId) {
+      this.task.assignedTo = this.executiveId;
       this.clearBuddyIfSameAsAssignee();
-
+    }
   }
-}
-  
+
   // ============================================================
   // LOAD TASK
   // ============================================================
@@ -348,11 +347,11 @@ private applyDefaultExecutive(): void {
   // ============================================================
   // SUBMIT
   // ============================================================
-isSaving = false;
+  isSaving = false;
   onSubmit(form: any): void {
-      if (this.isSaving) {
-        return; // a save is already in progress
-      }
+    if (this.isSaving) {
+      return; // a save is already in progress
+    }
     if (form.invalid || this.pdfError || this.zipError) {
       form.control.markAllAsTouched();
       return;
@@ -362,8 +361,6 @@ isSaving = false;
       Swal.fire('Please wait', 'Checking employee availability for the selected category...', 'info');
       return;
     }
-
-    
 
     this.task.addedBy = this.userId ? Number(this.userId) : null;
 
@@ -425,7 +422,7 @@ isSaving = false;
           Swal.fire('Success', response.message, 'success');
           this.backToIndexPage();
         } else {
-           this.isSaving = false;
+          this.isSaving = false;
           Swal.fire('Error', response?.message || 'Unable to save task.', 'error');
         }
       },
@@ -519,7 +516,7 @@ isSaving = false;
       this.endDateError = '';
       this.taskCategoryEmployeeError = false;
       this.executiveId = null;
-this.executiveName = '';
+      this.executiveName = '';
 
       // The category list was loaded for the previous type / client
       this.onchangeloadDropdownData();
@@ -604,30 +601,28 @@ this.executiveName = '';
 
   // Assigned To list: depends on Task Category and Start/End date (weekly off).
   // Employee workload is NOT checked any more.
-onchangeloadUserDropdownData(onLoaded?: () => void): void {
-  // first line of the method
-  const seq = ++this.userRequestSeq;
+  onchangeloadUserDropdownData(onLoaded?: () => void): void {
+    // first line of the method
+    const seq = ++this.userRequestSeq;
 
-  const categoryId = Number(this.task.taskCategoryId || 0);
+    const categoryId = Number(this.task.taskCategoryId || 0);
 
-  // no category and no default executive: nothing to load yet
-  if (!categoryId && !this.executiveId) {
-    this.users = [];
-    this.task.assignedTo = null;
-    return;
-  }
+    // no category and no default executive: nothing to load yet
+    if (!categoryId && !this.executiveId) {
+      this.users = [];
+      this.task.assignedTo = null;
+      return;
+    }
 
-  const userType = Number(this.task.userType);
-  const startDate = this.task.startDate ? this.datePipe.transform(this.task.startDate, 'yyyy-MM-dd') : null;
-  const endDate = this.task.endDate ? this.datePipe.transform(this.task.endDate, 'yyyy-MM-dd') : null;
-  const clientId = userType === 1 ? 0 : Number(this.task.clientId || 0);
+    const userType = Number(this.task.userType);
+    const startDate = this.task.startDate ? this.datePipe.transform(this.task.startDate, 'yyyy-MM-dd') : null;
+    const endDate = this.task.endDate ? this.datePipe.transform(this.task.endDate, 'yyyy-MM-dd') : null;
+    const clientId = userType === 1 ? 0 : Number(this.task.clientId || 0);
 
-  this.dataprovider
-    .changesCategoryIdgetUserFilterData(this.isAdmin, this.userId, this.loginType, clientId, categoryId, 0, startDate, endDate, userType)
-    .subscribe({
+    this.dataprovider.changesCategoryIdgetUserFilterData(this.isAdmin, this.userId, this.loginType, clientId, categoryId, 0, startDate, endDate, userType).subscribe({
       next: (res: any) => {
         // first line inside both next: and error:
-if (seq !== this.userRequestSeq) return;
+        if (seq !== this.userRequestSeq) return;
         const data = res?.data || res;
         this.users = data?.assignedUsers || [];
         this.userLevels = res.levels ?? {};
@@ -649,12 +644,12 @@ if (seq !== this.userRequestSeq) return;
       },
       error: (error: any) => {
         // first line inside both next: and error:
-if (seq !== this.userRequestSeq) return;
+        if (seq !== this.userRequestSeq) return;
         console.error('Error loading assigned users:', error);
         this.users = [];
       },
     });
-}
+  }
 
   loadDropdownData(): void {
     this.dataprovider.getTaskFilterData(this.isAdmin, this.userId, this.loginType, this.isHod).subscribe({
@@ -694,20 +689,20 @@ if (seq !== this.userRequestSeq) return;
   //   this.refreshAssigneesForClient();
   // }
   onClientChange(clientId: number | null): void {
-  this.task.clientId = clientId;
-  this.refreshAssigneesForClient();   // clears assignee first
-  this.loadExecutive(clientId);       // then sets the default
-}
+    this.task.clientId = clientId;
+    this.refreshAssigneesForClient(); // clears assignee first
+    this.loadExecutive(clientId); // then sets the default
+  }
   // onManagerClientChange(clientId: number | null): void {
   //   this.task.clientId = clientId;
   //   this.refreshAssigneesForClient();
   // }
 
   onManagerClientChange(clientId: number | null): void {
-  this.task.clientId = clientId;
-  this.refreshAssigneesForClient();
-  this.loadExecutive(clientId);       // was missing here
-}
+    this.task.clientId = clientId;
+    this.refreshAssigneesForClient();
+    this.loadExecutive(clientId); // was missing here
+  }
 
   // Task Category, dates and category list do not depend on Client.
   // Only the Manager-type assignee list uses the client (client's manager).
@@ -730,8 +725,7 @@ if (seq !== this.userRequestSeq) return;
   filterClients(): void {
     this.clientTouched = true;
 
-    // The text was edited by keyboard: if it no longer matches the selected
-    // client, treat it as deselected (same as clicking the red cross)
+    // The text was edited: if it no longer matches the selected client, deselect it
     if (this.task.clientId) {
       const selected = this.clients.find((c: any) => Number(c.clientId) === Number(this.task.clientId));
 
@@ -748,7 +742,14 @@ if (seq !== this.userRequestSeq) return;
       return;
     }
 
-    this.filteredClients = this.clients.filter((client) => client.name.toLowerCase().includes(search));
+    this.filteredClients = this.clients.filter(
+      (client: any) =>
+        (client.name ?? '').toLowerCase().includes(search) ||
+        String(client.code ?? '')
+          .toLowerCase()
+          .includes(search),
+    );
+
     this.showClientDropdown = true;
   }
 
@@ -944,7 +945,7 @@ if (seq !== this.userRequestSeq) return;
   //   if (!category) return false; // no category selected yet: Client stays mandatory
   //   return this.CLIENT_OPTIONAL_DEPARTMENTS.includes(Number(category.departmentId));
   // }
-    get isClientOptional(): boolean {
+  get isClientOptional(): boolean {
     // Internal task: Client is never required (non-manager login)
     if (this.loginType !== 'manager' && Number(this.task.userType) === 1) {
       return true;
@@ -1030,7 +1031,7 @@ if (seq !== this.userRequestSeq) return;
     this.users = [];
     this.noEmployeeError = '';
     this.executiveId = null;
-this.executiveName = '';
+    this.executiveName = '';
   }
 
   // Called only when the user clicks a category in the dropdown
@@ -1092,60 +1093,54 @@ this.executiveName = '';
   // }
 
   get buddyUsers(): any[] {
-  const list = this.users || [];
-  const selectedId = Number(this.task.assignedTo);
+    const list = this.users || [];
+    const selectedId = Number(this.task.assignedTo);
 
-  if (!selectedId) {
-    return [];
-  }
+    if (!selectedId) {
+      return [];
+    }
 
-  const selectedIndex = list.findIndex(
-    (u: any) => Number(u.userId) === selectedId
-  );
+    const selectedIndex = list.findIndex((u: any) => Number(u.userId) === selectedId);
 
-  if (selectedIndex === -1) {
-    return [];
-  }
+    if (selectedIndex === -1) {
+      return [];
+    }
 
-  const selectedLevel = Number(this.userLevels[selectedId] ?? 0);
+    const selectedLevel = Number(this.userLevels[selectedId] ?? 0);
 
-  // If an executive is selected, find their immediate TL.
-  // If a TL is selected, use that TL as the group root.
-  let rootIndex = selectedIndex;
+    // If an executive is selected, find their immediate TL.
+    // If a TL is selected, use that TL as the group root.
+    let rootIndex = selectedIndex;
 
-  if (selectedLevel > 1) {
-    for (let i = selectedIndex - 1; i >= 0; i--) {
-      const level = Number(this.userLevels[list[i].userId] ?? 0);
+    if (selectedLevel > 1) {
+      for (let i = selectedIndex - 1; i >= 0; i--) {
+        const level = Number(this.userLevels[list[i].userId] ?? 0);
 
-      if (level === selectedLevel - 1) {
-        rootIndex = i;
-        break;
+        if (level === selectedLevel - 1) {
+          rootIndex = i;
+          break;
+        }
       }
     }
-  }
 
-  const rootLevel = Number(
-    this.userLevels[list[rootIndex].userId] ?? 0
-  );
+    const rootLevel = Number(this.userLevels[list[rootIndex].userId] ?? 0);
 
-  // Include the TL and their executives only.
-  const group: any[] = [];
+    // Include the TL and their executives only.
+    const group: any[] = [];
 
-  for (let i = rootIndex; i < list.length; i++) {
-    const level = Number(this.userLevels[list[i].userId] ?? 0);
+    for (let i = rootIndex; i < list.length; i++) {
+      const level = Number(this.userLevels[list[i].userId] ?? 0);
 
-    if (i > rootIndex && level <= rootLevel) {
-      break;
+      if (i > rootIndex && level <= rootLevel) {
+        break;
+      }
+
+      group.push(list[i]);
     }
 
-    group.push(list[i]);
+    // Buddy cannot be the same person as Assigned To.
+    return group.filter((u: any) => Number(u.userId) !== selectedId);
   }
-
-  // Buddy cannot be the same person as Assigned To.
-  return group.filter(
-    (u: any) => Number(u.userId) !== selectedId
-  );
-}
 
   onAssignedToChange(userId: any): void {
     this.task.assignedTo = userId;
@@ -1169,107 +1164,101 @@ this.executiveName = '';
     );
   }
 
-
   assigneeOpen = false;
 
-// getAssigneeName(user: any): string {
-//   return this.loginType !== 'manager' && user.userId == this.userId ? 'Self' : user.firstName;
-// }
-getAssigneeName(user: any): string {
-  const isExecutive = !!this.executiveId && Number(user.userId) === Number(this.executiveId);
-  return this.loginType !== 'manager' && user.userId == this.userId && !isExecutive
-    ? 'Self'
-    : user.firstName;
-}
-
-// get selectedAssigneeName(): string {
-//   const user = this.users.find((u: any) => u.userId === this.task.assignedTo);
-//   return user ? this.getAssigneeName(user) : 'Select User';
-// }
-
-get selectedAssigneeName(): string {
-  const user = this.users.find((u: any) => u.userId === this.task.assignedTo);
-  if (user) return this.getAssigneeName(user);
-
-  // default executive, before the category list is loaded
-  if (this.task.assignedTo && Number(this.task.assignedTo) === Number(this.executiveId) && this.executiveName) {
-    return this.executiveName;
+  // getAssigneeName(user: any): string {
+  //   return this.loginType !== 'manager' && user.userId == this.userId ? 'Self' : user.firstName;
+  // }
+  getAssigneeName(user: any): string {
+    const isExecutive = !!this.executiveId && Number(user.userId) === Number(this.executiveId);
+    return this.loginType !== 'manager' && user.userId == this.userId && !isExecutive ? 'Self' : user.firstName;
   }
-  return 'Select User';
-}
 
-selectAssignee(userId: number): void {
-  this.task.assignedTo = userId;
-  this.assigneeOpen = false;
-  this.onAssignedToChange(userId);
-}
+  // get selectedAssigneeName(): string {
+  //   const user = this.users.find((u: any) => u.userId === this.task.assignedTo);
+  //   return user ? this.getAssigneeName(user) : 'Select User';
+  // }
 
-// @HostListener('document:click')
-// closeAssignee(): void {
-//   this.assigneeOpen = false;
-// }
+  get selectedAssigneeName(): string {
+    const user = this.users.find((u: any) => u.userId === this.task.assignedTo);
+    if (user) return this.getAssigneeName(user);
 
-userLevels: Record<number, number> = {};
-
-// getAssigneeLabel(user: any): string {
-//   const level = this.userLevels[user.userId] ?? 0;
-//   const indent = '\u00A0'.repeat(level * 4) + (level > 0 ? '└ ' : '');
-//   const name = this.loginType !== 'manager' && user.userId == this.userId ? 'Self' : user.firstName;
-//   return indent + name;
-// }
-getAssigneeLabel(user: any): string {
-  const level = this.userLevels[user.userId] ?? 0;
-  const indent = '\u00A0'.repeat(level * 4) + (level > 0 ? '└ ' : '');
-  return indent + this.getAssigneeName(user);
-}
-
-isTeamLead(index: number): boolean {
-  const next = this.users[index + 1];
-  return !!next && (this.userLevels[next.userId] ?? 0) > (this.userLevels[this.users[index].userId] ?? 0);
-}
-
-
-
-buddyOpen = false;
-
-toggleBuddy(): void {
-  this.assigneeOpen = false;
-  this.buddyOpen = !this.buddyOpen;
-}
-
-selectBuddy(userId: number | null): void {
-  this.task.buddyId = userId;
-  this.buddyOpen = false;
-}
-
-get selectedBuddyName(): string {
-  const user = this.users.find((u: any) => Number(u.userId) === Number(this.task.buddyId));
-  return user ? this.getAssigneeName(user) : 'Select Buddy';
-}
-
-@HostListener('document:click')
-closeAssignee(): void {
-  this.assigneeOpen = false;
-  this.buddyOpen = false;
-}
-
-
-@HostListener('document:click', ['$event'])
-onDocumentClick(event: MouseEvent): void {
-  const target = event.target as HTMLElement;
-
-  if (!target.closest('.category-dropdown-container')) {
-    this.showCategoryDropdown = false;
-    this.categorySearchText = '';
+    // default executive, before the category list is loaded
+    if (this.task.assignedTo && Number(this.task.assignedTo) === Number(this.executiveId) && this.executiveName) {
+      return this.executiveName;
+    }
+    return 'Select User';
   }
-  if (!target.closest('.assignee-dropdown')) {
+
+  selectAssignee(userId: number): void {
+    this.task.assignedTo = userId;
     this.assigneeOpen = false;
+    this.onAssignedToChange(userId);
   }
-  if (!target.closest('.buddy-dropdown')) {
+
+  // @HostListener('document:click')
+  // closeAssignee(): void {
+  //   this.assigneeOpen = false;
+  // }
+
+  userLevels: Record<number, number> = {};
+
+  // getAssigneeLabel(user: any): string {
+  //   const level = this.userLevels[user.userId] ?? 0;
+  //   const indent = '\u00A0'.repeat(level * 4) + (level > 0 ? '└ ' : '');
+  //   const name = this.loginType !== 'manager' && user.userId == this.userId ? 'Self' : user.firstName;
+  //   return indent + name;
+  // }
+  getAssigneeLabel(user: any): string {
+    const level = this.userLevels[user.userId] ?? 0;
+    const indent = '\u00A0'.repeat(level * 4) + (level > 0 ? '└ ' : '');
+    return indent + this.getAssigneeName(user);
+  }
+
+  isTeamLead(index: number): boolean {
+    const next = this.users[index + 1];
+    return !!next && (this.userLevels[next.userId] ?? 0) > (this.userLevels[this.users[index].userId] ?? 0);
+  }
+
+  buddyOpen = false;
+
+  toggleBuddy(): void {
+    this.assigneeOpen = false;
+    this.buddyOpen = !this.buddyOpen;
+  }
+
+  selectBuddy(userId: number | null): void {
+    this.task.buddyId = userId;
     this.buddyOpen = false;
   }
-  if (!target.closest('.client-dropdown-container')) {
-    this.showClientDropdown = false;
+
+  get selectedBuddyName(): string {
+    const user = this.users.find((u: any) => Number(u.userId) === Number(this.task.buddyId));
+    return user ? this.getAssigneeName(user) : 'Select Buddy';
   }
-}
+
+  @HostListener('document:click')
+  closeAssignee(): void {
+    this.assigneeOpen = false;
+    this.buddyOpen = false;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+
+    if (!target.closest('.category-dropdown-container')) {
+      this.showCategoryDropdown = false;
+      this.categorySearchText = '';
+    }
+    if (!target.closest('.assignee-dropdown')) {
+      this.assigneeOpen = false;
+    }
+    if (!target.closest('.buddy-dropdown')) {
+      this.buddyOpen = false;
+    }
+    if (!target.closest('.client-dropdown-container')) {
+      this.showClientDropdown = false;
+    }
+  }
 }

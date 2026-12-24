@@ -10,6 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
 interface Client {
   clientId: number;
   name: string;
+  code?: string | number;
 }
 
 interface TaskCategory {
@@ -555,6 +556,17 @@ export class AddRecurring implements OnInit {
   }
 
   filterClients(): void {
+    // If the text no longer matches the selected client, deselect it
+    const selectedId = this.recurringForm.get('clientId')?.value;
+
+    if (selectedId) {
+      const selected = this.clients.find((c) => Number(c.clientId) === Number(selectedId));
+
+      if (selected && selected.name !== this.clientSearchText) {
+        this.recurringForm.patchValue({ clientId: null });
+      }
+    }
+
     const search = this.clientSearchText.trim().toLowerCase();
 
     if (search.length < 3) {
@@ -563,7 +575,13 @@ export class AddRecurring implements OnInit {
       return;
     }
 
-    this.filteredClients = this.clients.filter((client) => client.name.toLowerCase().includes(search));
+    this.filteredClients = this.clients.filter(
+      (client) =>
+        (client.name ?? '').toLowerCase().includes(search) ||
+        String(client.code ?? '')
+          .toLowerCase()
+          .includes(search),
+    );
 
     this.showClientDropdown = true;
   }
