@@ -372,7 +372,12 @@ export class ReassignReport implements OnInit {
   }
 
   loadTaskCategories(): void {
-    this.dataprovider.getTaskCategories().subscribe({
+    let serviceId: number | null = null;
+
+    if (isPlatformBrowser(this.platformId) && this.loginTypenew === 3) {
+      serviceId = Number(sessionStorage.getItem('serviceId')) || null;
+    }
+    this.dataprovider.getTaskCategories(serviceId).subscribe({
       next: (res: any) => {
         this.taskCategories = Array.isArray(res) ? res : (res?.data ?? res?.content ?? []);
         this.buildGroupedCategories();
@@ -510,7 +515,12 @@ export class ReassignReport implements OnInit {
   }
 
   loadActiveClients(): void {
-    this.dataprovider.findByActiveClient().subscribe({
+    let serviceId: number | null = null;
+
+    if (isPlatformBrowser(this.platformId) && this.loginTypenew === 3) {
+      serviceId = Number(sessionStorage.getItem('serviceId')) || null;
+    }
+    this.dataprovider.findByActiveClient(serviceId).subscribe({
       next: (res: any) => {
         this.clients = Array.isArray(res) ? res : (res?.data ?? res?.content ?? []);
 

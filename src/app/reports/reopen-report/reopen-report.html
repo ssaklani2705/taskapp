@@ -5,7 +5,6 @@
       <div class="page-title d-flex align-items-center">
         <mat-icon>refresh</mat-icon>
         <span>Re-open Report</span>
-
         <button type="button" class="collapse-btn" (click)="togglePanel()" [attr.aria-expanded]="isPanelVisible" title="Toggle Search Panel">
           @if (isPanelVisible) {
             <i class="fa-solid fa-angle-up"></i>
@@ -15,9 +14,7 @@
         </button>
       </div>
     </div>
-
     <mat-divider></mat-divider>
-
     <!-- SEARCH PANEL -->
     <div class="search-panel" *ngIf="isPanelVisible">
       <div class="row g-3 align-items-end">
@@ -68,7 +65,7 @@
         @if (showAddedBy) {
           <div class="col-12 col-md-6 col-xl-4">
             <div class="status-wrapper task-category-dropdown hier-dropdown">
-              <label class="field-label">Added By</label>
+              <label class="field-label">Assigned To</label>
               <button type="button" class="status-select cat-trigger" (click)="toggleDropdown('addedBy')">
                 <span class="cat-trigger-text">{{ selectedName(addedByUsers, selAddedBy, 'All') }}</span>
                 <span class="cat-caret">&#9662;</span>

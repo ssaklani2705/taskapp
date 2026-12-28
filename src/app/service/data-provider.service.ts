@@ -546,27 +546,20 @@ export class DataProviderService {
     });
   }
 
-  getTaskFilterDataForIndex(
-  isAdmin: string,
-  userId: number,
-  loginType: string,
-  isHod: any,
-  teamIds: number[] = [],
-  loginLevel: number = 0,
-): Observable<any> {
-  let params = new HttpParams()
-    .set('isAdmin', isAdmin || '')
-    .set('userId', String(userId || 0))
-    .set('loginType', loginType || '')
-    .set('isHod', isHod || '')
-    .set('loginLevel', String(loginLevel));
+  getTaskFilterDataForIndex(isAdmin: string, userId: number, loginType: string, isHod: any, teamIds: number[] = [], loginLevel: number = 0): Observable<any> {
+    let params = new HttpParams()
+      .set('isAdmin', isAdmin || '')
+      .set('userId', String(userId || 0))
+      .set('loginType', loginType || '')
+      .set('isHod', isHod || '')
+      .set('loginLevel', String(loginLevel));
 
-  if (teamIds.length > 0) {
-    params = params.set('teamIds', teamIds.join(','));
+    if (teamIds.length > 0) {
+      params = params.set('teamIds', teamIds.join(','));
+    }
+
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/task/getTaskFilterDataForIndex`, { params });
   }
-
-  return this.http.get<any>(`${environment.apiBaseUrl}admin/task/getTaskFilterDataForIndex`, { params });
-}
 
   // getTaskFilterDataForIndex(isAdmin: string, userId: number, loginType: string, isHod: any): Observable<any> {
   //   return this.http.get<any>(`${environment.apiBaseUrl}admin/task/getTaskFilterDataForIndex`, {
@@ -865,8 +858,12 @@ export class DataProviderService {
     });
   }
 
-  getTaskCategories() {
-    return this.http.get<any>(`${environment.apiBaseUrl}admin/taskcategory/active`);
+  getTaskCategories(serviceId: number | null = null) {
+    const params: Record<string, number> = {};
+    if (serviceId) {
+      params['serviceId'] = serviceId;
+    }
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/taskcategory/active`, { params });
   }
 
   // getActiveTaskCategoriesForRecurring(userId: any, isAdmin: any, loginType: any, isHod: any, clientId: any,recurringGst: any) {
@@ -1455,8 +1452,9 @@ export class DataProviderService {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/active_users`);
   }
 
-  findByActiveClient() {
-    return this.http.get<any>(`${environment.apiBaseUrl}admin/active_clients`);
+  findByActiveClient(serviceId: number | null = null) {
+    const params: Record<string, number> = serviceId ? { serviceId } : {};
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/active_clients`, { params });
   }
 
   activeCompanyList() {
@@ -1561,7 +1559,7 @@ export class DataProviderService {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/task_reassign/old-user-task-count`, { params });
   }
 
-  getTransactionHistory(page: number, size: number, search?: string, moduleId?: number, userId?: number, fromDate?: string, toDate?: string) {
+  getTransactionHistory(page: number, size: number, search?: string, moduleId?: number, userId?: number, fromDate?: string, toDate?: string, userIds?: number[] | null) {
     let params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString())
@@ -1575,6 +1573,10 @@ export class DataProviderService {
 
     if (toDate) {
       params = params.set('toDate', toDate);
+    }
+
+    if (userIds?.length) {
+      params = params.set('userIds', userIds.join(','));
     }
 
     return this.http.get<any>(`${environment.apiBaseUrl}admin/transaction/transaction-history`, { params });
@@ -1874,13 +1876,17 @@ export class DataProviderService {
     return this.http.get<ApiResponse<ServiceWithCategories[]>>(`${environment.apiBaseUrl}admin/site-setting/view/${clientId}`);
   }
 
-  getUserClientCounts(page: number, size: number, search: string = '', serviceId: number | null = null) {
-    const params = {
+  getUserClientCounts(page: number, size: number, search: string = '', serviceId: number | null = null, userIds: number[] | null = null) {
+    const params: { [key: string]: string } = {
       page: page.toString(),
       size: size.toString(),
       search: search,
       serviceId: (serviceId ?? 0).toString(),
     };
+
+    if (userIds?.length) {
+      params['userIds'] = userIds.join(',');
+    }
 
     return this.http.get<any>(`${environment.apiBaseUrl}admin/user-client-counts`, { params });
   }

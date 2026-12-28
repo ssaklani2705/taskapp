@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Component, HostListener, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatDividerModule } from '@angular/material/divider';
@@ -15,6 +15,11 @@ export interface UserClientCount {
   userName: string;
   crmClientCount: number;
   accClientCount: number;
+}
+
+interface NamedUser {
+  userId: number;
+  name: string;
 }
 
 @Component({
@@ -45,15 +50,51 @@ export class TlAllotmentReport implements OnInit {
   filteredUsers: UserClientCount[] = [];
   showUserDropdown = false;
 
+  // Logged-in user hierarchy
+  loginTypenew = 4;
+  private dids: number[] = [];
+  private tlids: number[] = [];
+  private eids: number[] = [];
+
+  // Director / TL / Executive filters
+  selDirector = -1;
+  selTl = -1;
+  selExec = -1;
+
+  directorUsers: NamedUser[] = [];
+  tlUsers: NamedUser[] = [];
+  execUsers: NamedUser[] = [];
+
+  openDropdown: 'director' | 'tl' | 'exec' | null = null;
+  dropdownSearch = '';
+
+  private usersById = new Map<number, NamedUser>();
+  private childrenOf = new Map<number, number[]>();
+
   constructor(
     private dataprovider: DataProviderService,
     private sessionService: SessionStorageService,
+    @Inject(PLATFORM_ID) private platformId: Object,
   ) {}
 
   ngOnInit(): void {
     this.sessionService.clearOtherSessions(this.filterKey);
 
     const filterState = this.sessionService.getItem(this.filterKey);
+
+    if (isPlatformBrowser(this.platformId)) {
+      const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
+
+      this.loginTypenew = sessionStorage.getItem('isAdmin') === 'Y' ? 1 : Number(sub.loginType ?? 4);
+
+      if (this.loginTypenew < 1 || this.loginTypenew > 4) {
+        this.loginTypenew = 4;
+      }
+
+      this.dids = (sub.dids || []).map(Number);
+      this.tlids = (sub.tlids || []).map(Number);
+      this.eids = (sub.eids || []).map(Number);
+    }
 
     if (filterState) {
       this.currentPage = filterState.currentPage ?? 1;
@@ -64,10 +105,185 @@ export class TlAllotmentReport implements OnInit {
       this.search = filterState.searchText ?? '';
       this.searchQuery = this.search;
       this.serviceId = filterState.serviceId ?? null;
+      this.selDirector = Number(filterState.directorId ?? -1);
+      this.selTl = Number(filterState.tlId ?? -1);
+      this.selExec = Number(filterState.execId ?? -1);
     }
 
     this.loadServices();
-    this.getUserClientCounts();
+    this.loadTeamTree(); // loads the report once the tree is ready
+  }
+
+  // ===================== HIERARCHY FILTERS =====================
+
+  get showDirector(): boolean {
+    return this.loginTypenew === 1;
+  }
+
+  get showTl(): boolean {
+    return this.loginTypenew <= 2;
+  }
+
+  get showExec(): boolean {
+    return this.loginTypenew <= 3;
+  }
+
+  private loadTeamTree(): void {
+    const teamIds = [...new Set([...this.dids, ...this.tlids, ...this.eids])];
+
+    if (!teamIds.length) {
+      this.getUserClientCounts();
+      return;
+    }
+
+    this.dataprovider.getReimbursementTeamTree(teamIds).subscribe({
+      next: (res: any) => {
+        const rows: any[] = Array.isArray(res?.data) ? res.data : [];
+
+        this.usersById.clear();
+        this.childrenOf.clear();
+
+        rows.forEach((u: any) => {
+          if (u?.userId == null) {
+            return;
+          }
+
+          const id = Number(u.userId);
+
+          this.usersById.set(id, { userId: id, name: (u.name || '').trim() || `User ${id}` });
+
+          if (u.reportingId != null) {
+            const parent = Number(u.reportingId);
+            this.childrenOf.set(parent, [...(this.childrenOf.get(parent) || []), id]);
+          }
+        });
+
+        this.refreshDropdowns();
+        this.getUserClientCounts();
+      },
+      error: (error: any) => {
+        console.error('Failed to load TL allotment report team tree:', error);
+        this.getUserClientCounts();
+      },
+    });
+  }
+
+  private descendants(rootId: number): Set<number> {
+    const result = new Set<number>();
+    let currentLevel = [rootId];
+
+    while (currentLevel.length > 0) {
+      const nextLevel: number[] = [];
+
+      for (const id of currentLevel) {
+        for (const childId of this.childrenOf.get(id) || []) {
+          if (!result.has(childId)) {
+            result.add(childId);
+            nextLevel.push(childId);
+          }
+        }
+      }
+
+      currentLevel = nextLevel;
+    }
+
+    return result;
+  }
+
+  private toUsers(ids: number[]): NamedUser[] {
+    return ids
+      .map((id) => this.usersById.get(id))
+      .filter((u): u is NamedUser => !!u)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  private refreshDropdowns(): void {
+    this.directorUsers = this.toUsers(this.dids);
+
+    let tlIds = this.tlids;
+
+    if (this.showDirector && this.selDirector > 0) {
+      const underDirector = this.descendants(this.selDirector);
+      tlIds = tlIds.filter((id) => underDirector.has(id));
+    }
+
+    this.tlUsers = this.showTl ? this.toUsers(tlIds) : [];
+
+    const rootId = this.selTl > 0 ? this.selTl : this.showDirector ? this.selDirector : -1;
+    let execIds = this.eids;
+
+    if (rootId > 0) {
+      const underRoot = this.descendants(rootId);
+      execIds = execIds.filter((id) => underRoot.has(id));
+    }
+
+    this.execUsers = this.showExec ? this.toUsers(execIds) : [];
+  }
+
+  toggleHierarchyDropdown(type: 'director' | 'tl' | 'exec'): void {
+    this.openDropdown = this.openDropdown === type ? null : type;
+    this.dropdownSearch = '';
+  }
+
+  filterHierarchyUsers(users: NamedUser[]): NamedUser[] {
+    const search = this.dropdownSearch.trim().toLowerCase();
+
+    return search ? users.filter((u) => u.name.toLowerCase().includes(search)) : users;
+  }
+
+  selectedHierarchyName(users: NamedUser[], selectedId: number, defaultLabel: string): string {
+    return users.find((u) => u.userId === selectedId)?.name ?? defaultLabel;
+  }
+
+  selectDirector(userId: number): void {
+    this.openDropdown = null;
+
+    if (userId !== this.selDirector) {
+      this.selDirector = userId;
+      this.selTl = -1;
+      this.selExec = -1;
+      this.refreshDropdowns();
+      this.onSearch();
+    }
+  }
+
+  selectTl(userId: number): void {
+    this.openDropdown = null;
+
+    if (userId !== this.selTl) {
+      this.selTl = userId;
+      this.selExec = -1;
+      this.refreshDropdowns();
+      this.onSearch();
+    }
+  }
+
+  selectExec(userId: number): void {
+    this.openDropdown = null;
+
+    if (userId !== this.selExec) {
+      this.selExec = userId;
+      this.onSearch();
+    }
+  }
+
+  // null = nothing selected; the backend applies role-based access
+  private buildScopeIds(): number[] | null {
+    if (this.showExec && this.selExec > 0) {
+      return [this.selExec];
+    }
+
+    const rootId = this.showTl && this.selTl > 0 ? this.selTl : this.showDirector ? this.selDirector : -1;
+
+    return rootId > 0 ? [...new Set([rootId, ...this.descendants(rootId)])] : null;
+  }
+
+  @HostListener('document:click', ['$event'])
+  closeHierarchyDropdowns(event: MouseEvent): void {
+    if (!(event.target as HTMLElement).closest('.hierarchy-dropdown')) {
+      this.openDropdown = null;
+      this.dropdownSearch = '';
+    }
   }
 
   saveFilterState(): void {
@@ -75,6 +291,9 @@ export class TlAllotmentReport implements OnInit {
       currentPage: this.currentPage,
       searchText: this.search.trim(),
       serviceId: this.serviceId,
+      directorId: this.selDirector,
+      tlId: this.selTl,
+      execId: this.selExec,
       page: this.page,
       size: this.size,
     };
@@ -89,7 +308,7 @@ export class TlAllotmentReport implements OnInit {
   getUserClientCounts(): void {
     this.isLoading = true;
 
-    this.dataprovider.getUserClientCounts(this.page, this.size, this.search, this.serviceId).subscribe({
+    this.dataprovider.getUserClientCounts(this.page, this.size, this.search, this.serviceId, this.buildScopeIds()).subscribe({
       next: (res: any) => {
         this.apiResponse = res;
 
@@ -181,6 +400,13 @@ export class TlAllotmentReport implements OnInit {
     this.searchQuery = '';
     this.search = '';
     this.serviceId = null;
+
+    this.selDirector = -1;
+    this.selTl = -1;
+    this.selExec = -1;
+    this.openDropdown = null;
+    this.dropdownSearch = '';
+    this.refreshDropdowns();
 
     this.showUserDropdown = false;
     this.filteredUsers = [];

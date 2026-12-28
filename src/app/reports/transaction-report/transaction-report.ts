@@ -30,6 +30,11 @@ export interface Module {
   name: string;
 }
 
+interface NamedUser {
+  userId: number;
+  name: string;
+}
+
 export interface TransactionRecord {
   transactionId: number;
   moduleName: string;
@@ -106,6 +111,27 @@ export class TransactionReport {
   showModuleDropdown = false;
   moduleSearchText = '';
 
+  // Logged-in user hierarchy
+  loginTypenew = 4;
+  private dids: number[] = [];
+  private tlids: number[] = [];
+  private eids: number[] = [];
+
+  // Director / TL / Executive filters
+  selDirector = -1;
+  selTl = -1;
+  selExec = -1;
+
+  directorUsers: NamedUser[] = [];
+  tlUsers: NamedUser[] = [];
+  execUsers: NamedUser[] = [];
+
+  openDropdown: 'director' | 'tl' | 'exec' | null = null;
+  dropdownSearch = '';
+
+  private usersById = new Map<number, NamedUser>();
+  private childrenOf = new Map<number, number[]>();
+
   constructor(
     private dataprovider: DataProviderService,
     private datePipe: DatePipe,
@@ -119,6 +145,18 @@ export class TransactionReport {
     const s = this.sessionService.getItem(this.filterKey);
 
     if (isPlatformBrowser(this.platformId)) {
+      const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
+
+      this.loginTypenew = sessionStorage.getItem('isAdmin') === 'Y' ? 1 : Number(sub.loginType ?? 4);
+
+      if (this.loginTypenew < 1 || this.loginTypenew > 4) {
+        this.loginTypenew = 4;
+      }
+
+      this.dids = (sub.dids || []).map(Number);
+      this.tlids = (sub.tlids || []).map(Number);
+      this.eids = (sub.eids || []).map(Number);
+
       const storedModules = sessionStorage.getItem('selectedModuleDetail');
       if (storedModules) {
         try {
@@ -146,11 +184,178 @@ export class TransactionReport {
       this.selectedUserId = s.userId ?? 0;
       this.fromDate = s.fromDate ? new Date(s.fromDate) : null;
       this.toDate = s.toDate ? new Date(s.toDate) : null;
+      this.selDirector = Number(s.directorId ?? -1);
+      this.selTl = Number(s.tlId ?? -1);
+      this.selExec = Number(s.execId ?? -1);
     }
 
     this.loadActiveUsers();
     this.loadActiveModules();
-    this.getTransactionReport();
+    this.loadTeamTree(); // loads the report once the tree is ready
+  }
+
+  // ===================== HIERARCHY FILTERS =====================
+
+  get showDirector(): boolean {
+    return this.loginTypenew === 1;
+  }
+
+  get showTl(): boolean {
+    return this.loginTypenew <= 2;
+  }
+
+  get showExec(): boolean {
+    return this.loginTypenew <= 3;
+  }
+
+  private loadTeamTree(): void {
+    const teamIds = [...new Set([...this.dids, ...this.tlids, ...this.eids])];
+
+    if (!teamIds.length) {
+      this.getTransactionReport();
+      return;
+    }
+
+    this.dataprovider.getReimbursementTeamTree(teamIds).subscribe({
+      next: (res: any) => {
+        const rows: any[] = Array.isArray(res?.data) ? res.data : [];
+
+        this.usersById.clear();
+        this.childrenOf.clear();
+
+        rows.forEach((u: any) => {
+          if (u?.userId == null) {
+            return;
+          }
+
+          const id = Number(u.userId);
+
+          this.usersById.set(id, { userId: id, name: (u.name || '').trim() || `User ${id}` });
+
+          if (u.reportingId != null) {
+            const parent = Number(u.reportingId);
+            this.childrenOf.set(parent, [...(this.childrenOf.get(parent) || []), id]);
+          }
+        });
+
+        this.refreshDropdowns();
+        this.getTransactionReport();
+      },
+      error: (error: any) => {
+        console.error('Failed to load transaction report team tree:', error);
+        this.getTransactionReport();
+      },
+    });
+  }
+
+  private descendants(rootId: number): Set<number> {
+    const result = new Set<number>();
+    let currentLevel = [rootId];
+
+    while (currentLevel.length > 0) {
+      const nextLevel: number[] = [];
+
+      for (const id of currentLevel) {
+        for (const childId of this.childrenOf.get(id) || []) {
+          if (!result.has(childId)) {
+            result.add(childId);
+            nextLevel.push(childId);
+          }
+        }
+      }
+
+      currentLevel = nextLevel;
+    }
+
+    return result;
+  }
+
+  private toUsers(ids: number[]): NamedUser[] {
+    return ids
+      .map((id) => this.usersById.get(id))
+      .filter((u): u is NamedUser => !!u)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  private refreshDropdowns(): void {
+    this.directorUsers = this.toUsers(this.dids);
+
+    let tlIds = this.tlids;
+
+    if (this.showDirector && this.selDirector > 0) {
+      const underDirector = this.descendants(this.selDirector);
+      tlIds = tlIds.filter((id) => underDirector.has(id));
+    }
+
+    this.tlUsers = this.showTl ? this.toUsers(tlIds) : [];
+
+    const rootId = this.selTl > 0 ? this.selTl : this.showDirector ? this.selDirector : -1;
+    let execIds = this.eids;
+
+    if (rootId > 0) {
+      const underRoot = this.descendants(rootId);
+      execIds = execIds.filter((id) => underRoot.has(id));
+    }
+
+    this.execUsers = this.showExec ? this.toUsers(execIds) : [];
+  }
+
+  toggleHierarchyDropdown(type: 'director' | 'tl' | 'exec'): void {
+    this.openDropdown = this.openDropdown === type ? null : type;
+    this.dropdownSearch = '';
+  }
+
+  filterHierarchyUsers(users: NamedUser[]): NamedUser[] {
+    const search = this.dropdownSearch.trim().toLowerCase();
+
+    return search ? users.filter((u) => u.name.toLowerCase().includes(search)) : users;
+  }
+
+  selectedHierarchyName(users: NamedUser[], selectedId: number, defaultLabel: string): string {
+    return users.find((u) => u.userId === selectedId)?.name ?? defaultLabel;
+  }
+
+  selectDirector(userId: number): void {
+    this.openDropdown = null;
+
+    if (userId !== this.selDirector) {
+      this.selDirector = userId;
+      this.selTl = -1;
+      this.selExec = -1;
+      this.refreshDropdowns();
+      this.onSearch();
+    }
+  }
+
+  selectTl(userId: number): void {
+    this.openDropdown = null;
+
+    if (userId !== this.selTl) {
+      this.selTl = userId;
+      this.selExec = -1;
+      this.refreshDropdowns();
+      this.onSearch();
+    }
+  }
+
+  selectExec(userId: number): void {
+    this.openDropdown = null;
+
+    if (userId !== this.selExec) {
+      this.selExec = userId;
+      this.onSearch();
+    }
+  }
+
+  // null = nothing selected; the backend applies role-based access
+  private buildScopeIds(): number[] | null {
+    if (this.showExec && this.selExec > 0) {
+      return [this.selExec];
+    }
+
+    const rootId = this.showTl && this.selTl > 0 ? this.selTl : this.showDirector ? this.selDirector : -1;
+
+    return rootId > 0 ? [...new Set([rootId, ...this.descendants(rootId)])] : null;
   }
 
   loadActiveUsers(): void {
@@ -199,7 +404,7 @@ export class TransactionReport {
 
     const formattedToDate = this.toDate ? this.formatDateForApi(this.toDate, true) : undefined;
 
-    this.dataprovider.getTransactionHistory(this.page, this.size, this.search, this.selectedModuleId, this.selectedUserId, formattedFromDate, formattedToDate).subscribe({
+    this.dataprovider.getTransactionHistory(this.page, this.size, this.search, this.selectedModuleId, this.selectedUserId, formattedFromDate, formattedToDate, this.buildScopeIds()).subscribe({
       next: (response: any) => {
         this.transactionHistory = response?.data ?? response;
 
@@ -360,6 +565,9 @@ export class TransactionReport {
       userId: this.selectedUserId,
       fromDate: this.fromDate,
       toDate: this.toDate,
+      directorId: this.selDirector,
+      tlId: this.selTl,
+      execId: this.selExec,
     });
   }
 
@@ -553,7 +761,7 @@ export class TransactionReport {
 
     const formattedToDate = this.toDate ? this.formatDateForApi(this.toDate, true) : undefined;
 
-    this.dataprovider.getTransactionHistory(0, this.totalRecords, this.search, this.selectedModuleId, this.selectedUserId, formattedFromDate, formattedToDate).subscribe({
+    this.dataprovider.getTransactionHistory(0, this.totalRecords, this.search, this.selectedModuleId, this.selectedUserId, formattedFromDate, formattedToDate, this.buildScopeIds()).subscribe({
       next: (response: any) => {
         this.isExporting = false;
 
@@ -623,6 +831,13 @@ export class TransactionReport {
     this.filteredActionBy = [];
     this.showActionByDropdown = false;
 
+    this.selDirector = -1;
+    this.selTl = -1;
+    this.selExec = -1;
+    this.openDropdown = null;
+    this.dropdownSearch = '';
+    this.refreshDropdowns();
+
     this.currentPage = 1;
     this.page = 0;
 
@@ -641,6 +856,12 @@ export class TransactionReport {
     if (!target.closest('.task-category-dropdown')) {
       this.showModuleDropdown = false;
       this.moduleSearchText = '';
+    }
+
+    // Close Director / TL / Executive dropdowns
+    if (!target.closest('.hierarchy-dropdown')) {
+      this.openDropdown = null;
+      this.dropdownSearch = '';
     }
 
     // Close Action By dropdown

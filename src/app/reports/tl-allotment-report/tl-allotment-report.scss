@@ -531,3 +531,96 @@ mat-divider {
     color: var(--navy);
   }
 }
+
+// Add to the end of tl-allotment-report.scss
+.hierarchy-dropdown {
+  position: relative;
+
+  .cat-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .cat-trigger-text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .cat-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    margin-top: 4px;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .cat-search {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+  }
+
+  .cat-list {
+    max-height: 220px;
+    overflow-y: auto;
+    margin-top: 4px;
+  }
+
+  .cat-item,
+  .cat-empty {
+    padding: 6px 8px;
+  }
+
+  .cat-item {
+    cursor: pointer;
+
+    &:hover,
+    &.active {
+      background: #e9ecef;
+    }
+  }
+}
+.search-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  column-gap: 18px;
+  row-gap: 15px;
+}
+// Same height and style for all filter controls
+.search-input-wrapper,
+.service-select,
+.hierarchy-dropdown .cat-trigger {
+  width: 100%;
+  height: 40px;
+  box-sizing: border-box;
+}
+
+.hierarchy-dropdown .cat-trigger {
+  justify-content: space-between;
+  padding: 0 12px;
+  border: 1px solid var(--border-dark);
+  border-radius: 3px;
+  background: var(--white);
+  color: var(--text);
+  font-size: 14px;
+}
+
+// Go and Clear share the width of one column
+.filter-action > button {
+  flex: 1;
+  height: 100%;
+}
