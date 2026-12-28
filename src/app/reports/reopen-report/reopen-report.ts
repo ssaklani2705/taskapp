@@ -348,7 +348,9 @@ export class ReopenReport implements OnInit {
 
   // ===================== OLD RE-OPENED BY DROPDOWN (unchanged) =====================
   loadReopenByUsers(): void {
-    this.dataprovider.getReopenReportReopenedByUsers().subscribe({
+    const serviceId = isPlatformBrowser(this.platformId) && this.level === 3 ? Number(sessionStorage.getItem('serviceId')) || null : null;
+
+    this.dataprovider.getReopenReportReopenedByUsers(serviceId).subscribe({
       next: (response: any[]) => {
         this.reopenByUsers = response || [];
 

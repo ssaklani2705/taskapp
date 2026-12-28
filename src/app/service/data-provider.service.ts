@@ -1620,8 +1620,9 @@ export class DataProviderService {
     return this.http.get<any[]>(`${environment.apiBaseUrl}admin/reopen-report/assigned-users`);
   }
 
-  getReopenReportReopenedByUsers() {
-    return this.http.get<any[]>(`${environment.apiBaseUrl}admin/reopen-report/reopened-by-users`);
+  getReopenReportReopenedByUsers(serviceId: number | null = null) {
+    const params: Record<string, number> = serviceId ? { serviceId } : {};
+    return this.http.get<any[]>(`${environment.apiBaseUrl}admin/reopen-report/reopened-by-users`, { params });
   }
 
   getReopenCountByAssignedUser(page: number, size: number, search: string, fromDate: string, toDate: string, departmentIds: number[], userIds: number[] | null = null) {
@@ -2010,9 +2011,6 @@ export class DataProviderService {
   }
 
   getSubordinates(userId: number): Observable<{ loginType: number; dids: number[]; tlids: number[]; eids: number[] }> {
-  return this.http.get<{ loginType: number; dids: number[]; tlids: number[]; eids: number[] }>(
-    `${environment.apiBaseUrl}auth/getSubordinates`,
-    { params: { userId: String(userId) } },
-  );
-}
+    return this.http.get<{ loginType: number; dids: number[]; tlids: number[]; eids: number[] }>(`${environment.apiBaseUrl}auth/getSubordinates`, { params: { userId: String(userId) } });
+  }
 }
