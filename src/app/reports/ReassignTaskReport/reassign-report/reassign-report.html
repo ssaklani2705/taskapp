@@ -119,7 +119,25 @@
                 <div class="cat-panel">
                   <input type="text" class="cat-search" placeholder="Search Executive..." [(ngModel)]="dropdownSearch" autocomplete="off" />
 
-                  <div class="cat-list">
+<div class="cat-list">
+  <div class="cat-item cat-all" [class.active]="selExec === -1" (click)="selectExec(-1)">--All Executives--</div>
+
+  @if (selfId > 0) {
+    <div class="cat-item" [class.active]="selExec === selfId" (click)="selectExec(selfId)">Self</div>
+  }
+
+  @for (u of filterHierarchyUsers(execUsers); track u.userId) {
+    @if (u.userId !== selfId) {
+      <div class="cat-item" [class.active]="selExec === u.userId" (click)="selectExec(u.userId)">
+        {{ u.name }}
+      </div>
+    }
+  } @empty {
+    <div class="cat-empty">No Executives found</div>
+  }
+</div>
+
+                  <!-- <div class="cat-list">
                     <div class="cat-item cat-all" [class.active]="selExec === -1" (click)="selectExec(-1)">--All Executives--</div>
 
                     @for (u of filterHierarchyUsers(execUsers); track u.userId) {
@@ -129,7 +147,9 @@
                     } @empty {
                       <div class="cat-empty">No Executives found</div>
                     }
-                  </div>
+                  </div> -->
+
+
                 </div>
               }
             </div>

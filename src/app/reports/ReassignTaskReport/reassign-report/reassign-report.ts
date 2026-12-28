@@ -117,6 +117,7 @@ export class ReassignReport implements OnInit {
 
   openDropdown: 'director' | 'tl' | 'exec' | null = null;
   dropdownSearch = '';
+  selfId = 0;
 
   constructor(
     private dataprovider: DataProviderService,
@@ -130,6 +131,7 @@ export class ReassignReport implements OnInit {
     this.loadDepartments();
     this.selectedTaskCatId = Number(this.selectedTaskCategory) || 0;
     const s = this.sessionService.getItem(this.filterKey);
+
 
     if (isPlatformBrowser(this.platformId)) {
       // this.userId = Number(sessionStorage.getItem('userId')) || 0;
@@ -820,6 +822,7 @@ export class ReassignReport implements OnInit {
 
   private loadHierarchyFromSession(): void {
     let sub: any = {};
+    this.selfId = Number(sessionStorage.getItem('userId')) || 0;
 
     try {
       sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');

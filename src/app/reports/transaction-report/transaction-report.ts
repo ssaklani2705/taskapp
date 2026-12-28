@@ -128,6 +128,7 @@ export class TransactionReport {
 
   openDropdown: 'director' | 'tl' | 'exec' | null = null;
   dropdownSearch = '';
+  selfId = 0;
 
   private usersById = new Map<number, NamedUser>();
   private childrenOf = new Map<number, number[]>();
@@ -145,6 +146,8 @@ export class TransactionReport {
     const s = this.sessionService.getItem(this.filterKey);
 
     if (isPlatformBrowser(this.platformId)) {
+        this.selfId = Number(sessionStorage.getItem('userId')) || 0;
+
       const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
 
       this.loginTypenew = sessionStorage.getItem('isAdmin') === 'Y' ? 1 : Number(sub.loginType ?? 4);

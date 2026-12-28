@@ -127,6 +127,7 @@ export class ReopenSummaryReport implements OnInit {
 
   openDropdown: 'director' | 'tl' | 'exec' | null = null;
   dropdownSearch = '';
+  selfId = 0;
 
   constructor(
     private dataprovider: DataProviderService,
@@ -140,6 +141,7 @@ export class ReopenSummaryReport implements OnInit {
     const s = this.sessionService.getItem(this.filterKey);
 
     if (isPlatformBrowser(this.platformId)) {
+        this.selfId = Number(sessionStorage.getItem('userId')) || 0;   // add this line
       const sub = JSON.parse(sessionStorage.getItem('subordinates') || '{}');
       this.dids = (sub.dids || []).map(Number);
       this.tlids = (sub.tlids || []).map(Number);

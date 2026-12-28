@@ -1607,13 +1607,14 @@ export class TaskIndex implements OnInit {
 
   private downloadTasksExcel(tasks: any[]): void {
     const exportData = tasks.map((task: any, index: number) => ({
-      'Task Id': index + 1,
+      // 'Task Id': index + 1,
+      'Task Id': task.taskId || '-',
       Title: task.title || '-',
       Client: task.clientName || '-',
       Date: task.date ? this.formatExcelDate(task.date) : '-',
       'Due Date': task.dueDateTime ? this.formatExcelDate(task.dueDateTime) : '-',
       'Task Category': task.taskCategoryName || '-',
-      'Assigned By': task.assignedbyName || '-',
+      'Assigned By': task.assignedbyName || 'System',
       Buddy: task.buddyName || '-',
       'Assigned To': !task.assignedToName || task.assignedToName === '0' ? 'Unassigned User' : task.assignedToName,
       Priority: this.getPriorityLabel(task.priority),

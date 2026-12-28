@@ -90,7 +90,7 @@
         }
 
         <!-- EXECUTIVE -->
-        @if (showExec) {
+        <!-- @if (showExec) {
           <div class="col-12 col-md-6 col-xl-3">
             <div class="hierarchy-dropdown">
               <label class="field-label">Executive</label>
@@ -121,7 +121,47 @@
               }
             </div>
           </div>
-        }
+        } -->
+
+        <!-- EXECUTIVE -->
+@if (showExec) {
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="hierarchy-dropdown">
+      <label class="field-label">Executive</label>
+
+      <button type="button" class="hierarchy-select" (click)="toggleHierarchyDropdown('exec')">
+        <span class="cat-trigger-text">
+          {{ selfId > 0 && selExec === selfId ? 'Self' : selectedHierarchyName(execUsers, selExec, '--All Executives--') }}
+        </span>
+        <span class="cat-caret">&#9662;</span>
+      </button>
+
+      @if (openDropdown === 'exec') {
+        <div class="cat-panel">
+          <input type="text" class="cat-search" placeholder="Search Executive..." [(ngModel)]="dropdownSearch" autocomplete="off" />
+
+          <div class="cat-list">
+            <div class="cat-item cat-all" [class.active]="selExec === -1" (click)="selectExec(-1)">--All Executives--</div>
+
+            @if (selfId > 0) {
+              <div class="cat-item" [class.active]="selExec === selfId" (click)="selectExec(selfId)">Self</div>
+            }
+
+            @for (u of filterHierarchyUsers(execUsers); track u.userId) {
+              @if (u.userId !== selfId) {
+                <div class="cat-item" [class.active]="selExec === u.userId" (click)="selectExec(u.userId)">
+                  {{ u.name }}
+                </div>
+              }
+            } @empty {
+              <div class="cat-empty">No Executives found</div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
 
        
         <div class="col-12 col-md-6 col-xl-3">

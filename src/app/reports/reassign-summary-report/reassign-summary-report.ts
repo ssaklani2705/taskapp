@@ -125,6 +125,7 @@ export class ReassignSummaryReport implements OnInit {
 
   openDropdown: 'director' | 'tl' | 'exec' | null = null;
   dropdownSearch = '';
+  selfId = 0;
 
   constructor(
     private dataprovider: DataProviderService,
@@ -672,6 +673,7 @@ export class ReassignSummaryReport implements OnInit {
   }
 
   private loadHierarchyFromSession(): void {
+    this.selfId = Number(sessionStorage.getItem('userId')) || 0;
     let sub: any = {};
 
     try {
