@@ -1275,6 +1275,7 @@ export class DataProviderService {
     userId: number,
     isAdmin: string,
     loginType: string,
+    serviceId: number = 0,
   ) {
     const params: any = {
       page: page,
@@ -1289,6 +1290,7 @@ export class DataProviderService {
       userId: userId,
       isAdmin: isAdmin,
       loginType: loginType,
+      serviceId: serviceId,
     };
     if (search && search.trim() !== '') {
       params.search = search.trim();
@@ -2000,4 +2002,11 @@ export class DataProviderService {
     const body: ExecutiveRequest = { clientId, serviceId };
     return this.http.post<ExecutiveResponse>(`${environment.apiBaseUrl}admin/task/executive`, body);
   }
+
+  getSubordinates(userId: number): Observable<{ loginType: number; dids: number[]; tlids: number[]; eids: number[] }> {
+  return this.http.get<{ loginType: number; dids: number[]; tlids: number[]; eids: number[] }>(
+    `${environment.apiBaseUrl}auth/getSubordinates`,
+    { params: { userId: String(userId) } },
+  );
+}
 }
