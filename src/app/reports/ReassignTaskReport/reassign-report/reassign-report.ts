@@ -374,7 +374,7 @@ export class ReassignReport implements OnInit {
   loadTaskCategories(): void {
     let serviceId: number | null = null;
 
-    if (isPlatformBrowser(this.platformId) && this.loginTypenew === 3) {
+    if (isPlatformBrowser(this.platformId)) {
       serviceId = Number(sessionStorage.getItem('serviceId')) || null;
     }
     this.dataprovider.getTaskCategories(serviceId).subscribe({
@@ -517,7 +517,7 @@ export class ReassignReport implements OnInit {
   loadActiveClients(): void {
     let serviceId: number | null = null;
 
-    if (isPlatformBrowser(this.platformId) && this.loginTypenew === 3) {
+    if (isPlatformBrowser(this.platformId)) {
       serviceId = Number(sessionStorage.getItem('serviceId')) || null;
     }
     this.dataprovider.findByActiveClient(serviceId).subscribe({
