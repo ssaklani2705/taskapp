@@ -21,6 +21,19 @@
     <!-- SEARCH PANEL -->
     <div class="search-panel" *ngIf="isPanelVisible">
       <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-6 col-xl-3">
+          <div class="search-wrapper">
+            <label class="field-label">Task Name</label>
+
+            <div class="search-box input-group">
+              <input type="text" class="form-control search-input" [(ngModel)]="searchQuery" placeholder="Search by Task Name" (keyup.enter)="onSearch()" />
+
+              <button type="button" class="btn search-button" (click)="onSearch()" title="Search">
+                <mat-icon>search</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
         <!-- DIRECTOR -->
         @if (showDirector) {
           <div class="col-12 col-md-6 col-xl-3">
@@ -124,19 +137,7 @@
         }
 
         <!-- TASK NAME -->
-        <div class="col-12 col-md-6 col-xl-3">
-          <div class="search-wrapper">
-            <label class="field-label">Task Name</label>
-
-            <div class="search-box input-group">
-              <input type="text" class="form-control search-input" [(ngModel)]="searchQuery" placeholder="Search by Task Name" (keyup.enter)="onSearch()" />
-
-              <button type="button" class="btn search-button" (click)="onSearch()" title="Search">
-                <mat-icon>search</mat-icon>
-              </button>
-            </div>
-          </div>
-        </div>
+        
 
         <!-- CLIENT NAME -->
         <div class="col-12 col-md-6 col-xl-3">

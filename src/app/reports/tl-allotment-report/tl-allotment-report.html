@@ -13,26 +13,6 @@
     <!-- ================= SEARCH ================= -->
     <div class="search-section">
       <div class="search-grid">
-        <div class="search-field search-name">
-          <label>User Name</label>
-
-          <div class="position-relative user-dropdown-container">
-            <div class="search-input-wrapper">
-              <input type="text" [(ngModel)]="searchQuery" placeholder="Search By User Name" (input)="filterUsers()" (focus)="showUserDropdown = true" />
-
-              <button *ngIf="searchQuery" type="button" class="btn-close position-absolute top-50 end-0 translate-middle-y me-5" aria-label="Clear" (click)="clearUserSearch()"></button>
-            </div>
-
-            <div class="list-group position-absolute w-100 shadow mt-1 user-dropdown-list" *ngIf="showUserDropdown && searchQuery.trim().length >= 3">
-              <button type="button" class="list-group-item list-group-item-action" *ngFor="let user of filteredUsers" (click)="selectUser(user)">
-                {{ user.userName }}
-              </button>
-
-              <div class="list-group-item text-muted" *ngIf="filteredUsers.length === 0">No User Found</div>
-            </div>
-          </div>
-        </div>
-
         <div class="search-field">
           <label>Service Name</label>
           <select class="service-select" [(ngModel)]="serviceId" (ngModelChange)="onServiceChange()">

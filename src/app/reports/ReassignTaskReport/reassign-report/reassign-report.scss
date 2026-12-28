@@ -321,9 +321,15 @@ mat-divider {
   }
 }
 
-.task-category-dropdown {
+.task-category-dropdown,
+.hierarchy-dropdown {
   position: relative;
   z-index: 25;
+
+  // keeps the open list above the fields in the next row
+  &:has(.cat-panel) {
+    z-index: 40;
+  }
 
   .cat-trigger {
     display: flex;
