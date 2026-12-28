@@ -348,9 +348,10 @@ export class ReopenReport implements OnInit {
 
   // ===================== OLD RE-OPENED BY DROPDOWN (unchanged) =====================
   loadReopenByUsers(): void {
-    const serviceId = isPlatformBrowser(this.platformId) ? Number(sessionStorage.getItem('serviceId')) || null : null;
+    // service filter only for TL
+    const serviceId = isPlatformBrowser(this.platformId) && this.level === 3 ? Number(sessionStorage.getItem('serviceId')) || null : null;
 
-    this.dataprovider.getReopenReportReopenedByUsers(serviceId).subscribe({
+    this.dataprovider.getReopenReportReopenedByUsers(serviceId, this.userId ?? 0, this.level, this.teamIds).subscribe({
       next: (response: any[]) => {
         this.reopenByUsers = response || [];
 

@@ -1620,9 +1620,18 @@ export class DataProviderService {
     return this.http.get<any[]>(`${environment.apiBaseUrl}admin/reopen-report/assigned-users`);
   }
 
-  getReopenReportReopenedByUsers(serviceId: number | null = null) {
-    const params: Record<string, number> = serviceId ? { serviceId } : {};
-    return this.http.get<any[]>(`${environment.apiBaseUrl}admin/reopen-report/reopened-by-users`, { params });
+  getReopenReportReopenedByUsers(serviceId: number | null, userId: number, loginLevel: number, teamIds: number[]) {
+    const params: Record<string, string | number> = { userId, loginLevel };
+
+    if (serviceId) {
+      params['serviceId'] = serviceId;
+    }
+    if (teamIds.length) {
+      params['teamIds'] = teamIds.join(',');
+    }
+
+    // keep the URL your current method already uses
+    return this.http.get<any>(`${environment.apiBaseUrl}reopen-report/reopened-by-users`, { params });
   }
 
   getReopenCountByAssignedUser(page: number, size: number, search: string, fromDate: string, toDate: string, departmentIds: number[], userIds: number[] | null = null) {
