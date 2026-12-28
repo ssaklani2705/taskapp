@@ -1631,7 +1631,7 @@ export class DataProviderService {
     }
 
     // keep the URL your current method already uses
-    return this.http.get<any>(`${environment.apiBaseUrl}reopen-report/reopened-by-users`, { params });
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/reopen-report/reopened-by-users`, { params });
   }
 
   getReopenCountByAssignedUser(page: number, size: number, search: string, fromDate: string, toDate: string, departmentIds: number[], userIds: number[] | null = null) {
