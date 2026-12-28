@@ -373,9 +373,16 @@ export class AddTeam implements OnInit, AfterViewInit {
           return;
         }
 
-        alert(this.isEditMode ? 'User updated successfully!' : 'User saved successfully!');
+   // isSubmitting stays true until the session is updated
+    this.refreshSubordinates(() => {
+      this.isSubmitting = false;
+      alert(this.isEditMode ? 'User updated successfully!' : 'User saved successfully!');
+      this.backToIndexPage();
+    });
 
-        this.backToIndexPage();
+        // alert(this.isEditMode ? 'User updated successfully!' : 'User saved successfully!');
+
+        // this.backToIndexPage();
       },
 
       error: (err) => {
@@ -387,6 +394,22 @@ export class AddTeam implements OnInit, AfterViewInit {
       },
     });
   }
+
+  private refreshSubordinates(done: () => void): void {
+  // logged-in user's id, not the id of the user being edited
+  const loggedInUserId = Number(sessionStorage.getItem('userId'));
+
+  this.dataProvider.getSubordinates(loggedInUserId).subscribe({
+    next: (sub) => {
+      sessionStorage.setItem('subordinates', JSON.stringify(sub));
+      done();
+    },
+    error: (error) => {
+      console.error('Error refreshing subordinates:', error);
+      done(); // the user is already saved, so continue
+    },
+  });
+}
 
   // ===================== RESET / NAVIGATION =====================
   onReset(): void {

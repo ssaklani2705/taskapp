@@ -91,12 +91,14 @@ export class GenericRecurringIndex {
   isHod = '';
 
   designationId: number = 0;
+  serviceId = 0;
 
   ngOnInit(): void {
     this.sessionService.clearOtherSessions(this.filterKey);
     this.isAdmin = sessionStorage.getItem('isAdmin');
     this.loginType = sessionStorage.getItem('loginType') || 'other';
     this.designationId = Number(sessionStorage.getItem('designationId') || 0);
+    this.serviceId = Number(sessionStorage.getItem('serviceId') || 0);
 
     if (isPlatformBrowser(this.platformId)) {
       const storedUserId = sessionStorage.getItem('userId');
@@ -151,6 +153,7 @@ export class GenericRecurringIndex {
         this.userId,
         this.isAdmin,
         this.loginType,
+        this.serviceId || 0,
       )
       .subscribe({
         next: (response: any) => {

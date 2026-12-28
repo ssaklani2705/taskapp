@@ -1185,50 +1185,6 @@ newUserId: number | null = null;
 isDeleting = false;
 private deleteInfoLoading = false;
 
-// onDeleteUser(userId: number): void {
-//   if (!userId || this.deleteInfoLoading) {
-//     return;
-//   }
-
-//   if (!this.userId) {
-//     Swal.fire({
-//       icon: 'error',
-//       title: 'Session Expired',
-//       text: 'Unable to identify the logged-in user.',
-//     });
-//     return;
-//   }
-
-//   this.deleteInfoLoading = true;
-
-//   this.dataprovider.getUserDeleteInfo(userId).subscribe({
-//     next: (info: any) => {
-//       this.deleteInfoLoading = false;
-
-//       this.deleteInfo = {
-//         ...info,
-//         userId: info?.userId ?? userId,
-//         clientCount: Number(info?.clientCount) || 0,
-//         taskCount: Number(info?.taskCount) || 0,
-//         userCount: Number(info?.userCount) || 0,
-//         candidates: info?.candidates ?? [],
-//       };
-
-//       // Always open the modal, even when all counts are 0
-//       this.newUserId = null;
-//       this.showReassignModal = true;
-//     },
-//     error: (error: any) => {
-//       this.deleteInfoLoading = false;
-//       Swal.fire({
-//         icon: 'error',
-//         title: 'Error',
-//         text: error?.error?.message || 'Unable to check user data.',
-//       });
-//     },
-//   });
-// }
-
 onDeleteUser(user: User): void {
   if (!user.userId || this.deleteInfoLoading) {
     return;
@@ -1248,8 +1204,6 @@ onDeleteUser(user: User): void {
 
   this.dataprovider.getUserDeleteInfo(user.userId).subscribe({
     next: (info: any) => {
-      this.deleteInfoLoading = false;
-
       this.deleteInfo = {
         ...info,
         userId: info?.userId ?? user.userId,
@@ -1259,8 +1213,11 @@ onDeleteUser(user: User): void {
         candidates: info?.candidates ?? [],
       };
 
-      this.newUserId = null;
-      this.showReassignModal = true;
+      this.refreshSubordinates(() => {
+        this.deleteInfoLoading = false;
+        this.newUserId = null;
+        this.showReassignModal = true;
+      });
     },
     error: (error: any) => {
       this.deleteInfoLoading = false;
@@ -1274,6 +1231,65 @@ onDeleteUser(user: User): void {
     },
   });
 }
+
+private refreshSubordinates(done: () => void): void {
+  this.dataprovider.getSubordinates(Number(this.userId)).subscribe({
+    next: (sub) => {
+      sessionStorage.setItem('subordinates', JSON.stringify(sub));
+      done();
+    },
+    error: (error) => {
+      console.error('Error refreshing subordinates:', error);
+      done();
+    },
+  });
+}
+
+// onDeleteUser(user: User): void {
+//   if (!user.userId || this.deleteInfoLoading) {
+//     return;
+//   }
+
+//   if (!this.userId) {
+//     Swal.fire({
+//       icon: 'error',
+//       title: 'Session Expired',
+//       text: 'Unable to identify the logged-in user.',
+//     });
+//     return;
+//   }
+
+//   this.selectedUser = user;
+//   this.deleteInfoLoading = true;
+
+//   this.dataprovider.getUserDeleteInfo(user.userId).subscribe({
+//     next: (info: any) => {
+//       this.deleteInfoLoading = false;
+
+//       this.deleteInfo = {
+//         ...info,
+//         userId: info?.userId ?? user.userId,
+//         clientCount: Number(info?.clientCount) || 0,
+//         taskCount: Number(info?.taskCount) || 0,
+//         userCount: Number(info?.userCount) || 0,
+//         candidates: info?.candidates ?? [],
+//       };
+
+//       this.newUserId = null;
+//       this.showReassignModal = true;
+//     },
+//     error: (error: any) => {
+//       this.deleteInfoLoading = false;
+//       this.selectedUser = null;
+
+//       Swal.fire({
+//         icon: 'error',
+//         title: 'Error',
+//         text: error?.error?.message || 'Unable to check user data.',
+//       });
+//     },
+//   });
+// }
 
 private escapeHtml(value: any): string {
   return String(value ?? '')

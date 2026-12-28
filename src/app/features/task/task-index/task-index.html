@@ -93,7 +93,7 @@
         @if (showAddedBy) {
           <div class="col-6 col-md-4 col-xl-2 position-relative team-dropdown">
             <button type="button" class="form-select text-start text-truncate" title="Assigned To" (click)="toggleDropdown('addedBy')">
-              {{ selectedName(addedByUsers, selAddedBy, '--All Assigned To--') }}
+              {{ selectedName(addedByUsers, selAddedBy, '--All Directors--') }}
             </button>
 
             @if (openDropdown === 'addedBy') {
