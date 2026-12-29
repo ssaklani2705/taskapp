@@ -143,6 +143,18 @@
             </div>
           }
 
+          <div class="filter-wrapper">
+            <label class="field-label" for="fromDateInput">Finance</label>
+            <select class="status-select" id="financeSelect" [(ngModel)]="financeType" (ngModelChange)="onFinanceChange($event)">
+              <option [ngValue]="-1">--Select Finance--</option>
+              <option [ngValue]="1">Finance Year</option>
+              <option [ngValue]="2">Quarter-1</option>
+              <option [ngValue]="3">Quarter-2</option>
+              <option [ngValue]="4">Quarter-3</option>
+              <option [ngValue]="5">Quarter-4</option>
+            </select>
+          </div>
+
           <!-- DATE FROM -->
           <div class="filter-wrapper date-filter-wrapper">
             <label class="field-label" for="fromDateInput">From Date</label>

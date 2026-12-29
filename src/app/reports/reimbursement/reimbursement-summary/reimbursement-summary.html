@@ -127,6 +127,21 @@
             </div>
           </div>
         }
+        <!-- FINANCE -->
+        <div class="col-12 col-md-6 col-xl-3">
+          <div class="status-wrapper">
+            <label class="field-label" for="financeSelect">Finance</label>
+
+            <select id="financeSelect" class="status-select" [ngModel]="financeType" (ngModelChange)="onFinanceChange($event)">
+              <option [ngValue]="-1">--Select Finance--</option>
+              <option [ngValue]="1">Finance Year</option>
+              <option [ngValue]="2">Quarter-1</option>
+              <option [ngValue]="3">Quarter-2</option>
+              <option [ngValue]="4">Quarter-3</option>
+              <option [ngValue]="5">Quarter-4</option>
+            </select>
+          </div>
+        </div>
 
         <!-- FROM DATE -->
         <div class="col-12 col-md-6 col-xl-3">

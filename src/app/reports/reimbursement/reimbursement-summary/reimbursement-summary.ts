@@ -43,6 +43,7 @@ type LoginLevel = 1 | 2 | 3 | 4;
   ],
 })
 export class ReimbursementSummary implements OnInit {
+  financeType = -1;
   rows: SummaryRow[] = [];
   loading = false;
   isPanelVisible = true;
@@ -375,6 +376,7 @@ export class ReimbursementSummary implements OnInit {
   }
 
   clearFilters(): void {
+    this.financeType = -1;
     this.dateFromQuery = null;
     this.dateToQuery = null;
     this.selAddedBy = -1;
@@ -385,6 +387,7 @@ export class ReimbursementSummary implements OnInit {
   }
 
   clearDate(which: 'from' | 'to', event: Event): void {
+    this.financeType = -1;
     event.stopPropagation();
     if (which === 'from') {
       this.dateFromQuery = null;
@@ -562,5 +565,48 @@ export class ReimbursementSummary implements OnInit {
 
   isTotalKey(key: string): boolean {
     return (key ?? '').toLowerCase().includes('total');
+  }
+  // ===================== FINANCE FILTER =====================
+  onFinanceChange(type: number): void {
+    this.financeType = Number(type);
+
+    if (this.financeType === -1) {
+      this.dateFromQuery = null;
+      this.dateToQuery = null;
+    } else {
+      const [from, to] = this.getFromDateToDate(this.financeType);
+      this.dateFromQuery = from;
+      // reimbursements can't be future dated, so stop at today
+      this.dateToQuery = to > this.maxDate ? new Date(this.maxDate) : to;
+    }
+
+    this.onSearch();
+  }
+
+  // a period that has not started yet
+  isFuturePeriod(type: number): boolean {
+    return this.getFromDateToDate(type)[0] > this.maxDate;
+  }
+
+  private getFromDateToDate(type: number): [Date, Date] {
+    const now = new Date();
+
+    // financial year runs April to March
+    const fy = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+
+    switch (type) {
+      case 1: // Finance Year
+        return [new Date(fy, 3, 1), new Date(fy + 1, 2, 31)];
+      case 2: // Quarter-1
+        return [new Date(fy, 3, 1), new Date(fy, 5, 30)];
+      case 3: // Quarter-2
+        return [new Date(fy, 6, 1), new Date(fy, 8, 30)];
+      case 4: // Quarter-3
+        return [new Date(fy, 9, 1), new Date(fy, 11, 31)];
+      case 5: // Quarter-4
+        return [new Date(fy + 1, 0, 1), new Date(fy + 1, 2, 31)];
+      default:
+        return [new Date(), new Date()];
+    }
   }
 }

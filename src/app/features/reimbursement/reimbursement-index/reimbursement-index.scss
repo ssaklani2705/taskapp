@@ -1129,3 +1129,48 @@
     left: 0;
   }
 }
+
+/* ===== Search panel alignment ===== */
+.search-row {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px 16px;
+  align-items: end;
+}
+
+.search-row > .search-wrapper,
+.search-row > .filter-wrapper,
+.search-row > .filter-action {
+  grid-column: span 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.search-row .field-label {
+  display: block;
+  margin: 0 0 6px;
+  line-height: 20px;
+}
+
+.search-row .status-select,
+.search-row .date-group {
+  margin: 0;
+  border-radius: 3px;
+}
+
+@media (max-width: 1200px) {
+  .search-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .search-row {
+    grid-template-columns: 1fr;
+  }
+
+  .search-row > .search-wrapper,
+  .search-row > .filter-wrapper,
+  .search-row > .filter-action {
+    grid-column: 1 / -1;
+  }
+}

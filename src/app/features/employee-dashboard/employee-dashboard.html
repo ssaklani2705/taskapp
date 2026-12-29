@@ -17,7 +17,7 @@
       </div>
       <div class="dashboard-client-container">
         <div class="client-dropdown-container">
-          <input type="text" class="client-search-input" placeholder="Search by name or code..." [(ngModel)]="clientSearchText" (input)="filterClients()" (focus)="showClientDropdown = true" />
+          <input type="text" class="client-search-input" placeholder="Search by client name or code..." [(ngModel)]="clientSearchText" (input)="filterClients()" (focus)="showClientDropdown = true" />
           <button *ngIf="clientSearchText" type="button" class="client-clear-btn" (click)="clearClientFilter()">×</button>
           <div class="client-dropdown-list" *ngIf="showClientDropdown && clientSearchText.trim().length >= 3">
             <div class="client-dropdown-item" *ngFor="let client of filteredClients" (click)="selectClient(client)">
