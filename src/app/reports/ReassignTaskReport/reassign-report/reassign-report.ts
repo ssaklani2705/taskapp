@@ -132,7 +132,6 @@ export class ReassignReport implements OnInit {
     this.selectedTaskCatId = Number(this.selectedTaskCategory) || 0;
     const s = this.sessionService.getItem(this.filterKey);
 
-
     if (isPlatformBrowser(this.platformId)) {
       // this.userId = Number(sessionStorage.getItem('userId')) || 0;
       this.loadHierarchyFromSession();
@@ -418,12 +417,12 @@ export class ReassignReport implements OnInit {
       return;
     }
 
-    this.filteredClients = this.clients.filter(
-      (client: any) =>
-        (client.name ?? '').toLowerCase().includes(search) ||
-        String(client.code ?? '')
+    this.filteredClients = this.clients.filter((c) =>
+      [c.name, c.code].some((v) =>
+        String(v ?? '')
           .toLowerCase()
           .includes(search),
+      ),
     );
 
     this.showClientDropdown = true;
@@ -517,22 +516,31 @@ export class ReassignReport implements OnInit {
   }
 
   loadActiveClients(): void {
-    let serviceId: number | null = null;
+    if (!isPlatformBrowser(this.platformId)) return;
 
-    if (isPlatformBrowser(this.platformId)) {
-      serviceId = Number(sessionStorage.getItem('serviceId')) || null;
-    }
-    this.dataprovider.findByActiveClient(serviceId).subscribe({
+    const serviceId = Number(sessionStorage.getItem('serviceId')) || null;
+
+    this.dataprovider.findByReAssignClient(serviceId, this.selfId).subscribe({
       next: (res: any) => {
-        this.clients = Array.isArray(res) ? res : (res?.data ?? res?.content ?? []);
+        const list: any[] = Array.isArray(res) ? res : (res?.data ?? res?.content ?? []);
+
+        // API sends clientName / clientCode; this screen uses name / code
+        this.clients = list.map((c) => ({
+          ...c,
+          name: c.clientName,
+          code: c.clientCode,
+        }));
 
         // restore the client name if a client filter was saved in session
         if (this.selectedClientId && !this.clientSearchText) {
-          const found = this.clients.find((c: any) => c.clientId === this.selectedClientId);
+          const found: any = this.clients.find((c: any) => c.clientId === this.selectedClientId);
           if (found) this.clientSearchText = found.name;
         }
+
+        // apply anything typed while the list was still loading
+        if (this.showClientDropdown) this.filterClients();
       },
-      error: (err) => console.error('Error loading active clients:', err),
+      error: (err) => console.error('Error loading reassign clients:', err),
     });
   }
 

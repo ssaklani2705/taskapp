@@ -1453,9 +1453,11 @@ export class DataProviderService {
   getallUsers(): Observable<any[]> {
     return this.http.get<any>(`${environment.apiBaseUrl}admin/active_users`);
   }
-
   findByActiveClient(serviceId: number | null = null) {
-    const params: Record<string, number> = serviceId ? { serviceId } : {};
+    const params: Record<string, number> = {};
+    if (serviceId) params['serviceId'] = serviceId;
+    // if (loginUserId) params['loginUserId'] = loginUserId;
+
     return this.http.get<any>(`${environment.apiBaseUrl}admin/active_clients`, { params });
   }
 
@@ -2021,5 +2023,16 @@ export class DataProviderService {
 
   getSubordinates(userId: number): Observable<{ loginType: number; dids: number[]; tlids: number[]; eids: number[] }> {
     return this.http.get<{ loginType: number; dids: number[]; tlids: number[]; eids: number[] }>(`${environment.apiBaseUrl}auth/getSubordinates`, { params: { userId: String(userId) } });
+  }
+
+  findByReAssignClient(serviceId: number | null = null, loginUserId: number | null = null) {
+    const params: Record<string, number> = {};
+    if (serviceId) params['serviceId'] = serviceId;
+    if (loginUserId) params['loginUserId'] = loginUserId;
+    const loginLevel = Number(this.getLoginType());
+    if (loginLevel) params['loginLevel'] = loginLevel;
+    // if (loginUserId) params['loginUserId'] = loginUserId;
+
+    return this.http.get<any>(`${environment.apiBaseUrl}admin/task_reassign/reassign_clients`, { params });
   }
 }
